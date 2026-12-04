@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17263a">
+<title>Masuk | WAINI-TERSUS</title>
+<style>
+:root{--navy:#17263a;--red:#c9000b;--red2:#e01822;--ink:#152238;--muted:#718096;--line:#e5eaf1}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;background:#f2f5fa;color:var(--ink);display:grid;place-items:center;padding:20px}
+.shell{width:min(960px,100%);min-height:570px;background:#fff;border-radius:22px;overflow:hidden;display:grid;grid-template-columns:1.02fr .98fr;box-shadow:0 18px 55px #14243a1c}
+.visual{background:linear-gradient(145deg,#17263aeb,#17263ac7),url('assets/harbor.jpg') center/cover;display:flex;flex-direction:column;justify-content:space-between;padding:38px;color:white;position:relative}
+.visual:after{content:"";position:absolute;left:0;bottom:0;width:100%;height:8px;background:linear-gradient(90deg,#c9000b 0 58%,#fff 58% 63%,#17263a 63%)}
+.brand{text-align:center;position:relative;z-index:1}.brand img{width:160px;height:120px;object-fit:contain}.brand h1{font-size:25px;letter-spacing:.5px;margin:8px 0}.brand p{font-size:14px;line-height:1.55;margin:0;color:#e7edf5}
+.slogan{position:relative;z-index:1}.slogan strong{font-size:20px;font-style:italic;letter-spacing:1.5px}.slogan p{font-size:13px;line-height:1.5;color:#e7edf5;margin:7px 0 0}
+.panel{padding:55px 52px;display:flex;flex-direction:column;justify-content:center}.eyebrow{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--red);text-transform:uppercase}.panel h2{font-size:30px;margin:10px 0 7px;color:var(--navy)}.intro{font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 28px}
+label{display:block;font-size:13px;font-weight:700;margin:0 0 8px}.field{margin-bottom:19px}.input-wrap{position:relative}.input-wrap input{width:100%;height:49px;border:1px solid #dce3ec;border-radius:10px;padding:0 14px;font:inherit;font-size:15px;outline:none;background:#fff}.input-wrap input:focus{border-color:var(--red);box-shadow:0 0 0 3px #c9000b14}.password{padding-right:52px!important}.eye{position:absolute;right:5px;top:5px;height:39px;width:42px;border:0;border-radius:8px;background:#f3f5f8;color:#42536a;font-size:12px;font-weight:700}
+.submit{height:49px;width:100%;border:0;border-radius:10px;background:linear-gradient(100deg,var(--red2),#b90008);color:white;font-size:15px;font-weight:800;box-shadow:0 7px 15px #c9000b2b}.submit:disabled{opacity:.65;cursor:wait}
+.message{display:none;margin-top:15px;padding:11px 13px;border-radius:9px;font-size:12px;line-height:1.5}.message.show{display:block}.message.error{background:#fff0f0;color:#a40008;border:1px solid #ffd4d6}.message.info{background:#eef5ff;color:#244d7b;border:1px solid #d8e7fa}
+.register{font-size:13px;text-align:center;margin:23px 0 0;color:#66758a}.register a{color:var(--red);font-weight:800;text-decoration:none}.support{font-size:11px;text-align:center;color:#8793a4;margin-top:28px;line-height:1.5}.footer{font-size:10px;color:#9aa5b4;text-align:center;margin-top:24px}
+@media(max-width:700px){body{padding:0;background:#fff}.shell{min-height:100vh;border-radius:0;grid-template-columns:1fr;box-shadow:none}.visual{min-height:235px;padding:20px 24px 25px}.brand img{width:100px;height:76px}.brand h1{font-size:20px;margin:2px 0}.brand p{font-size:12px}.slogan{margin-top:20px}.slogan strong{font-size:15px}.slogan p{font-size:11px;margin-top:3px}.panel{padding:35px 25px 30px;justify-content:flex-start}.panel h2{font-size:26px}.intro{margin-bottom:24px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<section class="visual">
+<div class="brand"><img src="assets/logo.png" alt="Logo WAINI-TERSUS"><h1>WAINI-TERSUS</h1><p>Wadah Informasi Internal<br>Terminal Khusus</p></div>
+<div class="slogan"><strong>TOGETHER STRONGER</strong><p>Bersama Membangun Kinerja Terbaik</p></div>
+</section>
+<main class="panel">
+<div class="eyebrow">Portal Internal</div>
+<h2>Selamat Datang,<br>Sedulur WAINI!</h2>
+<p class="intro">Silakan masuk menggunakan NIK dan password akun WAINI-TERSUS.</p>
+<form id="loginForm">
+<div class="field"><label for="nik">NIK</label><div class="input-wrap"><input id="nik" name="nik" inputmode="numeric" autocomplete="username" maxlength="30" placeholder="Masukkan NIK" required></div></div>
+<div class="field"><label for="password">Password</label><div class="input-wrap"><input class="password" id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required><button class="eye" id="togglePassword" type="button" aria-label="Tampilkan password">LIHAT</button></div></div>
+<button class="submit" id="submitButton" type="submit">MASUK</button>
+<div class="message" id="message" role="status" aria-live="polite"></div>
+</form>
+<p class="register">Belum punya akun...? <a href="pendaftaran_akun.html">Daftar Senek Jak</a></p>
+<p class="support">Jika mengalami kendala akses, hubungi administrator WAINI-TERSUS.</p>
+<div class="footer">Created By Buheti — Administration Officer</div>
+</main>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",
+  authDomain: "waini-tersus.firebaseapp.com",
+  projectId: "waini-tersus",
+  storageBucket: "waini-tersus.firebasestorage.app",
+  messagingSenderId: "622989686247",
+  appId: "1:622989686247:web:3419221bbf3bbccef2b942"
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const form=document.getElementById("loginForm"),nikInput=document.getElementById("nik"),passwordInput=document.getElementById("password"),message=document.getElementById("message"),submitButton=document.getElementById("submitButton");
+document.getElementById("togglePassword").addEventListener("click",()=>{const show=passwordInput.type==="password";passwordInput.type=show?"text":"password";document.getElementById("togglePassword").textContent=show?"SEMBUNYI":"LIHAT";});
+function showMessage(text,type="error"){message.textContent=text;message.className="message show "+type;}
+form.addEventListener("submit",async(event)=>{
+ event.preventDefault();const nik=nikInput.value.trim(),password=passwordInput.value;
+ if(!nik||!password){showMessage("NIK dan password wajib diisi.");return;}
+ submitButton.disabled=true;submitButton.textContent="MEMERIKSA...";
+ try{
+  await setPersistence(auth,browserLocalPersistence);
+  const mappingSnap=await getDoc(doc(db,"nik_login",nik));
+  if(!mappingSnap.exists())throw new Error("NIK belum terdaftar atau belum memiliki akses. Periksa kembali NIK atau hubungi administrator.");
+  const email=mappingSnap.data().email;
+  if(typeof email!=="string"||!email.includes("@"))throw new Error("Data identitas akun belum lengkap. Hubungi administrator.");
+  const credential=await signInWithEmailAndPassword(auth,email,password);
+  const profileSnap=await getDoc(doc(db,"pengguna",nik));
+  if(!profileSnap.exists()){await auth.signOut();throw new Error("Profil pengguna tidak ditemukan. Hubungi administrator.");}
+  const profile=profileSnap.data();
+  if(profile.uid_auth!==credential.user.uid){await auth.signOut();throw new Error("Identitas akun tidak cocok dengan profil pegawai. Hubungi administrator.");}
+  if(profile.status!=="aktif"){await auth.signOut();throw new Error("Akun belum aktif. Silakan hubungi administrator.");}
+  if(!Array.isArray(profile.roles)||profile.roles.length===0){await auth.signOut();throw new Error("Akun belum memiliki hak akses. Hubungi administrator.");}
+  sessionStorage.setItem("wt_nik",nik);
+  sessionStorage.removeItem("wt_role");
+  window.location.href="pilihan_masuk.html";
+ }catch(error){
+  let msg=error.message||"Login gagal. Silakan coba kembali.";
+  if(error.code==="auth/invalid-credential"||error.code==="auth/wrong-password"||error.code==="auth/user-not-found")msg="NIK atau password tidak sesuai.";
+  else if(error.code==="permission-denied")msg="Akses Firestore belum diatur. Administrator perlu menyiapkan Security Rules untuk proses login.";
+  else if(error.code==="auth/too-many-requests")msg="Terlalu banyak percobaan. Coba kembali beberapa saat lagi.";
+  showMessage(msg);
+ }finally{submitButton.disabled=false;submitButton.textContent="MASUK";}
+});
+</script>
+</body>
+</html>
