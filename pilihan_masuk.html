@@ -98,10 +98,9 @@ button{font:inherit}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),rolesEl=document.getElementById("roles");
-const labels={super_admin:["Super Admin","Pengelolaan penuh seluruh sistem WAINI-TERSUS."],leader:["Leader","Melihat, mencetak, dan mengekspor data tanpa mengubahnya."],admin:["Admin","Mengelola data dalam lingkup departemen sendiri."],petugas:["Petugas","Mengelola pekerjaan sesuai penugasan."],karyawan:["Karyawan","Mengakses menu umum dan data pribadi."]};
 const icons={super_admin:'<path d="M12 3 19 6v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/>',leader:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2M18 4l2 2 2-2"/>',admin:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h8"/>',petugas:'<path d="M4 19 19 4l2 2L6 21H4z"/><path d="m14 6 4 4"/>',karyawan:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'};
 document.getElementById("logout").addEventListener("click",async()=>{await signOut(auth);sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.href="index.html";});
 onAuthStateChanged(auth,async(user)=>{
@@ -114,16 +113,24 @@ onAuthStateChanged(auth,async(user)=>{
   const p=snap.data(),roles=Array.isArray(p.roles)?p.roles:[];
   document.getElementById("hello").textContent="Selamat datang, "+(p.nama||"Pengguna WAINI");
   rolesEl.innerHTML="";
-  roles.forEach(role=>{
-   if(!labels[role])return;
+  const roleCatalogSnap=await getDocs(collection(db,"peran"));
+  const roleCatalog=roleCatalogSnap.docs
+   .map(d=>({kode:d.id,...d.data()}))
+   .filter(item=>item.status==="aktif")
+   .sort((a,b)=>(Number(a.urutan)||999)-(Number(b.urutan)||999));
+  const assignedRoles=new Set(roles);
+  roleCatalog.forEach(item=>{
+   const role=item.kode;
+   if(!assignedRoles.has(role))return;
    const b=document.createElement("button");b.type="button";b.className="role";
-   const icon=document.createElement("span");icon.className="role-icon";icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[role]+'</svg>';
+   const icon=document.createElement("span");icon.className="role-icon";icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(icons[role]||icons.karyawan)+'</svg>';
    const strong=document.createElement("strong"),span=document.createElement("span"),arrow=document.createElement("i");span.className="description";arrow.className="role-arrow";arrow.textContent="›";
-   strong.textContent=labels[role][0];span.textContent=labels[role][1];b.append(icon,strong,span,arrow);
+   strong.textContent=item.nama||role;span.textContent=item.deskripsi||"Akses sesuai peran yang diberikan.";
+   b.append(icon,strong,span,arrow);
    b.addEventListener("click",()=>{sessionStorage.setItem("wt_role",role);location.href="beranda.html";});
    rolesEl.appendChild(b);
   });
-  if(!rolesEl.children.length)rolesEl.innerHTML='<div class="msg">Belum ada peran yang dapat dipilih. Hubungi Super Admin.</div>';
+  if(!rolesEl.children.length)rolesEl.innerHTML='<div class="msg">Belum ada peran aktif yang ditetapkan pada akun ini. Hubungi Super Admin.</div>';
  }catch(e){rolesEl.innerHTML='<div class="msg">Tidak dapat memuat hak akses. Periksa Security Rules Firestore.</div>';}
 });
 </script>
