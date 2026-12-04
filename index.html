@@ -2,79 +2,110 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#c9000b">
 <meta name="description" content="WAINI-TERSUS — Wadah Informasi Internal Divisi Terminal Khusus">
 <title>WAINI-TERSUS | Selamat Datang</title>
 <style>
-:root{--red:#c9000b;--red-dark:#a90009;--ink:#17233d;--muted:#697386;--line:#e7e8ed;--paper:#fff;--soft:#fff5f5}
+:root{--red:#c9000b;--red-dark:#a90009;--ink:#14213d;--line:#e5e5eb}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink)}
-body{min-height:100svh;background:linear-gradient(145deg,#f4f5f8,#fff0f1);display:grid;place-items:center;padding:26px}
+html,body{margin:0;min-height:100%;font-family:Arial,"Segoe UI",sans-serif;color:var(--ink)}
+body{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:18px;background:#f5f3f6}
 button,input{font:inherit}
-.login-shell{width:min(100%,430px);background:#fff;border:1px solid #e9e9ee;border-radius:30px;overflow:hidden;box-shadow:0 24px 70px rgba(30,24,36,.18);position:relative}
-.brand-area{min-height:190px;padding:22px 22px 15px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#fff,#fffafa)}
-.brand-logo{width:92px;height:78px;object-fit:contain;margin-bottom:3px}
-.brand-title{font-size:23px;line-height:1.15;font-weight:900;letter-spacing:-.5px;color:#14223b}
-.brand-subtitle{font-size:12px;line-height:1.45;color:#414b5c;margin-top:4px}
-.harbor{height:166px;position:relative;background:#d8e2ed url('assets/harbor.jpg') center 53%/cover no-repeat}
-.harbor:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,28,48,.28),transparent 70%)}
-.harbor-caption{position:absolute;left:20px;bottom:15px;color:white;text-shadow:0 2px 10px #0008}
-.harbor-caption strong{display:block;font-size:21px;font-weight:900;letter-spacing:.2px}
-.harbor-caption span{font-size:11px;font-style:italic}
-.red-swoosh{height:23px;margin-top:-1px;background:var(--red);clip-path:ellipse(75% 100% at 50% 100%)}
-.login-content{padding:18px 31px 23px;text-align:center}
-.welcome{font-size:24px;line-height:1.2;font-weight:900;letter-spacing:-.6px;margin:0 0 5px}
-.welcome span{color:var(--red)}
-.tagline{font-size:13px;font-weight:800;font-style:italic;margin:0 0 18px;color:#222}
-.login-heading{font-size:14px;font-weight:800;text-align:left;margin:0 0 11px}
-.form-field{text-align:left;margin:0 0 11px}
-.form-field label{display:block;font-size:12px;font-weight:800;margin:0 0 6px;color:#30394a}
-.form-field input{width:100%;height:45px;border:1px solid #dfe2e8;border-radius:11px;padding:0 13px;background:#fff;font-size:14px;outline:none}
-.form-field input:focus{border-color:var(--red);box-shadow:0 0 0 3px #c9000b14}
-.password-wrap{position:relative}
-.password-wrap input{padding-right:78px}
-.password-toggle{position:absolute;right:7px;top:5px;height:35px;border:0;border-radius:8px;padding:0 9px;background:#fff0f1;color:var(--red);font-size:10px;font-weight:900}
-.primary-action{width:100%;height:47px;border:0;border-radius:30px;background:linear-gradient(100deg,#df101b,#b90009);color:#fff;font-size:14px;font-weight:900;box-shadow:0 7px 15px #c9000b2b;cursor:pointer}
+.login-shell{width:min(100%,390px);min-height:min(790px,calc(100svh - 36px));background:#fff;border:1px solid #e8e8ed;border-radius:34px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 15px 42px rgba(26,22,35,.18)}
+.visual-top{height:290px;flex:none;position:relative;background:#fdfcff}
+.brand{height:178px;display:flex;align-items:center;justify-content:flex-start;flex-direction:column;text-align:center;padding:25px 15px 8px;position:relative;z-index:2}
+.brand-logo{width:116px;height:76px;object-fit:contain;display:block;margin-bottom:1px}
+.brand-name{font-size:23px;line-height:1.05;font-weight:900;letter-spacing:-.6px;color:#13213d}
+.brand-subtitle{font-size:12px;line-height:1.3;margin-top:3px;color:#151b29}
+.harbor{height:128px;position:absolute;left:0;right:0;bottom:0;background-image:url('assets/harbor.jpg');background-position:center 54%;background-size:cover}
+.harbor:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(20,25,40,.08),transparent 65%)}
+.red-curve{height:37px;flex:none;background:var(--red);margin-top:-1px;clip-path:ellipse(78% 100% at 50% 0%)}
+.main-panel{background:#fff;flex:1;text-align:center;padding:0 32px 12px;position:relative;margin-top:-20px;z-index:2;border-radius:52% 52% 0 0 / 7% 7% 0 0}
+.welcome{font-size:25px;line-height:1.16;font-weight:900;letter-spacing:-.6px;margin:22px 0 8px;color:#13213d}
+.welcome span{color:#a90009}
+.tagline{font-size:14px;font-weight:900;font-style:italic;margin:0 0 20px;color:#171717}
+.actions{display:grid;gap:10px}
+.primary-action,.access-button{width:100%;height:47px;border-radius:28px;font-size:14px;font-weight:800;cursor:pointer}
+.primary-action{border:0;background:linear-gradient(100deg,#d90b16,#b90009);color:#fff;box-shadow:0 5px 12px #c9000b26}
+.access-button{border:1.5px solid #bd1018;background:#fff;color:#222}
 .primary-action:disabled{opacity:.65;cursor:wait}
-.access-button{width:100%;height:44px;margin-top:9px;border:1.5px solid var(--red);border-radius:30px;background:#fff;color:#242b38;font-size:13px;font-weight:800;cursor:pointer}
-.access-button:hover{background:#fff5f5}
-.form-message{display:none;text-align:left;margin-top:11px;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.45}
-.form-message.show{display:block}.form-message.error{background:#fff0f0;color:#a40008;border:1px solid #ffd4d6}.form-message.info{background:#eef5ff;color:#244d7b;border:1px solid #d8e7fa}
-.contact{display:flex;justify-content:center;align-items:center;gap:10px;margin:16px auto 0;color:#202938}
-.contact-mark{font-size:25px;color:var(--red)}
+.contact{display:flex;align-items:center;justify-content:center;gap:10px;margin:27px auto 0;color:#151923}
+.contact-icon{font-size:27px;line-height:1;color:var(--red)}
 .contact strong{display:block;font-size:13px;text-align:left}
-.contact small{display:block;font-size:10px;text-align:left;margin-top:2px;color:#5d6674}
-.footer{padding:12px 15px 15px;text-align:center;background:#fbfbfd;border-top:1px solid #f0f0f3;font-size:10px;line-height:1.5;color:#303746}
-.footer strong{display:block;font-size:11px;color:#18243a}
+.contact small{display:block;font-size:10px;text-align:left;margin-top:3px;color:#333}
+.login-form{display:none;text-align:left;margin:17px 0 0;padding:14px;background:#fff;border:1px solid #eee;border-radius:15px;box-shadow:0 5px 16px #17233d0d}
+.login-form.open{display:block}
+.field{margin-bottom:10px}.field label{display:block;font-size:11px;font-weight:800;margin-bottom:5px;color:#343b4a}
+.field input{width:100%;height:42px;border:1px solid #dfe2e8;border-radius:10px;padding:0 11px;font-size:14px;outline:none}
+.field input:focus{border-color:var(--red);box-shadow:0 0 0 3px #c9000b14}
+.password-wrap{position:relative}.password-wrap input{padding-right:73px}
+.password-toggle{position:absolute;right:6px;top:5px;height:32px;border:0;border-radius:7px;padding:0 8px;background:#fff0f1;color:var(--red);font-size:10px;font-weight:900}
+.form-submit{height:42px;width:100%;border:0;border-radius:22px;background:var(--red);color:#fff;font-weight:800;font-size:13px}
+.form-message{display:none;margin-top:9px;padding:9px 10px;border-radius:9px;font-size:11px;line-height:1.4}
+.form-message.show{display:block}.form-message.error{background:#fff0f0;color:#a40008;border:1px solid #ffd4d6}.form-message.info{background:#eef5ff;color:#244d7b;border:1px solid #d8e7fa}
+.footer{margin-top:auto;min-height:82px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:13px 12px 19px;background:#fbfbfd;border-top:1px solid #efeff2;position:relative;font-size:10px;line-height:1.45;color:#202635}
+.footer:after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--red);clip-path:ellipse(72% 100% at 50% 100%)}
+.footer strong{font-size:11px;color:#151e32}
 .footer span{display:block}
-@media(max-width:520px){body{padding:9px;background:#f3f3f7}.login-shell{border-radius:25px}.brand-area{min-height:166px;padding-top:18px}.brand-logo{width:82px;height:69px}.brand-title{font-size:21px}.harbor{height:145px}.login-content{padding:16px 22px 20px}.welcome{font-size:23px}}
-@media(max-height:820px) and (min-width:521px){body{padding:10px}.login-shell{max-width:405px}.brand-area{min-height:150px}.brand-logo{width:70px;height:60px}.harbor{height:125px}.login-content{padding-top:12px;padding-bottom:15px}.welcome{font-size:21px}.tagline{margin-bottom:12px}.form-field{margin-bottom:8px}.form-field input{height:40px}.primary-action{height:42px}.access-button{height:39px;margin-top:7px}.contact{margin-top:10px}.footer{padding:9px}}
+@media(max-width:520px){
+ body{padding:0;background:#fff;align-items:stretch}
+ .login-shell{width:100%;min-height:100svh;height:100svh;max-height:900px;border:0;border-radius:0;box-shadow:none}
+ .visual-top{height:39svh;min-height:245px;max-height:315px}
+ .brand{height:57%;padding-top:max(25px,env(safe-area-inset-top))}
+ .brand-logo{width:112px;height:74px}
+ .brand-name{font-size:22px}
+ .brand-subtitle{font-size:12px}
+ .harbor{height:43%;background-position:center 53%}
+ .red-curve{height:34px}
+ .main-panel{padding-left:34px;padding-right:34px;margin-top:-20px}
+ .welcome{font-size:25px;margin-top:24px}
+ .tagline{font-size:14px;margin-bottom:20px}
+ .primary-action,.access-button{height:47px}
+ .contact{margin-top:27px}
+ .footer{min-height:84px;padding-bottom:20px}
+}
+@media(max-height:700px) and (max-width:520px){
+ .visual-top{height:34svh;min-height:205px}
+ .brand{padding-top:16px}
+ .brand-logo{width:92px;height:61px}
+ .brand-name{font-size:20px}
+ .harbor{height:42%}
+ .welcome{font-size:22px;margin-top:17px}
+ .tagline{margin-bottom:14px}
+ .contact{margin-top:17px}
+ .footer{min-height:67px}
+}
+@media(min-width:521px){
+ .login-shell{min-height:720px}
+}
 </style>
 </head>
 <body>
 <div class="login-shell">
-  <header class="brand-area">
-    <img class="brand-logo" src="assets/logo.png" alt="Logo WAINI-TERSUS">
-    <div class="brand-title">WAINI-TERSUS</div>
-    <div class="brand-subtitle">Wadah Informasi Internal<br>Divisi Terminal Khusus</div>
-  </header>
-  <section class="harbor" aria-label="Pelabuhan Terminal Khusus">
-    <div class="harbor-caption"><strong>Together Stronger</strong><span>Bersama Membangun Kinerja Divisi Terminal Khusus</span></div>
+  <section class="visual-top">
+    <header class="brand">
+      <img class="brand-logo" src="assets/logo.png" alt="Logo WAINI-TERSUS">
+      <div class="brand-name">WAINI-TERSUS</div>
+      <div class="brand-subtitle">Wadah Informasi Internal<br>Divisi Terminal Khusus</div>
+    </header>
+    <div class="harbor" role="img" aria-label="Foto pelabuhan Terminal Khusus"></div>
   </section>
-  <div class="red-swoosh"></div>
-  <main class="login-content">
+  <div class="red-curve"></div>
+  <main class="main-panel">
     <h1 class="welcome">Selamat Datang,<br><span>Sedulur WAINI!</span></h1>
     <p class="tagline">"TOGETHER STRONGER"</p>
-    <h2 class="login-heading">Masuk ke WAINI-TERSUS</h2>
-    <form id="loginForm">
-      <div class="form-field"><label for="nik">NIK</label><input id="nik" name="nik" inputmode="numeric" autocomplete="username" maxlength="30" placeholder="Masukkan NIK" required></div>
-      <div class="form-field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required><button class="password-toggle" id="togglePassword" type="button" aria-label="Tampilkan password">LIHAT</button></div></div>
-      <button class="primary-action" id="submitButton" type="submit">MASUK</button>
+    <div class="actions" id="loginActions">
+      <button class="primary-action" id="openLoginBtn" type="button">▣ &nbsp; Masuk</button>
+      <button class="access-button" id="requestAccessBtn" type="button">♟ &nbsp; Daftar / Akses</button>
+    </div>
+    <form class="login-form" id="loginForm">
+      <div class="field"><label for="nik">NIK</label><input id="nik" name="nik" inputmode="numeric" autocomplete="username" maxlength="30" placeholder="Masukkan NIK" required></div>
+      <div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required><button class="password-toggle" id="togglePassword" type="button" aria-label="Tampilkan password">LIHAT</button></div></div>
+      <button class="form-submit" id="submitButton" type="submit">MASUK</button>
       <div class="form-message" id="message" role="status" aria-live="polite"></div>
     </form>
-    <button class="access-button" id="requestAccessBtn" type="button">Daftar / Akses</button>
-    <div class="contact"><span class="contact-mark">☏</span><div><strong>Hubungi Buheti</strong><small>untuk mendapatkan akses</small></div></div>
+    <div class="contact"><span class="contact-icon">♧</span><div><strong>Hubungi Buheti</strong><small>untuk mendapatkan akses</small></div></div>
   </main>
   <footer class="footer"><strong>Created by Buheti</strong><span>Operasional Pelabuhan Terminal Khusus</span></footer>
 </div>
@@ -130,7 +161,18 @@ form.addEventListener("submit",async(event)=>{
 });
 </script>
 <script>
-document.getElementById("requestAccessBtn").addEventListener("click",()=>{const m=document.getElementById("message");m.textContent="Untuk mendapatkan akun atau aktivasi akses, silakan hubungi Buheti.";m.className="form-message show info";});
+const loginForm=document.getElementById("loginForm");
+document.getElementById("openLoginBtn").addEventListener("click",()=>{
+ document.getElementById("loginActions").style.display="none";
+ loginForm.classList.add("open");
+ document.getElementById("nik").focus();
+});
+document.getElementById("requestAccessBtn").addEventListener("click",()=>{
+ const m=document.getElementById("message");
+ m.textContent="Untuk mendapatkan akun atau aktivasi akses, silakan hubungi Buheti.";
+ m.className="form-message show info";
+ if(!loginForm.classList.contains("open")){document.getElementById("loginActions").style.display="none";loginForm.classList.add("open");}
+});
 </script>
 </body>
 </html>
