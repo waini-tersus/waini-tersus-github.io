@@ -7,97 +7,111 @@
 <meta name="description" content="WAINI-TERSUS — Wadah Informasi Internal Divisi Terminal Khusus">
 <title>WAINI-TERSUS | Selamat Datang</title>
 <style>
-:root{--red:#c9000b;--red-dark:#a90009;--ink:#14213d;--line:#e5e5eb}
+:root{--red:#c9000b;--red-dark:#a90009;--ink:#101b36;--paper:#fff}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;font-family:Arial,"Segoe UI",sans-serif;color:var(--ink)}
-body{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:18px;background:#f5f3f6}
+html,body{margin:0;width:100%;min-height:100%;font-family:Arial,"Segoe UI",sans-serif;color:var(--ink)}
+body{min-height:100svh;background:#fff}
 button,input{font:inherit}
-.login-shell{width:min(100%,390px);min-height:min(790px,calc(100svh - 36px));background:#fff;border:1px solid #e8e8ed;border-radius:34px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 15px 42px rgba(26,22,35,.18)}
-.visual-top{height:290px;flex:none;position:relative;background:#fdfcff}
-.brand{height:178px;display:flex;align-items:center;justify-content:flex-start;flex-direction:column;text-align:center;padding:25px 15px 8px;position:relative;z-index:2}
-.brand-logo{width:116px;height:76px;object-fit:contain;display:block;margin-bottom:1px}
-.brand-name{font-size:23px;line-height:1.05;font-weight:900;letter-spacing:-.6px;color:#13213d}
-.brand-subtitle{font-size:12px;line-height:1.3;margin-top:3px;color:#151b29}
-.harbor{height:128px;position:absolute;left:0;right:0;bottom:0;background-image:url('assets/harbor.jpg');background-position:center 54%;background-size:cover}
-.harbor:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(20,25,40,.08),transparent 65%)}
-.red-curve{height:37px;flex:none;background:var(--red);margin-top:-1px;clip-path:ellipse(78% 100% at 50% 0%)}
-.main-panel{background:#fff;flex:1;text-align:center;padding:0 32px 12px;position:relative;margin-top:-20px;z-index:2;border-radius:52% 52% 0 0 / 7% 7% 0 0}
-.welcome{font-size:25px;line-height:1.16;font-weight:900;letter-spacing:-.6px;margin:22px 0 8px;color:#13213d}
+.login-page{width:100%;min-height:100svh;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#fff;position:relative}
+.hero{height:43.5svh;min-height:330px;max-height:470px;flex:none;position:relative;overflow:visible;background:#f7d9dc url("assets/harbor.jpg") center bottom/cover no-repeat}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,249,251,.94) 0%,rgba(255,242,244,.78) 38%,rgba(255,222,219,.15) 69%,rgba(25,28,40,.04) 100%)}
+.brand{position:absolute;z-index:2;top:8.5%;left:0;right:0;padding:0 16px;text-align:center;display:flex;align-items:center;flex-direction:column}
+.brand-logo{width:136px;height:100px;object-fit:contain;display:block;margin:0 0 0}
+.brand-name{font-size:clamp(25px,6.2vw,36px);line-height:1.05;font-weight:900;letter-spacing:-.8px;color:#111b36}
+.brand-subtitle{font-size:clamp(14px,3.7vw,18px);line-height:1.28;font-weight:600;margin-top:6px;color:#171b29}
+.hero-wave{position:absolute;z-index:3;left:0;right:0;bottom:-1px;width:100%;height:96px;display:block}
+.content{position:relative;z-index:4;flex:1;min-height:0;margin-top:-1px;background:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;padding:3px 26px 16px}
+.welcome{font-size:clamp(29px,7vw,38px);line-height:1.2;font-weight:900;letter-spacing:-1px;margin:0 0 18px;color:#101b36}
 .welcome span{color:#a90009}
-.tagline{font-size:14px;font-weight:900;font-style:italic;margin:0 0 20px;color:#171717}
-.actions{display:grid;gap:10px}
-.primary-action,.access-button{width:100%;height:47px;border-radius:28px;font-size:14px;font-weight:800;cursor:pointer}
-.primary-action{border:0;background:linear-gradient(100deg,#d90b16,#b90009);color:#fff;box-shadow:0 5px 12px #c9000b26}
-.access-button{border:1.5px solid #bd1018;background:#fff;color:#222}
-.primary-action:disabled{opacity:.65;cursor:wait}
-.contact{display:flex;align-items:center;justify-content:center;gap:10px;margin:27px auto 0;color:#151923}
-.contact-icon{font-size:27px;line-height:1;color:var(--red)}
-.contact strong{display:block;font-size:13px;text-align:left}
-.contact small{display:block;font-size:10px;text-align:left;margin-top:3px;color:#333}
-.login-form{display:none;text-align:left;margin:17px 0 0;padding:14px;background:#fff;border:1px solid #eee;border-radius:15px;box-shadow:0 5px 16px #17233d0d}
+.tagline{font-size:clamp(16px,4.1vw,20px);font-weight:900;font-style:italic;margin:0 0 43px;color:#111}
+.actions{width:min(100%,550px);display:grid;gap:18px}
+.primary-action,.access-button{width:100%;height:76px;border-radius:50px;font-size:clamp(19px,5vw,25px);font-weight:800;cursor:pointer}
+.primary-action{border:0;background:linear-gradient(100deg,#d4000b,#bf0009);color:#fff;box-shadow:0 3px 5px rgba(120,0,0,.12)}
+.access-button{border:2px solid #c8797d;background:#fff;color:#171717}
+.button-icon{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;margin-right:13px;color:inherit}
+.contact{display:flex;align-items:center;justify-content:center;gap:15px;margin:65px auto 0;color:#171923}
+.contact-icon{width:52px;height:58px;color:var(--red);flex:none}
+.contact strong{display:block;font-size:clamp(17px,4.5vw,22px);text-align:left}
+.contact small{display:block;font-size:clamp(13px,3.5vw,16px);text-align:left;margin-top:5px;color:#222}
+.login-form{display:none;text-align:left;width:min(100%,550px);margin:22px 0 0;padding:17px;background:#fff;border:1px solid #eadbdd;border-radius:18px;box-shadow:0 5px 16px rgba(23,35,61,.08)}
 .login-form.open{display:block}
-.field{margin-bottom:10px}.field label{display:block;font-size:11px;font-weight:800;margin-bottom:5px;color:#343b4a}
-.field input{width:100%;height:42px;border:1px solid #dfe2e8;border-radius:10px;padding:0 11px;font-size:14px;outline:none}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:13px;font-weight:800;margin-bottom:6px;color:#343b4a}
+.field input{width:100%;height:48px;border:1px solid #dfe2e8;border-radius:11px;padding:0 13px;font-size:16px;outline:none}
 .field input:focus{border-color:var(--red);box-shadow:0 0 0 3px #c9000b14}
-.password-wrap{position:relative}.password-wrap input{padding-right:73px}
-.password-toggle{position:absolute;right:6px;top:5px;height:32px;border:0;border-radius:7px;padding:0 8px;background:#fff0f1;color:var(--red);font-size:10px;font-weight:900}
-.form-submit{height:42px;width:100%;border:0;border-radius:22px;background:var(--red);color:#fff;font-weight:800;font-size:13px}
-.form-message{display:none;margin-top:9px;padding:9px 10px;border-radius:9px;font-size:11px;line-height:1.4}
-.form-message.show{display:block}.form-message.error{background:#fff0f0;color:#a40008;border:1px solid #ffd4d6}.form-message.info{background:#eef5ff;color:#244d7b;border:1px solid #d8e7fa}
-.footer{margin-top:auto;min-height:82px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:13px 12px 19px;background:#fbfbfd;border-top:1px solid #efeff2;position:relative;font-size:10px;line-height:1.45;color:#202635}
-.footer:after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--red);clip-path:ellipse(72% 100% at 50% 100%)}
-.footer strong{font-size:11px;color:#151e32}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:78px}
+.password-toggle{position:absolute;right:7px;top:7px;height:34px;border:0;border-radius:8px;padding:0 9px;background:#fff0f1;color:var(--red);font-size:11px;font-weight:900}
+.form-submit{height:48px;width:100%;border:0;border-radius:28px;background:var(--red);color:#fff;font-weight:800;font-size:15px}
+.form-message{display:none;margin-top:10px;padding:10px 11px;border-radius:10px;font-size:13px;line-height:1.4}
+.form-message.show{display:block}
+.form-message.error{background:#fff0f0;color:#a40008;border:1px solid #ffd4d6}
+.form-message.info{background:#eef5ff;color:#244d7b;border:1px solid #d8e7fa}
+.footer{position:relative;flex:none;min-height:154px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px 16px 34px;background:#f8f6fc;font-size:clamp(13px,3.6vw,17px);line-height:1.55;color:#171923;overflow:hidden;border-top:1px solid #f0edf3}
+.footer:after{content:"";position:absolute;left:-5%;right:-5%;bottom:-1px;height:38px;background:var(--red);clip-path:ellipse(62% 100% at 50% 100%)}
+.footer:before{content:"";position:absolute;right:-2%;bottom:0;width:35%;height:100%;background:var(--red);clip-path:ellipse(100% 40% at 100% 100%)}
+.footer strong{font-size:clamp(15px,4vw,19px);color:#151a2a}
 .footer span{display:block}
 @media(max-width:520px){
- body{padding:0;background:#fff;align-items:stretch}
- .login-shell{width:100%;min-height:100svh;height:100svh;max-height:900px;border:0;border-radius:0;box-shadow:none}
- .visual-top{height:39svh;min-height:245px;max-height:315px}
- .brand{height:57%;padding-top:max(25px,env(safe-area-inset-top))}
- .brand-logo{width:112px;height:74px}
- .brand-name{font-size:22px}
- .brand-subtitle{font-size:12px}
- .harbor{height:43%;background-position:center 53%}
- .red-curve{height:34px}
- .main-panel{padding-left:34px;padding-right:34px;margin-top:-20px}
- .welcome{font-size:25px;margin-top:24px}
- .tagline{font-size:14px;margin-bottom:20px}
- .primary-action,.access-button{height:47px}
- .contact{margin-top:27px}
- .footer{min-height:84px;padding-bottom:20px}
+ .hero{height:43svh;min-height:315px;max-height:420px;background-position:center bottom}
+ .brand{top:8%}
+ .brand-logo{width:128px;height:94px}
+ .brand-name{font-size:clamp(25px,6.5vw,32px)}
+ .brand-subtitle{font-size:clamp(14px,3.8vw,17px)}
+ .hero-wave{height:82px}
+ .content{padding:2px 28px 15px}
+ .welcome{font-size:clamp(29px,7.6vw,35px);margin-bottom:18px}
+ .tagline{font-size:clamp(16px,4.3vw,19px);margin-bottom:39px}
+ .actions{gap:17px}
+ .primary-action,.access-button{height:68px;font-size:clamp(19px,5.2vw,23px)}
+ .contact{margin-top:62px;gap:13px}
+ .contact-icon{width:48px;height:54px}
+ .footer{min-height:145px;padding-bottom:37px}
 }
-@media(max-height:700px) and (max-width:520px){
- .visual-top{height:34svh;min-height:205px}
- .brand{padding-top:16px}
- .brand-logo{width:92px;height:61px}
- .brand-name{font-size:20px}
- .harbor{height:42%}
- .welcome{font-size:22px;margin-top:17px}
- .tagline{margin-bottom:14px}
- .contact{margin-top:17px}
- .footer{min-height:67px}
+@media(max-height:760px) and (max-width:520px){
+ .hero{height:40svh;min-height:270px}
+ .brand{top:5%}
+ .brand-logo{width:108px;height:78px}
+ .welcome{font-size:27px;margin-bottom:12px}
+ .tagline{margin-bottom:22px}
+ .actions{gap:12px}
+ .primary-action,.access-button{height:57px}
+ .contact{margin-top:30px}
+ .footer{min-height:112px}
 }
-@media(min-width:521px){
- .login-shell{min-height:720px}
+@media(min-width:700px){
+ .hero{height:43vh;max-height:510px}
+ .content{padding-top:10px}
+ .welcome{font-size:38px}
+ .tagline{margin-bottom:36px}
+ .actions{max-width:520px}
+ .contact{margin-top:48px}
 }
 </style>
 </head>
 <body>
-<div class="login-shell">
-  <section class="visual-top">
+<div class="login-page">
+  <section class="hero" aria-label="WAINI-TERSUS">
     <header class="brand">
       <img class="brand-logo" src="assets/logo.png" alt="Logo WAINI-TERSUS">
       <div class="brand-name">WAINI-TERSUS</div>
       <div class="brand-subtitle">Wadah Informasi Internal<br>Divisi Terminal Khusus</div>
     </header>
-    <div class="harbor" role="img" aria-label="Foto pelabuhan Terminal Khusus"></div>
+    <svg class="hero-wave" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#c9000b" d="M0 18 C22 -2 54 0 100 57 L100 100 L0 100 Z"/>
+      <path fill="#ffffff" d="M0 53 C23 8 58 25 100 79 L100 100 L0 100 Z"/>
+    </svg>
   </section>
-  <div class="red-curve"></div>
-  <main class="main-panel">
+  <main class="content">
     <h1 class="welcome">Selamat Datang,<br><span>Sedulur WAINI!</span></h1>
     <p class="tagline">"TOGETHER STRONGER"</p>
     <div class="actions" id="loginActions">
-      <button class="primary-action" id="openLoginBtn" type="button">▣ &nbsp; Masuk</button>
-      <button class="access-button" id="requestAccessBtn" type="button">♟ &nbsp; Daftar / Akses</button>
+      <button class="primary-action" id="openLoginBtn" type="button">
+        <span class="button-icon" aria-hidden="true">▣</span>Masuk
+      </button>
+      <button class="access-button" id="requestAccessBtn" type="button">
+        <span class="button-icon" aria-hidden="true">♟</span>Daftar / Akses
+      </button>
     </div>
     <form class="login-form" id="loginForm">
       <div class="field"><label for="nik">NIK</label><input id="nik" name="nik" inputmode="numeric" autocomplete="username" maxlength="30" placeholder="Masukkan NIK" required></div>
@@ -105,7 +119,12 @@ button,input{font:inherit}
       <button class="form-submit" id="submitButton" type="submit">MASUK</button>
       <div class="form-message" id="message" role="status" aria-live="polite"></div>
     </form>
-    <div class="contact"><span class="contact-icon">♧</span><div><strong>Hubungi Buheti</strong><small>untuk mendapatkan akses</small></div></div>
+    <div class="contact">
+      <svg class="contact-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 31v-7a20 20 0 0 1 40 0v7"/><rect x="7" y="29" width="10" height="19" rx="5" fill="currentColor" stroke="none"/><rect x="47" y="29" width="10" height="19" rx="5" fill="currentColor" stroke="none"/><path d="M52 47c-2 8-8 11-18 11h-5"/><rect x="24" y="54" width="9" height="5" rx="2" fill="currentColor" stroke="none"/>
+      </svg>
+      <div><strong>Hubungi Buheti</strong><small>untuk mendapatkan akses</small></div>
+    </div>
   </main>
   <footer class="footer"><strong>Created by Buheti</strong><span>Operasional Pelabuhan Terminal Khusus</span></footer>
 </div>
