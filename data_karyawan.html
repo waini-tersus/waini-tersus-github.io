@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c9000b">
+<title>Data Karyawan | WAINI-TERSUS</title>
+<style>
+:root{--red:#c9000b;--red2:#e21b2b;--navy:#17213b;--ink:#202a40;--muted:#687386;--line:#f0dfe1;--bg:#f8f7fa;--white:#fff;--shadow:0 5px 18px rgba(23,35,61,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+body{visibility:hidden}
+.app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{min-height:68px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(14px,3vw,34px);box-shadow:0 3px 12px #78000820}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{width:39px;height:39px;border:1px solid #ffffff80;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:13px;flex:none}
+.brand-title{font-size:14px;font-weight:900;letter-spacing:.3px}
+.brand-sub{font-size:10px;color:#ffe5e7;margin-top:3px}
+.account{display:flex;align-items:center;gap:9px;font-size:11px;text-align:right}
+.account strong{display:block;font-size:12px}
+.account small{display:block;color:#ffe5e7;margin-top:3px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-size:11px;font-weight:850}
+.btn-light{background:#fff;color:#a90009}
+.btn-red{background:var(--red);color:#fff}
+.btn-outline{background:#fff;color:var(--red);border:1px solid #e6bfc2}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+main{width:100%;max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);flex:1}
+.page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.eyebrow{font-size:10px;font-weight:900;letter-spacing:1.1px;color:var(--red);text-transform:uppercase}
+h1{font-size:clamp(23px,3vw,32px);line-height:1.15;margin:5px 0;color:var(--navy);letter-spacing:-.6px}
+.intro{font-size:12px;line-height:1.5;color:var(--muted);margin:0}
+.back{white-space:nowrap}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:0 0 12px;margin-bottom:18px;border-bottom:1px solid #eadde0;scrollbar-width:thin}
+.tab{white-space:nowrap;border:1px solid #efdadd;background:#fff;color:#596579;border-radius:11px;padding:12px 16px;font-size:11px;font-weight:800;text-decoration:none}
+.tab.active{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 4px 10px #c9000b25}
+.workspace{display:grid;grid-template-columns:minmax(300px,.78fr) minmax(0,1.5fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{padding:15px 17px;border-bottom:1px solid #f2e8e9;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panel-head h2{font-size:14px;margin:0;color:var(--navy)}
+.panel-head p{font-size:10px;color:var(--muted);margin:4px 0 0}
+.panel-body{padding:17px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+label{display:block;font-size:10px;font-weight:850;color:#485368;margin-bottom:6px}
+input,select{width:100%;height:42px;border:1px solid #dfe3e9;border-radius:9px;padding:0 11px;background:#fff;color:var(--ink);font-size:12px;outline:none}
+input:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 3px #c9000b12}
+input[readonly]{background:#f4f5f7;color:#7b8492}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+.note{font-size:10px;color:#7a8494;line-height:1.5;margin:12px 0 0}
+.message{display:none;padding:10px 12px;border-radius:9px;font-size:11px;line-height:1.45;margin-top:12px}
+.message.show{display:block}.message.error{background:#fff0f0;color:#a40008;border:1px solid #ffd5d7}.message.success{background:#edfaf3;color:#087448;border:1px solid #c9efdc}.message.info{background:#eef5ff;color:#244d7b;border:1px solid #d8e7fa}
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.search{flex:1;min-width:190px}
+.search input{height:39px}
+.count{font-size:10px;color:var(--muted);font-weight:800;white-space:nowrap}
+.table-wrap{overflow:auto;width:100%}
+table{border-collapse:collapse;width:100%;min-width:880px}
+th,td{padding:12px 11px;text-align:left;border-bottom:1px solid #f0edf0;font-size:10px;vertical-align:middle}
+th{background:#fff8f8;color:#7b2630;font-size:9px;letter-spacing:.35px;text-transform:uppercase;position:sticky;top:0;z-index:1}
+td{color:#465166}
+td strong{display:block;color:var(--navy);font-size:11px}
+td small{display:block;color:var(--muted);margin-top:3px}
+.empty{text-align:center;padding:36px 18px;color:var(--muted);font-size:11px;line-height:1.6}
+.row-actions{display:flex;gap:6px}
+.row-actions button{border:1px solid #efdadd;background:#fff;color:var(--red);border-radius:7px;padding:6px 8px;font-size:9px;font-weight:800}
+.footer{text-align:center;padding:14px;background:#f1eef5;color:#6b7280;font-size:10px}
+.footer b{color:var(--red);font-style:italic}
+@media(max-width:1000px){.workspace{grid-template-columns:1fr}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .topbar{min-height:60px;padding:10px 12px}.brand-mark{width:34px;height:34px}.brand-title{font-size:12px}.brand-sub{font-size:9px}.account strong{font-size:10px}.account small{font-size:9px}.account .btn{padding:8px 10px;font-size:9px}
+ main{padding:15px 12px 22px}.page-heading{margin-bottom:14px}.intro{font-size:11px}.back{padding:9px 10px;font-size:10px}
+ .tabs{gap:6px;margin-bottom:13px}.tab{padding:10px 12px;font-size:10px}
+ .panel-head{padding:13px}.panel-body{padding:13px}.form-grid{gap:11px}.field.full{grid-column:1/-1}
+ input,select{height:43px;font-size:12px}.panel-head h2{font-size:13px}
+ .toolbar{align-items:stretch}.search{min-width:100%}.count{padding:5px 0}
+}
+@media(max-width:380px){.account{gap:5px}.account .btn{padding:7px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">WT</div><div><div class="brand-title">WAINI-TERSUS</div><div class="brand-sub">Wadah Informasi Internal · Terminal Khusus</div></div></div>
+ <div class="account"><div><strong id="accountName">Memeriksa akun…</strong><small id="accountRole">Super Admin</small></div><button class="btn btn-light" id="logoutBtn" type="button">KELUAR</button></div>
+</header>
+<main>
+ <div class="page-heading">
+  <div><div class="eyebrow">Menu Super Admin / Manajemen Karyawan</div><h1>Data Karyawan</h1><p class="intro">Input, perbarui, dan telusuri data induk karyawan WAINI-TERSUS.</p></div>
+  <button class="btn btn-outline back" id="backBtn" type="button">← Dashboard</button>
+ </div>
+ <nav class="tabs" aria-label="Tab Manajemen Karyawan">
+  <a class="tab active" href="data_karyawan.html" aria-current="page">Data Karyawan</a>
+  <a class="tab" href="verifikasi_pendaftaran.html">Verifikasi Pendaftaran</a>
+  <a class="tab" href="kelola_akun.html">Kelola Akun &amp; Hak Akses</a>
+ </nav>
+ <div class="workspace">
+  <section class="panel">
+   <div class="panel-head"><div><h2 id="formTitle">Input Data Karyawan</h2><p>Kolom bertanda * wajib diisi.</p></div></div>
+   <div class="panel-body">
+    <form id="employeeForm">
+     <div class="form-grid">
+      <div class="field"><label for="nik">NIK *</label><input id="nik" name="nik" maxlength="30" autocomplete="off" placeholder="Masukkan NIK" required></div>
+      <div class="field"><label for="nama">Nama Lengkap *</label><input id="nama" name="nama" maxlength="120" placeholder="Nama sesuai identitas" required></div>
+      <div class="field"><label for="jabatan">Jabatan</label><input id="jabatan" name="jabatan" maxlength="100" placeholder="Jabatan karyawan"></div>
+      <div class="field"><label for="departemen">Departemen</label><input id="departemen" name="departemen" maxlength="100" placeholder="Nama departemen"></div>
+      <div class="field"><label for="divisi">Divisi</label><input id="divisi" name="divisi" maxlength="100" placeholder="Nama divisi"></div>
+      <div class="field"><label for="lokasi_kerja">Lokasi Kerja</label><select id="lokasi_kerja" name="lokasi_kerja"><option value="">Pilih lokasi kerja</option><option value="Site">Site</option><option value="Head Office">Head Office</option><option value="Kantor Cabang">Kantor Cabang</option></select></div>
+      <div class="field"><label for="poh">POH</label><input id="poh" name="POH" maxlength="100" placeholder="Point of Hire"></div>
+      <div class="field"><label for="sistem_cuti">Sistem Cuti</label><select id="sistem_cuti" name="sistem_cuti"><option value="">Pilih sistem cuti</option><option value="Lokal">Lokal</option><option value="Roster">Roster</option></select></div>
+      <div class="field full"><label for="tmk">TMK (Tanggal Mulai Kerja)</label><input id="tmk" name="TMK" type="date"></div>
+     </div>
+     <div class="form-actions"><button class="btn btn-red" id="saveBtn" type="submit">SIMPAN DATA</button><button class="btn btn-outline" id="resetBtn" type="button">BERSIHKAN FORM</button></div>
+     <p class="note">NIK menjadi identitas dokumen karyawan. Saat memperbarui data, gunakan NIK yang sama. Data lama dengan kolom lain tidak dihapus saat pembaruan.</p>
+     <div class="message" id="formMessage" role="status" aria-live="polite"></div>
+    </form>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><div><h2>Daftar Data Karyawan</h2><p>Data yang tersimpan pada koleksi data_karyawan.</p></div><button class="btn btn-outline" id="refreshBtn" type="button">↻ Muat Ulang</button></div>
+   <div class="panel-body" style="padding-bottom:10px">
+    <div class="toolbar"><div class="search"><input id="searchInput" type="search" placeholder="Cari nama atau NIK karyawan…" aria-label="Cari nama atau NIK"></div><span class="count" id="recordCount">Memuat data…</span></div>
+   </div>
+   <div class="table-wrap">
+    <table>
+     <thead><tr><th>NIK</th><th>Nama Karyawan</th><th>Jabatan</th><th>Departemen</th><th>Divisi</th><th>Lokasi Kerja</th><th>POH</th><th>Sistem Cuti</th><th>TMK</th><th>Aksi</th></tr></thead>
+     <tbody id="employeeRows"><tr><td colspan="10" class="empty">Memuat data karyawan…</td></tr></tbody>
+    </table>
+   </div>
+  </section>
+ </div>
+</main>
+<footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,collection,getDocs,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let currentUser=null,employees=[],editingNik=null;
+const roleNames={super_admin:"Super Admin",leader:"Leader",admin:"Admin",petugas:"Petugas",karyawan:"Karyawan"};
+function showMessage(message,type="info"){const el=$("formMessage");el.textContent=message;el.className="message show "+type}
+function clearMessage(){$("formMessage").className="message"}
+function valueOf(data,...keys){for(const key of keys){if(data[key]!==undefined&&data[key]!==null&&data[key]!=="")return String(data[key])}return ""}
+function safeDate(value){if(!value)return "";if(typeof value==="string")return value.slice(0,10);if(value.toDate)return value.toDate().toISOString().slice(0,10);return ""}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function renderRows(){
+ const q=$("searchInput").value.trim().toLocaleLowerCase("id");
+ const filtered=employees.filter(e=>valueOf(e.data,"nama","nama_lengkap").toLocaleLowerCase("id").includes(q)||e.nik.toLocaleLowerCase("id").includes(q));
+ $("recordCount").textContent=filtered.length+" dari "+employees.length+" karyawan";
+ const body=$("employeeRows");
+ if(!filtered.length){body.innerHTML='<tr><td colspan="10" class="empty">'+(employees.length?"Tidak ada karyawan yang cocok dengan pencarian.":"Belum ada data karyawan atau data belum dapat dimuat.")+'</td></tr>';return}
+ body.innerHTML=filtered.map(({nik,data})=>'<tr><td><strong>'+escapeHtml(nik)+'</strong></td><td><strong>'+escapeHtml(valueOf(data,"nama","nama_lengkap"))+'</strong></td><td>'+escapeHtml(valueOf(data,"jabatan"))+'</td><td>'+escapeHtml(valueOf(data,"departemen"))+'</td><td>'+escapeHtml(valueOf(data,"divisi"))+'</td><td>'+escapeHtml(valueOf(data,"lokasi_kerja"))+'</td><td>'+escapeHtml(valueOf(data,"POH","poh"))+'</td><td>'+escapeHtml(valueOf(data,"sistem_cuti"))+'</td><td>'+escapeHtml(safeDate(valueOf(data,"TMK","tmk")))+'</td><td><div class="row-actions"><button type="button" data-edit="'+escapeHtml(nik)+'">UBAH</button></div></td></tr>').join("");
+ body.querySelectorAll("[data-edit]").forEach(button=>button.addEventListener("click",()=>editEmployee(button.dataset.edit)));
+}
+async function loadEmployees(){
+ $("employeeRows").innerHTML='<tr><td colspan="10" class="empty">Memuat data karyawan…</td></tr>';
+ try{
+  const snap=await getDocs(collection(db,"data_karyawan"));
+  employees=snap.docs.map(d=>({nik:d.id,data:d.data()})).sort((a,b)=>valueOf(a.data,"nama","nama_lengkap").localeCompare(valueOf(b.data,"nama","nama_lengkap"),"id"));
+  renderRows();
+ }catch(error){
+  $("recordCount").textContent="Data tidak dapat dimuat";
+  $("employeeRows").innerHTML='<tr><td colspan="10" class="empty">Gagal membaca data_karyawan. Periksa izin baca koleksi pada Firestore Rules. ('+escapeHtml(error.code||"error")+')</td></tr>';
+ }
+}
+function resetForm(){
+ $("employeeForm").reset();$("nik").readOnly=false;editingNik=null;$("formTitle").textContent="Input Data Karyawan";$("saveBtn").textContent="SIMPAN DATA";clearMessage()
+}
+function editEmployee(nik){
+ const found=employees.find(e=>e.nik===nik);if(!found)return;
+ const d=found.data;editingNik=nik;
+ $("nik").value=nik;$("nik").readOnly=true;
+ $("nama").value=valueOf(d,"nama","nama_lengkap");$("jabatan").value=valueOf(d,"jabatan");
+ $("departemen").value=valueOf(d,"departemen");$("divisi").value=valueOf(d,"divisi");
+ $("lokasi_kerja").value=valueOf(d,"lokasi_kerja");
+ $("poh").value=valueOf(d,"POH","poh");$("sistem_cuti").value=valueOf(d,"sistem_cuti");
+ $("tmk").value=safeDate(valueOf(d,"TMK","tmk"));
+ $("formTitle").textContent="Perbarui Data Karyawan";$("saveBtn").textContent="SIMPAN PERUBAHAN";
+ clearMessage();window.scrollTo({top:0,behavior:"smooth"});
+}
+$("employeeForm").addEventListener("submit",async event=>{
+ event.preventDefault();if(!currentUser)return;
+ const nik=$("nik").value.trim(),nama=$("nama").value.trim();
+ if(!nik||!nama){showMessage("NIK dan Nama Lengkap wajib diisi.","error");return}
+ if(editingNik&&nik!==editingNik){showMessage("NIK tidak dapat diubah pada mode pembaruan.","error");return}
+ const payload={nik,nama,jabatan:$("jabatan").value.trim(),departemen:$("departemen").value.trim(),divisi:$("divisi").value.trim(),lokasi_kerja:$("lokasi_kerja").value,POH:$("poh").value.trim(),sistem_cuti:$("sistem_cuti").value,TMK:$("tmk").value,updated_at:serverTimestamp(),updated_by:sessionStorage.getItem("wt_nik")};
+ if(!editingNik)payload.created_at=serverTimestamp();
+ $("saveBtn").disabled=true;$("saveBtn").textContent="MENYIMPAN…";
+ try{
+  await setDoc(doc(db,"data_karyawan",nik),payload,{merge:true});
+  showMessage(editingNik?"Perubahan data karyawan berhasil disimpan.":"Data karyawan berhasil disimpan.","success");
+  resetForm();await loadEmployees();
+ }catch(error){
+  let msg="Data gagal disimpan.";
+  if(error.code==="permission-denied")msg="Firestore menolak penyimpanan. Aturan keamanan koleksi data_karyawan perlu mengizinkan Super Admin membuat dan memperbarui data.";
+  showMessage(msg+" ("+(error.code||"error")+")","error");
+ }finally{$("saveBtn").disabled=false;$("saveBtn").textContent=editingNik?"SIMPAN PERUBAHAN":"SIMPAN DATA"}
+});
+$("resetBtn").addEventListener("click",resetForm);
+$("refreshBtn").addEventListener("click",loadEmployees);
+$("searchInput").addEventListener("input",renderRows);
+$("backBtn").addEventListener("click",()=>location.href="beranda.html");
+$("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
+onAuthStateChanged(auth,async user=>{
+ const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");
+ if(!user||!nik||!role){if(user)await signOut(auth).catch(()=>{});location.replace("index.html");return}
+ try{
+  const snap=await getDoc(doc(db,"pengguna",nik));
+  if(!snap.exists())throw new Error("Profil tidak ditemukan");
+  const p=snap.data(),roles=Array.isArray(p.roles)?p.roles:[];
+  if(p.uid_auth!==user.uid||p.status!=="aktif"||!roles.includes(role)||role!=="super_admin")throw new Error("Akses khusus Super Admin");
+  currentUser=user;$("accountName").textContent=p.nama||"Pengguna WAINI";$("accountRole").textContent=roleNames[role]||role;
+  document.body.style.visibility="visible";await loadEmployees();
+ }catch(error){alert("Halaman Data Karyawan hanya dapat dibuka oleh akun Super Admin yang aktif.");location.replace("beranda.html")}
+});
+</script>
+</body>
+</html>
