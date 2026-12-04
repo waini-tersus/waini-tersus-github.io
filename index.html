@@ -113,6 +113,70 @@ body.auth-page{background:#f5f6f8;color:#202632;font-family:Inter,system-ui,-app
  .auth-page .page-card h2{font-size:23px}
 }
 </style>
+<style>
+/* WT LOGIN — penyegaran visual; alur Firebase dan ID form tetap */
+:root{--wt-red:#c51f2d;--wt-deep:#14243a;--wt-muted:#748094}
+body.auth-page{background:#eef1f5}
+.auth-page .app{min-height:100svh;display:grid;grid-template-columns:minmax(360px,46%) minmax(0,54%);background:#fff}
+.auth-page .sidebar{width:auto;min-height:100svh;padding:42px clamp(28px,5vw,76px);position:relative;overflow:hidden;display:flex;align-items:flex-start;justify-content:flex-start;background:linear-gradient(145deg,rgba(12,29,49,.88),rgba(16,37,60,.48)),url('assets/harbor.jpg') center/cover no-repeat}
+.auth-page .sidebar:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,transparent 42%,rgba(193,24,37,.78));pointer-events:none}
+.auth-page .brand{position:relative;z-index:1;width:100%;max-width:440px;margin:0;display:grid;grid-template-columns:70px 1fr;grid-template-rows:auto auto;column-gap:16px;align-items:center}
+.auth-page .brand img{grid-column:1;grid-row:1/3;width:70px;height:70px;padding:7px;border-radius:18px;background:#ffffffed;box-shadow:0 12px 30px #06172c40}
+.auth-page .brand-name{grid-column:2;grid-row:1;color:#fff;font-size:clamp(20px,2.1vw,28px);font-weight:900;letter-spacing:.045em}
+.auth-page .brand-sub{grid-column:2;grid-row:2;color:#e7edf5;font-size:13px;line-height:1.5}
+.auth-page .sidebar:after{content:"TOGETHER STRONGER";position:absolute;left:clamp(28px,5vw,76px);bottom:54px;color:#fff;font-size:clamp(22px,3vw,38px);font-weight:900;font-style:italic;letter-spacing:.035em;text-shadow:0 5px 24px #06172c80}
+.auth-page .sidebar-slogan{display:none!important}
+.auth-page .main{width:100%;min-height:100svh;padding:42px clamp(22px,6vw,90px);display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(circle at 100% 0%,#fff0f1 0,transparent 32%),#fff}
+.auth-page .topbar{display:flex!important;position:absolute;top:0;right:0;left:46%;height:70px;padding:0 clamp(22px,5vw,70px);background:transparent;border:0;justify-content:flex-end}
+.auth-page .topbar .top-left{display:none}
+.auth-page .topbar .user-role{color:#8a93a1;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.auth-page .hero{display:block!important;width:100%;max-width:470px;min-height:0;padding:0;margin:0 0 24px;background:none;overflow:visible}
+.auth-page .hero:before,.auth-page .hero:after{display:none}
+.auth-page .hero-content{max-width:none}
+.auth-page .hero h1{font-size:clamp(29px,3vw,39px);line-height:1.12;letter-spacing:-1.2px;color:var(--wt-deep);margin:0 0 11px}
+.auth-page .hero p{font-size:14px;line-height:1.7;color:#758094;max-width:420px}
+.auth-page .content{width:100%;max-width:470px;margin:0;padding:0}
+.auth-page .page-card{max-width:none!important;width:100%;padding:clamp(24px,3vw,38px);border:1px solid #e9edf2;border-radius:22px;background:#fff;box-shadow:0 22px 65px rgba(20,36,58,.10)}
+.auth-page .page-card h2{font-size:21px;letter-spacing:-.5px;margin-bottom:7px}
+.auth-page .page-card .lead{font-size:12px;margin-bottom:25px}
+.auth-page .form-field{margin-bottom:17px}
+.auth-page .form-field label{font-size:12px;margin-bottom:8px}
+.auth-page .form-field input{height:54px;border-radius:12px;background:#f8f9fb;border-color:#e2e6ed;font-size:14px}
+.auth-page .form-field input:focus{background:#fff;border-color:var(--wt-red);box-shadow:0 0 0 4px #c51f2d12}
+.auth-page .password-toggle{right:12px;color:var(--wt-red);font-size:10px}
+.auth-page .primary-action{height:54px;margin-top:7px;border-radius:12px;background:linear-gradient(105deg,#d52b38,#a91422);box-shadow:0 10px 22px #c51f2d2b;font-size:13px;letter-spacing:.12em}
+.auth-page .primary-action:hover{background:linear-gradient(105deg,#bd202e,#94101c);transform:translateY(-2px);box-shadow:0 13px 26px #c51f2d38}
+.auth-page .form-message{display:none;margin-top:14px;padding:12px 14px;border-radius:11px;font-size:12px}
+.auth-page .form-message.show{display:block}
+.auth-page .form-message.error{background:#fff1f1;color:#a41420;border:1px solid #f4cdd1}
+.auth-page .auth-links{font-size:11px;line-height:1.6}
+.auth-page .auth-links a{color:var(--wt-red)}
+.auth-page .footer{display:flex!important;width:100%;max-width:470px;min-height:0;margin-top:22px;padding:0;border:0;background:transparent;color:#9aa2af;font-size:10px;gap:8px;flex-wrap:wrap}
+.auth-page .footer b{color:var(--wt-red);font-size:10px}
+@media(max-width:760px){
+ .auth-page .app{display:flex;flex-direction:column;min-height:100svh}
+ .auth-page .sidebar{min-height:190px;height:190px;padding:24px 22px;flex:0 0 190px;background-position:center 55%}
+ .auth-page .brand{grid-template-columns:52px 1fr;column-gap:12px}
+ .auth-page .brand img{width:52px;height:52px;border-radius:14px;padding:5px}
+ .auth-page .brand-name{font-size:19px}
+ .auth-page .brand-sub{font-size:11px}
+ .auth-page .sidebar:after{left:22px;bottom:17px;font-size:15px;letter-spacing:.08em}
+ .auth-page .main{min-height:0;flex:1;padding:25px 18px 28px;justify-content:flex-start}
+ .auth-page .topbar{position:static;order:3;width:100%;height:auto;margin-top:18px;padding:0;justify-content:center}
+ .auth-page .hero{margin-bottom:18px}
+ .auth-page .hero h1{font-size:28px}
+ .auth-page .hero p{font-size:12px}
+ .auth-page .page-card{padding:25px 21px;border-radius:18px}
+ .auth-page .page-card h2{font-size:19px}
+ .auth-page .footer{justify-content:center;text-align:center}
+}
+@media(min-width:761px) and (max-height:700px){
+ .auth-page .main{padding-top:28px;padding-bottom:24px}
+ .auth-page .hero{margin-bottom:14px}
+ .auth-page .page-card{padding:24px 30px}
+ .auth-page .form-field{margin-bottom:12px}
+}
+</style>
 </head>
 <body class="auth-page">
 <div class="app">
@@ -134,8 +198,8 @@ body.auth-page{background:#f5f6f8;color:#202632;font-family:Inter,system-ui,-app
           <button class="primary-action" id="submitButton" type="submit">LOGIN</button>
           <div class="form-message" id="message" role="status" aria-live="polite"></div>
         </form>
-        <p class="auth-links">Belum punya akun...? <a href="pendaftaran_akun.html">Daftar Senek Jak</a></p>
-        <p class="auth-links">Jika mengalami kendala akses, hubungi administrator WAINI-TERSUS.</p>
+        <p class="auth-links">Belum memiliki akses? Hubungi administrator WAINI-TERSUS.</p>
+        <p class="auth-links">Gunakan akun resmi yang telah diaktifkan oleh administrator.</p>
       </main>
     </section>
     <footer class="footer"><span>© <span id="year"></span> WAINI-TERSUS &nbsp; | &nbsp; Terminal Khusus</span><span>Created By Buheti — Administration Officer</span><b>Together Stronger</b></footer>
@@ -157,7 +221,7 @@ const firebaseConfig = {
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const form=document.getElementById("loginForm"),nikInput=document.getElementById("nik"),passwordInput=document.getElementById("password"),message=document.getElementById("message"),submitButton=document.getElementById("submitButton");
 document.getElementById("togglePassword").addEventListener("click",()=>{const show=passwordInput.type==="password";passwordInput.type=show?"text":"password";document.getElementById("togglePassword").textContent=show?"SEMBUNYI":"LIHAT";});
-function showMessage(text,type="error"){message.textContent=text;message.className="message show "+type;}
+function showMessage(text,type="error"){message.textContent=text;message.className="form-message show "+type;}
 form.addEventListener("submit",async(event)=>{
  event.preventDefault();const nik=nikInput.value.trim(),password=passwordInput.value;
  if(!nik||!password){showMessage("NIK dan password wajib diisi.");return;}
