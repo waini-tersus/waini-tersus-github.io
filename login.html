@@ -7,6 +7,48 @@
 <meta name="description" content="Masuk ke WAINI-TERSUS — Wadah Informasi Internal Terminal Khusus">
 <title>Masuk | WAINI-TERSUS</title>
 <link rel="stylesheet" href="assets/wt-theme.css">
+
+<style>
+/* WT LOGIN — perubahan visual saja; seluruh form dan autentikasi tetap dipertahankan */
+html,body{min-height:100%;margin:0}
+body.auth-page{background:#f5f6f8;color:#202632;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.auth-page .app{min-height:100svh;display:flex;flex-direction:column;background:linear-gradient(145deg,#fff 0%,#fff 58%,#fff4f3 100%)}
+.auth-page .sidebar{position:static;inset:auto;width:100%;min-height:0;padding:28px 22px 12px;box-sizing:border-box;background:transparent;border:0;box-shadow:none;display:flex;justify-content:center;align-items:center}
+.auth-page .brand{display:grid;grid-template-columns:58px auto;grid-template-rows:auto auto;column-gap:13px;align-items:center;width:min(100%,430px);margin:0}
+.auth-page .brand img{grid-column:1;grid-row:1/3;width:58px;height:58px;object-fit:contain}
+.auth-page .brand-name{grid-column:2;grid-row:1;color:#b51f2b;font-size:21px;font-weight:850;letter-spacing:.045em;line-height:1.2}
+.auth-page .brand-sub{grid-column:2;grid-row:2;color:#69717d;font-size:12px;line-height:1.45}
+.auth-page .sidebar-slogan,.auth-page .topbar,.auth-page .hero,.auth-page .footer,.auth-page .mobile-overlay,.auth-page .hamburger{display:none!important}
+.auth-page .main{width:100%;min-height:0;flex:1;margin:0;padding:18px 20px 42px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;background:transparent}
+.auth-page .content{width:100%;max-width:430px;margin:0 auto;padding:0;box-sizing:border-box}
+.auth-page .page-card{width:100%;max-width:430px!important;margin:0 auto;padding:34px 30px 30px;box-sizing:border-box;background:#fff;border:1px solid #ececef;border-radius:22px;box-shadow:0 18px 55px rgba(35,24,27,.09)}
+.auth-page .page-card h2{margin:0 0 9px;color:#252a33;font-size:25px;font-weight:800;letter-spacing:-.035em}
+.auth-page .page-card .lead{margin:0 0 26px;color:#707784;font-size:14px;line-height:1.65}
+.auth-page .form-field{margin:0 0 18px}
+.auth-page .form-field label{display:block;margin:0 0 8px;color:#303641;font-size:13px;font-weight:700}
+.auth-page .form-field input{width:100%;min-height:52px;padding:0 15px;box-sizing:border-box;border:1px solid #dfe2e7;border-radius:12px;background:#fbfbfc;color:#202632;font:inherit;font-size:15px;outline:none;transition:border-color .18s,box-shadow .18s}
+.auth-page .form-field input:focus{border-color:#c52b37;box-shadow:0 0 0 3px rgba(197,43,55,.11);background:#fff}
+.auth-page .password-wrap{display:flex;align-items:center;position:relative}
+.auth-page .password-wrap input{padding-right:76px}
+.auth-page .password-toggle{position:absolute;right:10px;border:0;background:transparent;color:#b51f2b;font-size:11px;font-weight:800;letter-spacing:.04em;cursor:pointer}
+.auth-page .primary-action{width:100%;min-height:52px;margin-top:7px;border:0;border-radius:12px;background:#bd2633;color:#fff;font-size:14px;font-weight:800;letter-spacing:.06em;box-shadow:0 8px 18px rgba(189,38,51,.2);cursor:pointer;transition:transform .15s,background .15s}
+.auth-page .primary-action:hover{background:#a91e2a;transform:translateY(-1px)}
+.auth-page .primary-action:disabled{opacity:.7;cursor:wait}
+.auth-page .form-message{margin-top:12px;font-size:13px;line-height:1.5}
+.auth-page .auth-links{margin:18px 0 0;color:#777e89;font-size:12px;line-height:1.6;text-align:center}
+.auth-page .auth-links a{color:#b51f2b;font-weight:700;text-decoration:none}
+.auth-page .auth-links a:hover{text-decoration:underline}
+@media(max-width:480px){
+ .auth-page .sidebar{padding:23px 20px 8px}
+ .auth-page .brand{grid-template-columns:50px auto;column-gap:11px}
+ .auth-page .brand img{width:50px;height:50px}
+ .auth-page .brand-name{font-size:19px}
+ .auth-page .brand-sub{font-size:11px}
+ .auth-page .main{padding:18px 16px 30px}
+ .auth-page .page-card{padding:28px 22px 25px;border-radius:19px}
+ .auth-page .page-card h2{font-size:23px}
+}
+</style>
 </head>
 <body class="auth-page">
 <div class="app">
