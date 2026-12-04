@@ -8,14 +8,15 @@
 <title>Masuk | WAINI-TERSUS</title>
 <link rel="stylesheet" href="assets/wt-theme.css">
 </head>
-<body>
+<body class="auth-page">
 <div class="app">
   <aside class="sidebar" aria-label="Identitas WAINI-TERSUS">
     <div class="brand"><img src="assets/logo.png" alt="Logo WAINI-TERSUS"><div class="brand-name">WAINI-TERSUS</div><div class="brand-sub">Wadah Informasi Internal<br>Terminal Khusus</div></div>
     <div class="sidebar-slogan"><strong>Together Stronger</strong><span>Bersama Membangun<br>Kinerja Terbaik</span></div>
   </aside>
   <main class="main">
-    <header class="topbar"><div class="top-left"><div class="crumb">WAINI-TERSUS&nbsp; / &nbsp;<strong>Masuk</strong></div></div><div class="user-role">Akses Pengguna</div></header>
+    <div class="mobile-overlay" id="overlay"></div>
+    <header class="topbar"><div class="top-left"><button class="hamburger" id="hamburger" type="button" aria-label="Buka identitas WAINI-TERSUS"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><div class="crumb">WAINI-TERSUS&nbsp; / &nbsp;<strong>Masuk</strong></div></div><div class="user-role">Akses Pengguna</div></header>
     <section class="hero"><div class="hero-content"><h1>Selamat Datang,<br>Sedulur WAINI!</h1><p>Silakan masuk menggunakan NIK dan password akun WAINI-TERSUS.</p></div></section>
     <section class="content">
       <main class="page-card" style="max-width:560px">
@@ -86,5 +87,9 @@ form.addEventListener("submit",async(event)=>{
 });
 </script>
 <script>document.getElementById("year").textContent=new Date().getFullYear();</script>
+
+<script>
+(()=>{const side=document.querySelector(".sidebar"),overlay=document.getElementById("overlay"),toggle=document.getElementById("hamburger");if(!side||!overlay||!toggle)return;const close=()=>{side.classList.remove("open");overlay.classList.remove("show")};toggle.addEventListener("click",()=>{side.classList.toggle("open");overlay.classList.toggle("show")});overlay.addEventListener("click",close)})();
+</script>
 </body>
 </html>
