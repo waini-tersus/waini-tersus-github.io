@@ -107,6 +107,58 @@
       .content{background:#fff}
       .module{border-radius:14px}
     }
+
+    /* Dashboard phone-first: komposisi banner, ringkasan, dan kartu menu */
+    .topbar{background:var(--red);color:#fff;border:0;height:68px;padding:0 22px}
+    .crumb{color:#ffe5e7;font-weight:800;letter-spacing:.3px}
+    .menu-toggle{color:#fff}
+    .account b{color:#fff}.account small{color:#ffe5e7}
+    .avatar{background:#fff;color:var(--red)}
+    .hero{min-height:260px;padding:48px 42px 78px;background-position:center 55%;border:0}
+    .hero:before{background:linear-gradient(90deg,rgba(255,255,255,.93),rgba(255,248,249,.78) 42%,rgba(255,242,244,.12) 100%)}
+    .hero:after{top:auto;bottom:-1px;left:0;width:100%;height:64px;background:var(--red);clip-path:polygon(0 50%,22% 7%,48% 25%,72% 68%,100% 8%,100% 100%,0 100%)}
+    .hero h1{font-size:clamp(36px,5vw,54px);font-weight:900;letter-spacing:-1.5px;color:var(--red);line-height:1}
+    .hero .eyebrow{font-size:11px;letter-spacing:1.2px}
+    .hero p{font-size:14px;max-width:440px}
+    .summary-strip{position:relative;z-index:3;margin:-3px 28px 22px;display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:10px}
+    .summary-item{min-width:0;background:#fff;border:1px solid #f0dfe1;border-radius:14px;padding:13px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+    .summary-label{font-size:9px;letter-spacing:.8px;color:#8a5260;font-weight:800}
+    .summary-item strong{font-size:12px;line-height:1.35;color:var(--navy);overflow-wrap:anywhere}
+    .content{padding-top:0;margin-top:0}
+    .section-title{font-size:18px}
+    .module{min-height:155px;border-radius:16px}
+    @media(max-width:760px){
+      .topbar{height:62px;padding:0 12px}
+      .crumb{display:block;font-size:11px;letter-spacing:0}
+      .top-left{gap:8px}
+      .account{gap:7px}
+      .account b{font-size:10px;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .account small{font-size:9px}
+      .logout-btn{margin-left:3px;padding:7px 9px;font-size:9px}
+      .hero{min-height:228px;padding:35px 20px 65px;background-position:58% center}
+      .hero:before{background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,248,249,.84) 65%,rgba(255,242,244,.2))}
+      .hero:after{height:51px}
+      .hero h1{font-size:38px;letter-spacing:-1px}
+      .hero p{font-size:12px;max-width:280px}
+      .summary-strip{margin:0 13px 20px;grid-template-columns:1fr 1fr;gap:8px}
+      .summary-item{padding:11px;border-radius:12px}
+      .summary-item:last-child{grid-column:1/-1}
+      .summary-item strong{font-size:11px}
+      .content{padding:0 13px 20px;margin:0}
+      .section-title{font-size:16px;margin-bottom:12px}
+      .modules{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      .module{min-height:132px;padding:12px 8px;border-radius:14px}
+      .module b{font-size:12px}
+      .module small{font-size:10px}
+      .lower{grid-template-columns:1fr;gap:11px;margin-top:15px}
+      footer{padding:13px 14px}
+    }
+    @media(max-width:380px){
+      .crumb{font-size:10px}
+      .account b{max-width:82px}
+      .hero h1{font-size:34px}
+      .summary-label{font-size:8px}
+    }
   </style>
 </head>
 <body>
@@ -135,7 +187,16 @@
       <div class="account"><div class="avatar">WT</div><div><b id="accountName">Memeriksa akun…</b><small id="accountRole">WAINI-TERSUS</small></div><button class="logout-btn" id="logoutBtn" type="button">KELUAR</button></div>
     </header>
     <section class="hero">
-      <div class="hero-copy"><div class="eyebrow">Wadah Informasi Internal</div><h1>Selamat Datang di<br>WAINI-TERSUS</h1><p>Satu ruang informasi dan koordinasi untuk mendukung kegiatan Divisi Terminal Khusus.</p><div class="date"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span id="today">Memuat tanggal…</span></div></div>
+      <div class="hero-copy">
+        <div class="eyebrow">Wadah Informasi Internal · Terminal Khusus</div>
+        <h1>TOGETHER<br>STRONGER</h1>
+        <p>Satu ruang informasi dan koordinasi untuk mendukung kegiatan operasional Terminal Khusus.</p>
+      </div>
+    </section>
+    <section class="summary-strip" aria-label="Ringkasan hari dan waktu">
+      <div class="summary-item"><span class="summary-label">HARI / TANGGAL</span><strong id="today">Memuat tanggal…</strong></div>
+      <div class="summary-item"><span class="summary-label">WAKTU</span><strong id="clock">Memuat waktu…</strong></div>
+      <div class="summary-item"><span class="summary-label">LOKASI</span><strong>Terminal Khusus</strong></div>
     </section>
     <section class="content">
       <h2 class="section-title">Menu Utama</h2>
@@ -192,7 +253,13 @@ onAuthStateChanged(auth,async user=>{
   function closeMenu(){sidebar.classList.remove('open');overlay.classList.remove('show')}
   menuToggle.addEventListener('click',()=>{sidebar.classList.toggle('open');overlay.classList.toggle('show')});
   overlay.addEventListener('click',closeMenu);
-  document.getElementById('today').textContent=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+  function updateClock(){
+    const now=new Date();
+    document.getElementById('today').textContent=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+    const clock=document.getElementById('clock');
+    if(clock) clock.textContent=new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now)+' WIB';
+  }
+  updateClock();setInterval(updateClock,1000);
 </script>
 </body>
 </html>
