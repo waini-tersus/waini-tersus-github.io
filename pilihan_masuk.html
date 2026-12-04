@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17263a">
+<title>Pilih Peran | WAINI-TERSUS</title>
+<style>
+:root{--navy:#17263a;--red:#c9000b;--ink:#152238;--muted:#718096;--line:#e5eaf1}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f2f5fa;color:var(--ink);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;display:grid;place-items:center;padding:20px}
+.wrap{width:min(760px,100%);background:#fff;border-radius:20px;box-shadow:0 15px 45px #14243a18;overflow:hidden}
+header{background:linear-gradient(115deg,#17263a,#263d59);color:white;padding:27px 32px;display:flex;align-items:center;gap:18px}
+header img{width:76px;height:62px;object-fit:contain}header h1{font-size:20px;margin:0 0 5px}header p{font-size:12px;color:#e2e8f0;margin:0}
+main{padding:32px}.hello{font-size:13px;color:var(--muted)}h2{font-size:25px;margin:6px 0 7px;color:var(--navy)}.desc{font-size:13px;color:var(--muted);margin:0 0 24px}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.role{border:1px solid var(--line);background:white;border-radius:13px;padding:17px;text-align:left;min-height:100px;cursor:pointer;transition:.15s}.role:hover{border-color:var(--red);box-shadow:0 6px 16px #c9000b14;transform:translateY(-2px)}.role strong{display:block;font-size:15px;color:var(--navy);margin-bottom:6px}.role span{font-size:12px;color:var(--muted);line-height:1.45}.msg{padding:13px;border-radius:9px;background:#f1f5fa;color:#52627a;font-size:13px}.actions{display:flex;justify-content:space-between;align-items:center;margin-top:25px;gap:12px}.logout{border:1px solid #dce3ec;background:#fff;border-radius:9px;padding:11px 15px;color:#34445a;font-weight:700}.footer{font-size:10px;color:#9aa5b4;text-align:center;padding:0 20px 22px}
+@media(max-width:560px){body{padding:0;background:white}.wrap{min-height:100vh;border-radius:0;box-shadow:none}header{padding:22px}main{padding:27px 22px}.roles{grid-template-columns:1fr}.role{min-height:84px}}
+</style>
+</head>
+<body><div class="wrap">
+<header><img src="assets/logo.png" alt="Logo WAINI-TERSUS"><div><h1>WAINI-TERSUS</h1><p>Wadah Informasi Internal Terminal Khusus</p></div></header>
+<main><div class="hello" id="hello">Memeriksa akun...</div><h2>Pilih Peran Masuk</h2><p class="desc">Pilih mode akses sesuai hak yang diberikan administrator. Pilihan ini tidak menambah hak akses akun.</p><div id="roles" class="roles"><div class="msg">Memuat hak akses...</div></div>
+<div class="actions"><button class="logout" id="logout" type="button">Keluar</button><span class="hello">TOGETHER STRONGER</span></div></main>
+<div class="footer">Created By Buheti — Administration Officer</div>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),rolesEl=document.getElementById("roles");
+const labels={super_admin:["Super Admin","Pengelolaan penuh seluruh sistem WAINI-TERSUS."],leader:["Leader","Melihat, mencetak, dan mengekspor data tanpa mengubahnya."],admin:["Admin","Mengelola data dalam lingkup departemen sendiri."],petugas:["Petugas","Mengelola pekerjaan sesuai penugasan."],karyawan:["Karyawan","Mengakses menu umum dan data pribadi." ]};
+document.getElementById("logout").addEventListener("click",async()=>{await signOut(auth);sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.href="login.html";});
+onAuthStateChanged(auth,async(user)=>{
+ if(!user){location.href="login.html";return;}
+ const nik=sessionStorage.getItem("wt_nik");
+ if(!nik){await signOut(auth);location.href="login.html";return;}
+ try{
+  const snap=await getDoc(doc(db,"pengguna",nik));
+  if(!snap.exists()||snap.data().uid_auth!==user.uid||snap.data().status!=="aktif"){await signOut(auth);location.href="login.html";return;}
+  const p=snap.data(),roles=Array.isArray(p.roles)?p.roles:[];
+  document.getElementById("hello").textContent="Selamat datang, "+(p.nama||"Pengguna WAINI");
+  rolesEl.innerHTML="";
+  roles.forEach(role=>{
+   if(!labels[role])return;
+   const b=document.createElement("button");b.type="button";b.className="role";
+   const strong=document.createElement("strong"),span=document.createElement("span");
+   strong.textContent=labels[role][0];span.textContent=labels[role][1];b.append(strong,span);
+   b.addEventListener("click",()=>{sessionStorage.setItem("wt_role",role);location.href="index.html";});
+   rolesEl.appendChild(b);
+  });
+  if(!rolesEl.children.length)rolesEl.innerHTML='<div class="msg">Belum ada peran yang dapat dipilih. Hubungi Super Admin.</div>';
+ }catch(e){rolesEl.innerHTML='<div class="msg">Tidak dapat memuat hak akses. Periksa Security Rules Firestore.</div>';}
+});
+</script></body></html>
