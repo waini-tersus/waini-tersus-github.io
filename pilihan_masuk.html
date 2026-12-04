@@ -4,39 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#17263a">
-<meta name="description" content="Pilihan peran akun WAINI-TERSUS">
-<title>Pilih Peran | WAINI-TERSUS</title>
-<style>
-:root{--navy:#17263a;--navy2:#20344d;--red:#c9000b;--red2:#e01822;--ink:#152238;--muted:#718096;--line:#e5eaf1;--bg:#f2f5fa;--shadow:0 7px 20px rgba(21,34,56,.10)}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
-.app{min-height:100vh;display:flex}.sidebar{width:240px;flex:0 0 240px;background:linear-gradient(165deg,#17263a,#1d2d42 70%,#142237);color:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden}
-.brand{padding:27px 18px 24px;text-align:center}.brand img{width:124px;height:94px;object-fit:contain;filter:drop-shadow(0 2px 2px #0002)}.brand-name{font-size:21px;font-weight:800;letter-spacing:.3px;margin-top:5px}.brand-sub{font-size:13px;line-height:1.45;color:#e2e8f0;margin-top:6px}
-.sidebar-slogan{margin-top:auto;min-height:166px;padding:88px 24px 24px;position:relative;background:linear-gradient(150deg,#d9000b,#97000a);clip-path:polygon(0 20%,100% 0,100% 100%,0 100%)}.sidebar-slogan:before{content:"";position:absolute;top:17px;left:-30px;width:310px;height:58px;border-top:8px solid #f3242c;border-radius:50%;transform:rotate(-12deg)}.sidebar-slogan strong{font-size:15px;font-style:italic}.sidebar-slogan span{display:block;font-size:12px;line-height:1.45;margin-top:5px;color:#ffe7e8}
-.main{min-width:0;flex:1;display:flex;flex-direction:column}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px}.crumb{font-size:13px;color:#8090a4}.top-brand{font-size:13px;font-weight:800;color:var(--navy);letter-spacing:.3px}
-.hero{min-height:245px;padding:40px 48px 65px;position:relative;background:#dce8f4 url('assets/harbor.jpg') center 53%/cover no-repeat;isolation:isolate;overflow:hidden}.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(244,248,253,.98) 0%,rgba(244,248,253,.92) 32%,rgba(244,248,253,.28) 66%,rgba(11,28,48,.08) 100%);z-index:-1}.hero:after{content:"";position:absolute;left:0;top:0;width:66px;height:155px;background:linear-gradient(110deg,#d0000a 0 42%,#fff 43% 58%,transparent 59%);clip-path:polygon(0 0,100% 0,0 100%);opacity:.95}.hero-content{max-width:650px;position:relative}.eyebrow{font-size:12px;font-weight:800;letter-spacing:1.2px;color:var(--red);text-transform:uppercase;margin-bottom:9px}.hero h1{font-size:36px;line-height:1.15;margin:0 0 9px;font-weight:800;letter-spacing:-.8px;color:#102039}.hero p{font-size:16px;line-height:1.5;margin:0;color:#17263a;font-weight:500}
-.content{padding:0 30px 30px;margin-top:-30px;position:relative;z-index:2}.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 15px}.section-head h2{font-size:20px;color:var(--navy);margin:0 0 5px}.section-head p{font-size:12px;color:var(--muted);margin:0;line-height:1.5}.role-count{font-size:11px;color:#7b8798;background:#fff;border:1px solid var(--line);border-radius:20px;padding:7px 12px;white-space:nowrap}
-.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.role{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:160px;padding:20px;border:1px solid #e9edf3;border-radius:15px;background:#fff;box-shadow:var(--shadow);color:var(--ink);cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s}.role:hover{transform:translateY(-3px);border-color:#e8a5a8;box-shadow:0 12px 25px #1522381b}.role-icon{width:42px;height:42px;border-radius:12px;background:#fff0f1;color:var(--red);display:grid;place-items:center;margin-bottom:14px}.role-icon svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.role strong{font-size:16px;color:var(--navy);margin-bottom:7px}.role span{font-size:12px;color:var(--muted);line-height:1.5}.role-arrow{position:absolute;right:18px;top:22px;width:27px;height:27px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:19px;font-weight:700}
-.msg{grid-column:1/-1;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#52627a;font-size:13px;box-shadow:0 4px 12px #1522380b}.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}.logout{border:1px solid #dce3ec;background:#fff;border-radius:9px;padding:11px 16px;color:#34445a;font-weight:700;cursor:pointer}.logout:hover{border-color:var(--red);color:var(--red)}.secure-note{font-size:11px;color:#7b8798}.footer{margin-top:auto;min-height:48px;border-top:1px solid #dce3ec;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 30px;font-size:12px;color:#26364d}.footer b{color:var(--red);font-style:italic}
-@media(max-width:1050px){.roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.sidebar{display:none}.topbar{height:64px;padding:0 17px}.hero{min-height:220px;padding:34px 22px 55px;background-position:58% center}.hero h1{font-size:29px}.hero p{font-size:14px}.content{padding:0 14px 24px;margin-top:-25px}.roles{grid-template-columns:1fr;gap:10px}.role{min-height:120px;padding:17px}.role-icon{width:38px;height:38px;margin-bottom:10px}.section-head{align-items:flex-start;flex-direction:column}.role-count{display:none}.footer{padding:12px 15px;gap:7px;flex-wrap:wrap;font-size:10px}.secure-note{max-width:190px;text-align:right}}
-</style>
+<meta name="description" content="Pilih peran akses WAINI-TERSUS">
+<title>Pilihan Peran | WAINI-TERSUS</title>
+<link rel="stylesheet" href="assets/wt-theme.css">
 </head>
 <body>
 <div class="app">
-<aside class="sidebar" aria-label="Identitas WAINI-TERSUS">
- <div class="brand"><img src="assets/logo.png" alt="Logo WAINI-TERSUS"><div class="brand-name">WAINI-TERSUS</div><div class="brand-sub">Wadah Informasi Internal<br>Terminal Khusus</div></div>
- <div class="sidebar-slogan"><strong>Together Stronger</strong><span>Bersama Membangun<br>Kinerja Terbaik</span></div>
-</aside>
-<main class="main">
- <header class="topbar"><div class="crumb">WAINI-TERSUS&nbsp; / &nbsp;<strong>Pilihan Peran</strong></div><div class="top-brand">TOGETHER STRONGER</div></header>
- <section class="hero"><div class="hero-content"><div class="eyebrow">Akses Pengguna</div><h1>Selamat Datang di WAINI-TERSUS</h1><p>Pilih peran masuk sesuai hak akses yang diberikan oleh Super Admin.</p></div></section>
- <section class="content">
-  <div class="section-head"><div><h2 id="pageTitle">Pilih Peran Masuk</h2><p id="hello">Memeriksa akun...</p></div><span class="role-count">Hak akses terdaftar</span></div>
-  <div id="roles" class="roles"><div class="msg">Memuat hak akses...</div></div>
-  <div class="actions"><button class="logout" id="logout" type="button">Keluar dari akun</button><span class="secure-note">Pilihan peran tidak menambah hak akses akun.</span></div>
- </section>
- <footer class="footer"><span>© <span id="year"></span> WAINI-TERSUS &nbsp; | &nbsp; Terminal Khusus</span><span>Created By Buheti — Administration Officer</span><b>Together Stronger</b></footer>
-</main>
+  <aside class="sidebar" aria-label="Identitas WAINI-TERSUS">
+    <div class="brand"><img src="assets/logo.png" alt="Logo WAINI-TERSUS"><div class="brand-name">WAINI-TERSUS</div><div class="brand-sub">Wadah Informasi Internal<br>Terminal Khusus</div></div>
+    <div class="sidebar-slogan"><strong>Together Stronger</strong><span>Bersama Membangun<br>Kinerja Terbaik</span></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div class="top-left"><div class="crumb">WAINI-TERSUS&nbsp; / &nbsp;<strong>Pilihan Peran</strong></div></div><div class="user-role">Akses Pengguna</div></header>
+    <section class="hero"><div class="hero-content"><h1>Selamat Datang di WAINI-TERSUS</h1><p>Pilih peran masuk sesuai hak akses yang diberikan oleh Super Admin.</p></div></section>
+    <section class="content">
+      <div class="section-head"><div><h2 id="pageTitle">Pilih Peran Masuk</h2><p id="hello">Memeriksa akun...</p></div><span class="role-count">Hak akses terdaftar</span></div>
+      <div id="roles" class="roles"><div class="msg">Memuat hak akses...</div></div>
+      <div class="actions"><button class="logout" id="logout" type="button">Keluar dari akun</button><span class="secure-note">Pilihan peran tidak menambah hak akses akun.</span></div>
+    </section>
+    <footer class="footer"><span>© <span id="year"></span> WAINI-TERSUS &nbsp; | &nbsp; Terminal Khusus</span><span>Created By Buheti — Administration Officer</span><b>Together Stronger</b></footer>
+  </main>
 </div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
