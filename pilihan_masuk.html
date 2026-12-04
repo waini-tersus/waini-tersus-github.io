@@ -119,6 +119,8 @@ onAuthStateChanged(auth,async(user)=>{
    .filter(item=>item.status==="aktif")
    .sort((a,b)=>(Number(a.urutan)||999)-(Number(b.urutan)||999));
   const assignedRoles=new Set(roles);
+  // Super Admin juga memiliki peran dasar sebagai Karyawan.
+  if(assignedRoles.has("super_admin")) assignedRoles.add("karyawan");
   roleCatalog.forEach(item=>{
    const role=item.kode;
    if(!assignedRoles.has(role))return;
