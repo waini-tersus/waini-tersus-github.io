@@ -340,7 +340,7 @@ onAuthStateChanged(auth,async user=>{
  };
  const panel=document.getElementById("adminTabsPanel"),tabs=document.getElementById("adminTabs"),title=document.getElementById("adminTabsTitle"),content=document.getElementById("adminTabContent");
  function showMenu(key){const cfg=configs[key];if(!cfg)return;title.textContent=cfg.title;tabs.innerHTML="";cfg.tabs.forEach((item,index)=>{const b=document.createElement("button");b.type="button";b.className="admin-tab"+(index===0?" active":"");b.setAttribute("role","tab");b.setAttribute("aria-selected",index===0?"true":"false");b.textContent=item[0];b.addEventListener("click",()=>{tabs.querySelectorAll(".admin-tab").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-selected","false")});b.classList.add("active");b.setAttribute("aria-selected","true");content.innerHTML="<b>"+item[0]+"</b><p>"+item[1]+"</p>"});tabs.appendChild(b)});content.innerHTML="<b>"+cfg.tabs[0][0]+"</b><p>"+cfg.tabs[0][1]+"</p>";panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"nearest"})}
- document.querySelectorAll(".admin-entry").forEach(b=>b.addEventListener("click",()=>showMenu(b.dataset.menu)));
+ document.querySelectorAll(".admin-entry").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.menu==="karyawan"){location.href="data_karyawan.html";return}showMenu(b.dataset.menu)}));
  document.getElementById("closeAdminTabs").addEventListener("click",()=>{panel.hidden=true});
 })();
 </script>
