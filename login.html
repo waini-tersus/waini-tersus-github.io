@@ -44,7 +44,7 @@ label{display:block;font-size:13px;font-weight:700;margin:0 0 8px}.field{margin-
 </div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -71,11 +71,11 @@ form.addEventListener("submit",async(event)=>{
   if(typeof email!=="string"||!email.includes("@"))throw new Error("Data identitas akun belum lengkap. Hubungi administrator.");
   const credential=await signInWithEmailAndPassword(auth,email,password);
   const profileSnap=await getDoc(doc(db,"pengguna",nik));
-  if(!profileSnap.exists()){await auth.signOut();throw new Error("Profil pengguna tidak ditemukan. Hubungi administrator.");}
+  if(!profileSnap.exists()){await signOut(auth);throw new Error("Profil pengguna tidak ditemukan. Hubungi administrator.");}
   const profile=profileSnap.data();
-  if(profile.uid_auth!==credential.user.uid){await auth.signOut();throw new Error("Identitas akun tidak cocok dengan profil pegawai. Hubungi administrator.");}
-  if(profile.status!=="aktif"){await auth.signOut();throw new Error("Akun belum aktif. Silakan hubungi administrator.");}
-  if(!Array.isArray(profile.roles)||profile.roles.length===0){await auth.signOut();throw new Error("Akun belum memiliki hak akses. Hubungi administrator.");}
+  if(profile.uid_auth!==credential.user.uid){await signOut(auth);throw new Error("Identitas akun tidak cocok dengan profil pegawai. Hubungi administrator.");}
+  if(profile.status!=="aktif"){await signOut(auth);throw new Error("Akun belum aktif. Silakan hubungi administrator.");}
+  if(!Array.isArray(profile.roles)||profile.roles.length===0){await signOut(auth);throw new Error("Akun belum memiliki hak akses. Hubungi administrator.");}
   sessionStorage.setItem("wt_nik",nik);
   sessionStorage.removeItem("wt_role");
   window.location.href="pilihan_masuk.html";
