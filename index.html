@@ -177,6 +177,43 @@ body.auth-page{background:#eef1f5}
  .auth-page .form-field{margin-bottom:12px}
 }
 </style>
+<style>
+/* TABLET: layout satu kolom untuk tablet portrait dan layar menengah */
+@media (min-width:761px) and (max-width:900px){
+ .auth-page .app{display:flex;flex-direction:column;min-height:100svh}
+ .auth-page .sidebar{width:100%;min-height:205px;height:205px;flex:0 0 205px;padding:25px 34px;background-position:center 54%}
+ .auth-page .brand{max-width:620px;grid-template-columns:62px 1fr;column-gap:15px}
+ .auth-page .brand img{width:62px;height:62px}
+ .auth-page .brand-name{font-size:24px}
+ .auth-page .brand-sub{font-size:12px}
+ .auth-page .sidebar:after{left:auto;right:34px;bottom:22px;font-size:19px}
+ .auth-page .main{width:100%;min-height:0;flex:1;padding:28px 34px 30px;justify-content:center}
+ .auth-page .topbar{position:static;width:100%;height:36px;margin:0 auto 17px;padding:0;justify-content:flex-end}
+ .auth-page .hero{width:100%;max-width:500px;margin:0 auto 18px}
+ .auth-page .hero h1{font-size:32px}
+ .auth-page .hero p{font-size:13px}
+ .auth-page .content{width:100%;max-width:500px;margin:0 auto}
+ .auth-page .page-card{width:100%;padding:30px 32px}
+ .auth-page .footer{width:100%;max-width:500px;margin:18px auto 0;justify-content:space-between}
+}
+@media (min-width:901px) and (max-width:1100px){
+ .auth-page .app{grid-template-columns:minmax(340px,42%) minmax(0,58%)}
+ .auth-page .sidebar{padding:34px 30px}
+ .auth-page .sidebar:after{left:30px;font-size:clamp(22px,2.8vw,31px)}
+ .auth-page .main{padding:40px 34px}
+ .auth-page .topbar{left:42%;padding:0 30px}
+}
+@media (max-width:760px) and (orientation:landscape){
+ .auth-page .sidebar{height:150px;min-height:150px;flex-basis:150px;padding:16px 22px}
+ .auth-page .sidebar:after{bottom:12px;font-size:13px}
+ .auth-page .main{padding-top:18px}
+ .auth-page .hero{margin-bottom:12px}
+ .auth-page .hero h1{font-size:25px}
+ .auth-page .page-card{padding-top:20px;padding-bottom:20px}
+ .auth-page .page-card .lead{margin-bottom:16px}
+ .auth-page .form-field{margin-bottom:12px}
+}
+</style>
 </head>
 <body class="auth-page">
 <div class="app">
