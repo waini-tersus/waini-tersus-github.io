@@ -97,20 +97,34 @@ button{font:inherit}
 </div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),rolesEl=document.getElementById("roles");
+await setPersistence(auth,browserLocalPersistence);
+await auth.authStateReady();
 const icons={super_admin:'<path d="M12 3 19 6v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/>',leader:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2M18 4l2 2 2-2"/>',admin:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h8"/>',petugas:'<path d="M4 19 19 4l2 2L6 21H4z"/><path d="m14 6 4 4"/>',karyawan:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'};
 document.getElementById("logout").addEventListener("click",async()=>{await signOut(auth);sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.href="index.html";});
 onAuthStateChanged(auth,async(user)=>{
- if(!user){location.href="index.html";return;}
+ const showDiagnostic=(code,detail)=>{
+  document.getElementById("hello").textContent="Pemeriksaan sesi belum berhasil";
+  rolesEl.innerHTML="";
+  const box=document.createElement("div");box.className="msg";
+  const title=document.createElement("strong");title.textContent="DIAGNOSIS: "+code;
+  const message=document.createElement("div");message.style.marginTop="6px";message.textContent=detail||"Informasi kesalahan tidak tersedia.";
+  const note=document.createElement("div");note.style.marginTop="6px";note.textContent="Sesi tidak dihapus dan tidak dialihkan otomatis. Catat kode diagnosis ini.";
+  box.append(title,message,note);rolesEl.appendChild(box);
+ };
+ if(!user){showDiagnostic("AUTH_USER_NULL","Firebase tidak mendeteksi akun login pada halaman Pemilihan Peran. Periksa kesinambungan sesi setelah login.");return;}
  const nik=sessionStorage.getItem("wt_nik");
- if(!nik){await signOut(auth);location.href="index.html";return;}
+ if(!nik){showDiagnostic("SESSION_NIK_MISSING","Akun Firebase terdeteksi, tetapi identitas NIK (wt_nik) tidak ditemukan di sessionStorage.");return;}
  try{
   const snap=await getDoc(doc(db,"pengguna",nik));
-  if(!snap.exists()||snap.data().uid_auth!==user.uid||snap.data().status!=="aktif"){await signOut(auth);location.href="index.html";return;}
-  const p=snap.data(),roles=Array.isArray(p.roles)?p.roles:[];
+  if(!snap.exists()){showDiagnostic("PROFILE_NOT_FOUND","Dokumen pengguna/"+nik+" tidak ditemukan di Firestore.");return;}
+  const p=snap.data();
+  if(p.uid_auth!==user.uid){showDiagnostic("PROFILE_UID_MISMATCH","UID akun Firebase tidak sama dengan uid_auth pada dokumen pengguna/"+nik+".");return;}
+  if(p.status!=="aktif"){showDiagnostic("PROFILE_NOT_ACTIVE","Status profil pengguna/"+nik+" adalah: "+String(p.status||"kosong")+".");return;}
+  const roles=Array.isArray(p.roles)?p.roles:[];
   document.getElementById("hello").textContent="Selamat datang, "+(p.nama||"Pengguna WAINI");
   rolesEl.innerHTML="";
   const roleCatalogSnap=await getDocs(collection(db,"peran"));
@@ -130,8 +144,15 @@ onAuthStateChanged(auth,async(user)=>{
    b.addEventListener("click",()=>{sessionStorage.setItem("wt_role",role);location.href="beranda.html";});
    rolesEl.appendChild(b);
   });
-  if(!rolesEl.children.length)rolesEl.innerHTML='<div class="msg">Belum ada peran aktif yang ditetapkan pada akun ini. Hubungi Super Admin.</div>';
- }catch(e){rolesEl.innerHTML='<div class="msg">Tidak dapat memuat hak akses. Periksa Security Rules Firestore.</div>';}
+  if(!rolesEl.children.length){
+   const detail=roles.length?("Peran pada profil: "+roles.join(", ")+". Tidak ada yang cocok dengan dokumen peran berstatus aktif."):"Field roles pada profil kosong atau bukan array.";
+   showDiagnostic("NO_ACTIVE_ASSIGNED_ROLE",detail);
+  }
+ }catch(e){
+  const code=e&&e.code?String(e.code):"UNKNOWN";
+  const detail=e&&e.message?String(e.message):String(e);
+  showDiagnostic("FIRESTORE_READ_ERROR ("+code+")",detail);
+ }
 });
 </script>
 </body>
