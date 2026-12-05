@@ -1,5 +1,5 @@
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,doc,getDoc,collection,getDocs,query,orderBy,startAt,endAt,limit,documentId,where,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrl-O-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
@@ -29,6 +29,6 @@ if(mode==="migrasi"){$("saveMigration").addEventListener("click",saveMigration);
 if(mode==="penyesuaian"){$("saveAdjustment").addEventListener("click",saveAdjustment);$("adjDirection").addEventListener("change",()=>{$("adjExpiryWrap").hidden=$("adjDirection").value==="kurang"})}
 if(mode==="pp")$("savePP").addEventListener("click",savePP);
 export function initSaldoPage(){
-onAuthStateChanged(auth,async u=>{const n=sessionStorage.getItem("wt_nik"),r=sessionStorage.getItem("wt_role");if(!u||!n||r!=="super_admin"){location.replace("index.html");return}try{const s=await getDoc(doc(db,"pengguna",n));if(!s.exists()||s.data().uid_auth!==u.uid||s.data().status!=="aktif"||!(s.data().roles||[]).includes("super_admin"))throw Error();profile=s.data();currentNik=n;$("userName").textContent=profile.nama||"Super Admin";document.body.style.visibility="visible"}catch{alert("Akses hanya untuk Super Admin aktif.");location.replace("beranda.html")}});
+onAuthStateChanged(auth,async user=>{const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");if(!user||!nik||!role){if(user)await signOut(auth).catch(()=>{});location.replace("index.html");return}try{const snap=await getDoc(doc(db,"pengguna",nik));if(!snap.exists())throw new Error("Profil tidak ditemukan");const p=snap.data(),roles=Array.isArray(p.roles)?p.roles:[];if(p.uid_auth!==user.uid||p.status!=="aktif"||!roles.includes(role)||role!=="super_admin")throw new Error("Akses khusus Super Admin");profile=p;currentNik=nik;$("userName").textContent=profile.nama||"Super Admin";document.body.style.visibility="visible"}catch{alert("Halaman Manajemen Saldo Cuti hanya dapat dibuka oleh akun Super Admin yang aktif.");location.replace("beranda.html")}});
 
 }
