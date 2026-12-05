@@ -239,8 +239,8 @@
 
       <section class="menu-group">
         <h2 class="group-title">Tugas Harian</h2>
-        <div class="notepad-wall">
-          <div class="notepad-card"><span class="pin"></span><div class="note-lines"></div><b>Belum ada tugas</b><small>Tugas dari Super Admin akan tampil di sini setelah Petugas ditetapkan.</small></div>
+        <div class="notepad-wall" id="dailyTasksWall" aria-live="polite">
+          <div class="notepad-card"><span class="pin"></span><div class="note-lines"></div><b>Belum ada tugas</b><small>Tugas dari Super Admin akan tampil di sini setelah ditetapkan kepada akun Anda.</small></div>
         </div>
       </section>
 
@@ -304,10 +304,39 @@
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,collection,getDocs,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const roleNames={super_admin:"Super Admin",leader:"Leader",admin:"Admin",petugas:"Petugas",karyawan:"Karyawan"};
+const dailyTasksWall=document.getElementById("dailyTasksWall");
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+async function loadDailyTasks(nik,role){
+ if(!dailyTasksWall)return;
+ if(!["admin","petugas"].includes(role)){
+  dailyTasksWall.innerHTML='<div class="notepad-card"><span class="pin"></span><div class="note-lines"></div><b>Tugas Harian</b><small>Daftar tugas harian tersedia untuk akun Admin dan Petugas yang menerima penugasan.</small></div>';
+  return;
+ }
+ dailyTasksWall.innerHTML='<div class="notepad-card"><span class="pin"></span><div class="note-lines"></div><b>Memuat tugas…</b><small>Sedang memeriksa penugasan akun Anda.</small></div>';
+ try{
+  const snap=await getDocs(query(collection(db,"penugasan_karyawan"),where("nik","==",nik)));
+  const items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.aktif===true&&t.role_tugas===role);
+  items.sort((a,b)=>(a.nama_tugas||"").localeCompare(b.nama_tugas||"","id"));
+  if(!items.length){
+   dailyTasksWall.innerHTML='<div class="notepad-card"><span class="pin"></span><div class="note-lines"></div><b>Belum ada tugas</b><small>Belum ada tugas aktif dari Super Admin yang ditetapkan untuk peran '+escapeHtml(roleNames[role])+'.</small></div>';
+   return;
+  }
+  dailyTasksWall.innerHTML=items.map(t=>{
+   const title=escapeHtml(t.nama_tugas||"Tugas tanpa nama");
+   const desc=escapeHtml(t.deskripsi||"Tugas diberikan oleh Super Admin.");
+   const destination=String(t.halaman_tujuan||"");
+   const safeDestination=/^[a-zA-Z0-9_-]+\\.html$/.test(destination)?destination:"";
+   return '<div class="notepad-card"><span class="pin"></span><div class="note-lines"></div><b>'+title+'</b><small>'+desc+'</small><small>Penugasan: '+escapeHtml(roleNames[t.role_tugas]||t.role_tugas)+'</small>'+(safeDestination?'<button type="button" class="task-open-btn" data-destination="'+escapeHtml(safeDestination)+'">BUKA TUGAS →</button>':'<small>Halaman pelaksanaan belum ditentukan.</small>')+'</div>';
+  }).join("");
+  dailyTasksWall.querySelectorAll(".task-open-btn").forEach(button=>button.addEventListener("click",()=>{location.href=button.dataset.destination}));
+ }catch(error){
+  dailyTasksWall.innerHTML='<div class="notepad-card"><span class="pin"></span><div class="note-lines"></div><b>Tugas belum dapat dimuat</b><small>Pemeriksaan akses penugasan gagal ('+escapeHtml(error.code||"error")+'). Periksa Firestore Rules penugasan_karyawan.</small></div>';
+ }
+}
 document.getElementById("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
 // Kembali ke pemilihan peran tanpa mengakhiri sesi Firebase atau menghapus NIK.
 document.getElementById("switchRoleBtn").addEventListener("click",()=>{location.href="pilihan_masuk.html"});
@@ -320,7 +349,7 @@ onAuthStateChanged(auth,async user=>{
   const p=snap.data(),allowed=Array.isArray(p.roles)?p.roles:[];
   if(p.uid_auth!==user.uid||p.status!=="aktif"||!allowed.includes(role)||!roleNames[role])throw new Error("Sesi atau hak akses tidak valid");
   document.getElementById("accountName").textContent=p.nama||"Pengguna WAINI";
-  document.getElementById("accountRole").textContent=roleNames[role];
+  document.getElementById("accountRole").textContent=roleNames[role];\n  await loadDailyTasks(nik,role);
 
   // MENU SUPER ADMIN HANYA BOLEH DILIHAT OLEH SUPER ADMIN.
   // Berlaku untuk Admin, Leader, Petugas, dan Karyawan.
