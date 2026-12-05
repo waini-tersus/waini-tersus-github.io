@@ -31,14 +31,47 @@ input,select,textarea{width:100%;border:1px solid #dfe3e9;border-radius:9px;padd
 <a class="tab" href="data_karyawan.html">Data Karyawan</a>
 <a class="tab " href="verifikasi_pendaftaran.html">Verifikasi Pendaftaran</a>
 <a class="tab active" href="kelola_akun.html" aria-current="page">Kelola Akun &amp; Hak Akses</a></nav>
-<div class="panel"><div class="panel-head"><h2>Daftar Akun Pengguna</h2><p>Telusuri akun berdasarkan NIK atau nama.</p></div><div class="panel-body"><div class="toolbar"><input type="search" id="accountSearch" placeholder="Cari NIK atau nama pengguna…" aria-label="Cari akun"><span class="count">Sumber: pengguna</span></div></div><div class="table-wrap"><table><thead><tr><th>NIK</th><th>Nama Pengguna</th><th>Status</th><th>Peran Aktif</th><th>Daftar Peran</th><th>Aksi</th></tr></thead><tbody><tr><td colspan="6" class="empty">Daftar akun belum dihubungkan. Aturan Firestore saat ini membatasi pembacaan daftar pengguna, sehingga diperlukan aturan akses khusus Super Admin atau layanan backend yang tervalidasi.</td></tr></tbody></table></div></div>
+<div class="panel"><div class="panel-head"><h2>Daftar Akun Pengguna</h2><p>Telusuri akun berdasarkan NIK atau nama.</p></div><div class="panel-body"><div class="toolbar"><input type="search" id="accountSearch" placeholder="Cari NIK atau nama pengguna…" aria-label="Cari akun"><button class="btn outline" id="refreshAccountsBtn" type="button">MUAT ULANG</button><span class="count" id="accountCount">Memuat akun…</span></div><div id="accountMessage" class="help" role="status" aria-live="polite"></div></div><div class="table-wrap"><table><thead><tr><th>NIK</th><th>Nama Pengguna</th><th>Status</th><th>Peran Aktif</th><th>Daftar Peran</th><th>Aksi</th></tr></thead><tbody id="accountRows"><tr><td colspan="6" class="empty">Memuat daftar akun…</td></tr></tbody></table></div></div>
 <div class="panel"><div class="panel-head"><h2>Penetapan Akun &amp; Hak Akses</h2><p>Peran yang tersedia dalam katalog WAINI-TERSUS.</p></div><div class="panel-body"><div class="grid"><div class="field"><label>NIK Pengguna</label><input placeholder="Masukkan atau pilih NIK pengguna" disabled></div><div class="field"><label>Status Akun</label><select disabled><option>Pilih status akun</option><option>Aktif</option><option>Nonaktif</option></select></div><div class="field full"><label>Peran yang Diberikan</label><div class="role-list"><label class="role-chip"><input type="checkbox" disabled>Super Admin</label><label class="role-chip"><input type="checkbox" disabled>Leader</label><label class="role-chip"><input type="checkbox" disabled>Admin</label><label class="role-chip"><input type="checkbox" disabled>Petugas</label><label class="role-chip"><input type="checkbox" disabled>Karyawan</label></div></div><div class="field full"><label>Peran Aktif</label><select disabled><option>Pilih peran aktif</option><option>Super Admin</option><option>Leader</option><option>Admin</option><option>Petugas</option><option>Karyawan</option></select></div></div><p class="help">Katalog peran hanya menentukan peran yang tersedia. Penetapan aktual berada pada pengguna.roles dan pengguna.role_aktif. Perubahan hak akses harus divalidasi oleh backend atau aturan Firestore yang membatasi operasi hanya untuk Super Admin; kontrol perubahan belum diaktifkan.</p></div></div>
 <div class="notice">Keamanan: halaman tidak melakukan penulisan langsung ke koleksi pengguna. Ini mencegah perubahan hak akses atau peningkatan peran secara sepihak dari browser sebelum jalur otorisasi aman tersedia.</div></main><footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer></div><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,getDocs,collection} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let accountRecords=[];
+const roleLabels={super_admin:"Super Admin",leader:"Leader",admin:"Admin",petugas:"Petugas",karyawan:"Karyawan"};
+function esc(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function roleText(role){return roleLabels[role]||role||"—"}
+function renderAccounts(){
+ const q=$("accountSearch").value.trim().toLocaleLowerCase("id");
+ const rows=accountRecords.filter(x=>x.nik.toLocaleLowerCase("id").includes(q)||x.nama.toLocaleLowerCase("id").includes(q));
+ $("accountCount").textContent=rows.length+" dari "+accountRecords.length+" akun";
+ $("accountRows").innerHTML=rows.length?rows.map(x=>'<tr><td><strong>'+esc(x.nik)+'</strong></td><td>'+esc(x.nama||"—")+'</td><td>'+esc(x.status||"—")+'</td><td>'+esc(roleText(x.roleAktif))+'</td><td>'+esc(x.roles.map(roleText).join(", ")||"—")+'</td><td><span class="count">Lihat saja</span></td></tr>').join(""):'<tr><td colspan="6" class="empty">'+(accountRecords.length?"Tidak ada akun yang cocok dengan pencarian.":"Belum ada akun pengguna.")+'</td></tr>';
+}
+async function loadAccounts(){
+ $("accountRows").innerHTML='<tr><td colspan="6" class="empty">Memuat daftar akun…</td></tr>';
+ $("accountMessage").textContent="Mengambil akun dari pengguna dan mencocokkan nama dari data_karyawan…";
+ try{
+  const [usersSnap,employeesSnap]=await Promise.all([getDocs(collection(db,"pengguna")),getDocs(collection(db,"data_karyawan"))]);
+  const employees=new Map(employeesSnap.docs.map(d=>[d.id,d.data()]));
+  accountRecords=usersSnap.docs.map(d=>{
+   const p=d.data(),e=employees.get(d.id)||{};
+   const roles=Array.isArray(p.roles)?p.roles:(p.role_aktif?[p.role_aktif]:[]);
+   return {nik:d.id,nama:p.nama||e.nama||e.nama_lengkap||"",status:p.status||"—",roleAktif:p.role_aktif||"",roles};
+  }).sort((a,b)=>a.nama.localeCompare(b.nama,"id")||a.nik.localeCompare(b.nik));
+  renderAccounts();
+  $("accountMessage").textContent="Daftar akun berhasil dimuat. Tampilan ini masih hanya-baca; belum ada perubahan peran atau status.";
+ }catch(error){
+  accountRecords=[];
+  $("accountCount").textContent="Gagal memuat akun";
+  $("accountRows").innerHTML='<tr><td colspan="6" class="empty">Gagal membaca daftar akun. Kode: '+esc(error.code||"error")+'. Pastikan Firestore Rules mengizinkan Super Admin membaca daftar koleksi pengguna dan data_karyawan.</td></tr>';
+  $("accountMessage").textContent="Data tidak diubah. Periksa Rules jika muncul permission-denied.";
+ }
+}
+$("accountSearch").addEventListener("input",renderAccounts);
+$("refreshAccountsBtn").addEventListener("click",loadAccounts);
+
 $("backBtn").addEventListener("click",()=>location.href="beranda.html");
 $("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
 onAuthStateChanged(auth,async user=>{
@@ -46,7 +79,7 @@ onAuthStateChanged(auth,async user=>{
  if(!user||!nik||!role){if(user)await signOut(auth).catch(()=>{});location.replace("index.html");return}
  try{const s=await getDoc(doc(db,"pengguna",nik));if(!s.exists())throw Error("Profil tidak ditemukan");const p=s.data(),roles=Array.isArray(p.roles)?p.roles:[];
  if(p.uid_auth!==user.uid||p.status!=="aktif"||!roles.includes(role)||role!=="super_admin")throw Error("Akses khusus Super Admin");
- $("accountName").textContent=p.nama||"Pengguna WAINI";$("accountRole").textContent="Super Admin";document.body.style.visibility="visible";
+ $("accountName").textContent=p.nama||"Pengguna WAINI";$("accountRole").textContent="Super Admin";document.body.style.visibility="visible";await loadAccounts();
  }catch(e){alert("Halaman ini hanya dapat dibuka oleh akun Super Admin yang aktif.");location.replace("beranda.html")}
 });
 </script></body></html>
