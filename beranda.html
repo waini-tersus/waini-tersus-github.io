@@ -317,6 +317,16 @@ onAuthStateChanged(auth,async user=>{
   document.getElementById("accountName").textContent=p.nama||"Pengguna WAINI";
   document.getElementById("accountRole").textContent=roleNames[role];
 
+  // MENU SUPER ADMIN HANYA BOLEH DILIHAT OLEH SUPER ADMIN.
+  // Berlaku untuk Admin, Leader, Petugas, dan Karyawan.
+  if(role!=="super_admin"){
+    document.querySelectorAll(".menu-group").forEach(group=>{
+      const heading=group.querySelector(".group-title");
+      const namaMenu=heading ? heading.textContent.trim() : "";
+      if(namaMenu==="MENU SUPER ADMIN") group.hidden=true;
+    });
+  }
+
   // PEMBATASAN TAMPILAN DASHBOARD BERDASARKAN PERAN AKTIF
   if(role==="karyawan"){
     document.querySelectorAll(".menu-group").forEach(group=>{
