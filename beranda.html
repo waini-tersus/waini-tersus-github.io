@@ -263,14 +263,10 @@
           </button>
           <button class="module admin-entry" type="button" data-menu="tugas" aria-label="Buka tab Manajemen Tugas">
             <div class="module-icon"><svg viewBox="0 0 48 48"><rect x="9" y="7" width="30" height="36" rx="3"/><path d="M17 7V4h14v3M16 17h16M16 25h16M16 33h10"/></svg></div>
-            <b>Manajemen Tugas</b><small>Membuat tugas dan memberi tugas kepada petugas</small>
+            <b>Manajemen Tugas</b><small>Mengelola master tugas dan penugasan Admin/Petugas dalam satu halaman</small>
             <span class="entry-hint">BUKA MENU <span aria-hidden="true">→</span></span>
           </button>
-          <button class="module admin-entry" type="button" data-menu="beri-tugas" aria-label="Buka halaman Memberi Tugas">
-            <div class="module-icon"><svg viewBox="0 0 48 48"><circle cx="17" cy="15" r="7"/><path d="M4 41v-4a13 13 0 0 1 26 0v4M34 14h10M39 9v10M34 28h10M34 35h10"/></svg></div>
-            <b>Memberi Tugas</b><small>Menetapkan tugas kepada akun Admin atau Petugas aktif</small>
-            <span class="entry-hint">BUKA MENU <span aria-hidden="true">→</span></span>
-          </button>
+          
         </div>
         <div class="admin-tabs-panel" id="adminTabsPanel" hidden>
           <div class="admin-tabs-heading"><b id="adminTabsTitle">Manajemen Karyawan</b><button type="button" id="closeAdminTabs" aria-label="Tutup tab">×</button></div>
@@ -405,7 +401,7 @@ onAuthStateChanged(auth,async user=>{
  };
  const panel=document.getElementById("adminTabsPanel"),tabs=document.getElementById("adminTabs"),title=document.getElementById("adminTabsTitle"),content=document.getElementById("adminTabContent");
  function showMenu(key){const cfg=configs[key];if(!cfg)return;title.textContent=cfg.title;tabs.innerHTML="";cfg.tabs.forEach((item,index)=>{const b=document.createElement("button");b.type="button";b.className="admin-tab"+(index===0?" active":"");b.setAttribute("role","tab");b.setAttribute("aria-selected",index===0?"true":"false");b.textContent=item[0];b.addEventListener("click",()=>{tabs.querySelectorAll(".admin-tab").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-selected","false")});b.classList.add("active");b.setAttribute("aria-selected","true");content.innerHTML="<b>"+item[0]+"</b><p>"+item[1]+"</p>"});tabs.appendChild(b)});content.innerHTML="<b>"+cfg.tabs[0][0]+"</b><p>"+cfg.tabs[0][1]+"</p>";panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"nearest"})}
- document.querySelectorAll(".admin-entry").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.menu==="karyawan"){location.href="data_karyawan.html";return}if(b.dataset.menu==="tugas"){location.href="membuat_tugas.html";return}if(b.dataset.menu==="beri-tugas"){location.href="memberi_tugas.html";return}showMenu(b.dataset.menu)}));
+ document.querySelectorAll(".admin-entry").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.menu==="karyawan"){location.href="data_karyawan.html";return}if(b.dataset.menu==="tugas"){location.href="manajemen_tugas.html";return}if(b.dataset.menu==="beri-tugas"){location.href="memberi_tugas.html";return}showMenu(b.dataset.menu)}));
  document.getElementById("closeAdminTabs").addEventListener("click",()=>{panel.hidden=true});
 })();
 </script>
