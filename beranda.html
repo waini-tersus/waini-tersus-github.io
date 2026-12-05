@@ -304,7 +304,8 @@ const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomai
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const roleNames={super_admin:"Super Admin",leader:"Leader",admin:"Admin",petugas:"Petugas",karyawan:"Karyawan"};
 document.getElementById("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
-// Kembali ke pemilihan peran tanpa mengakhiri sesi Firebase atau menghapus NIK.\ndocument.getElementById("switchRoleBtn").addEventListener("click",()=>{location.href="pilihan_masuk.html"});
+// Kembali ke pemilihan peran tanpa mengakhiri sesi Firebase atau menghapus NIK.
+document.getElementById("switchRoleBtn").addEventListener("click",()=>{location.href="pilihan_masuk.html"});
 onAuthStateChanged(auth,async user=>{
  const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");
  if(!user||!nik||!role){if(user)await signOut(auth).catch(()=>{});sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html");return}
