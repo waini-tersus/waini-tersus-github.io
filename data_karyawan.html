@@ -132,7 +132,7 @@ td small{display:block;color:var(--muted);margin-top:3px}
    <div class="table-wrap">
     <table>
      <thead><tr><th>NIK</th><th>Nama Karyawan</th><th>Jabatan</th><th>Departemen</th><th>Divisi</th><th>Shift Kerja</th><th>Grade</th><th>Lokasi Kerja</th><th>POH</th><th>Sistem Cuti</th><th>TMK</th><th>Nomor WhatsApp</th><th>Status Karyawan</th><th>Aksi</th></tr></thead>
-     <tbody id="employeeRows"><tr><td colspan="10" class="empty">Memuat data karyawan…</td></tr></tbody>
+     <tbody id="employeeRows"><tr><td colspan="14" class="empty">Memuat data karyawan…</td></tr></tbody>
     </table>
    </div>
   </section>
@@ -161,12 +161,12 @@ function renderRows(){
  const filtered=employees.filter(e=>valueOf(e.data,"nama","nama_lengkap").toLocaleLowerCase("id").includes(q)||e.nik.toLocaleLowerCase("id").includes(q));
  $("recordCount").textContent=filtered.length+" dari "+employees.length+" karyawan";
  const body=$("employeeRows");
- if(!filtered.length){body.innerHTML='<tr><td colspan="10" class="empty">'+(employees.length?"Tidak ada karyawan yang cocok dengan pencarian.":"Belum ada data karyawan atau data belum dapat dimuat.")+'</td></tr>';return}
- body.innerHTML=filtered.map(({nik,data})=>'<tr><td><strong>'+escapeHtml(nik)+'</strong></td><td><strong>'+escapeHtml(valueOf(data,"nama","nama_lengkap"))+'</strong></td><td>'+escapeHtml(valueOf(data,"jabatan"))+'</td><td>'+escapeHtml(valueOf(data,"departemen"))+'</td><td>'+escapeHtml(valueOf(data,"divisi"))+'</td><td>'+escapeHtml(valueOf(data,"shift_kerja","shift"))+'</td><td>'+escapeHtml(valueOf(data,"grade"))+'</td><td>'+escapeHtml(valueOf(data,"lokasi_kerja"))+'</td><td>'+escapeHtml(valueOf(data,"POH","poh"))+'</td><td>'+escapeHtml(valueOf(data,"sistem_cuti"))+'</td><td>'+escapeHtml(displayDate(valueOf(data,"TMK","tmk")))+'</td><td><div class="row-actions"><button type="button" data-edit="'+escapeHtml(nik)+'">UBAH</button></div></td></tr>').join("");
+ if(!filtered.length){body.innerHTML='<tr><td colspan="14" class="empty">'+(employees.length?"Tidak ada karyawan yang cocok dengan pencarian.":"Belum ada data karyawan atau data belum dapat dimuat.")+'</td></tr>';return}
+ body.innerHTML=filtered.map(({nik,data})=>'<tr><td><strong>'+escapeHtml(nik)+'</strong></td><td><strong>'+escapeHtml(valueOf(data,"nama","nama_lengkap"))+'</strong></td><td>'+escapeHtml(valueOf(data,"jabatan"))+'</td><td>'+escapeHtml(valueOf(data,"departemen"))+'</td><td>'+escapeHtml(valueOf(data,"divisi"))+'</td><td>'+escapeHtml(valueOf(data,"shift_kerja","shift"))+'</td><td>'+escapeHtml(valueOf(data,"grade"))+'</td><td>'+escapeHtml(valueOf(data,"lokasi_kerja"))+'</td><td>'+escapeHtml(valueOf(data,"POH","poh"))+'</td><td>'+escapeHtml(valueOf(data,"sistem_cuti"))+'</td><td>'+escapeHtml(displayDate(valueOf(data,"TMK","tmk")))+'</td><td>'+escapeHtml(valueOf(data,"nowa"))+'</td><td><span class="status-chip '+((valueOf(data,"status_karyawan")||"aktif")==="resign"?"bad":"ok")+'">'+escapeHtml((valueOf(data,"status_karyawan")||"aktif")==="resign"?"Resign":"Aktif")+'</span></td><td><div class="row-actions"><button type="button" data-edit="'+escapeHtml(nik)+'">UBAH</button></div></td></tr>').join("");
  body.querySelectorAll("[data-edit]").forEach(button=>button.addEventListener("click",()=>editEmployee(button.dataset.edit)));
 }
 async function loadEmployees(){
- $("employeeRows").innerHTML='<tr><td colspan="10" class="empty">Memuat data karyawan…</td></tr>';
+ $("employeeRows").innerHTML='<tr><td colspan="14" class="empty">Memuat data karyawan…</td></tr>';
  try{
   const snap=await getDocs(collection(db,"data_karyawan"));
   employees=snap.docs.map(d=>({nik:d.id,data:d.data()})).sort((a,b)=>valueOf(a.data,"nama","nama_lengkap").localeCompare(valueOf(b.data,"nama","nama_lengkap"),"id"));
@@ -174,7 +174,7 @@ async function loadEmployees(){
  }catch(error){
   employeesLoaded=false;
   $("recordCount").textContent="Data tidak dapat dimuat";
-  $("employeeRows").innerHTML='<tr><td colspan="10" class="empty">Gagal membaca data_karyawan. Periksa izin baca koleksi pada Firestore Rules. ('+escapeHtml(error.code||"error")+')</td></tr>';
+  $("employeeRows").innerHTML='<tr><td colspan="14" class="empty">Gagal membaca data_karyawan. Periksa izin baca koleksi pada Firestore Rules. ('+escapeHtml(error.code||"error")+')</td></tr>';
  }
 }
 
