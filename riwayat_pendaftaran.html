@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c9000b">
+<title>Riwayat Pendaftaran | WAINI-TERSUS</title>
+<style>
+:root{--red:#c9000b;--navy:#17213b;--ink:#202a40;--muted:#687386;--line:#e9eaf0;--bg:#f7f7fa}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}button,input{font:inherit}
+.top{background:var(--red);color:#fff;padding:16px 19px;display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid #ffffff90;border-radius:12px;display:grid;place-items:center;font-weight:900}.top b{font-size:15px}.top small{display:block;color:#ffe5e7;font-size:11px;margin-top:4px}
+main{width:min(100% - 28px,760px);margin:24px auto 36px}.back{border:1px solid #e8c5c8;background:#fff;color:var(--red);padding:10px 14px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer}
+.card{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 22px #17213b0b;overflow:hidden}.head{padding:22px;border-bottom:1px solid var(--line)}.eyebrow{font-size:10px;letter-spacing:1px;font-weight:900;color:var(--red);text-transform:uppercase}.head h1{font-size:25px;color:var(--navy);margin:7px 0}.head p{font-size:12px;line-height:1.65;color:var(--muted);margin:0}
+.tools{padding:16px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.search{flex:1;min-width:190px;height:44px;border:1px solid #dfe3e9;border-radius:11px;padding:0 13px;outline:none;font-size:14px}.search:focus{border-color:var(--red);box-shadow:0 0 0 3px #c9000b12}.refresh{height:44px;padding:0 15px;border:0;border-radius:11px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.summary{padding:0 20px 13px;color:var(--muted);font-size:11px}.list{padding:0 14px 14px}.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 7px;border-top:1px solid #f0f1f4}.person{min-width:0}.name{font-size:14px;font-weight:800;color:var(--navy);overflow-wrap:anywhere}.date{font-size:10px;color:var(--muted);margin-top:5px}.status{flex:none;padding:7px 10px;border-radius:20px;font-size:10px;font-weight:800;text-align:center}.waiting{background:#fff5df;color:#875900}.approved{background:#e8f7ed;color:#176638}.rejected{background:#fff0f0;color:#a40008}.other{background:#eef1f6;color:#475569}
+.state{padding:28px 18px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}.load{display:block;margin:0 auto 18px;height:42px;padding:0 22px;border:1px solid #dfe3e9;border-radius:22px;background:#fff;color:var(--navy);font-size:12px;font-weight:800;cursor:pointer}.load:disabled{opacity:.5;cursor:wait}.footer{text-align:center;padding:17px;background:#f1eef5;color:#6b7280;font-size:10px}.footer b{color:var(--red);font-style:italic}
+@media(max-width:420px){main{margin:18px auto 28px}.head{padding:18px}.head h1{font-size:22px}.tools{padding:14px}.list{padding:0 12px 12px}.item{padding:13px 4px}.status{max-width:125px;white-space:normal}}
+</style>
+</head>
+<body>
+<header class="top"><div class="mark">WT</div><div><b>WAINI-TERSUS</b><small>Wadah Informasi Internal · Terminal Khusus</small></div></header>
+<main>
+<button class="back" id="backBtn" type="button">← Kembali ke halaman utama</button>
+<section class="card">
+ <div class="head"><div class="eyebrow">Informasi Publik</div><h1>Riwayat Pendaftaran</h1><p>Daftar ini menampilkan nama sementara yang diisi saat pendaftaran dan status prosesnya. Informasi identitas pribadi tidak ditampilkan.</p></div>
+ <div class="tools"><input class="search" id="searchInput" type="search" placeholder="Cari nama pendaftar..." autocomplete="off"><button class="refresh" id="refreshBtn" type="button">Muat Ulang</button></div>
+ <div class="summary" id="summary">Memuat riwayat pendaftaran...</div>
+ <div class="list" id="list"><div class="state">Menghubungkan ke data riwayat...</div></div>
+ <div id="loadArea"></div>
+</section>
+</main>
+<footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,query,orderBy,limit,getDocs,startAfter} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
+const app=initializeApp(cfg),db=getFirestore(app),$=id=>document.getElementById(id);
+const PAGE_SIZE=100;let records=[],lastDoc=null,loading=false,hasMore=true;
+$("backBtn").addEventListener("click",()=>location.href="index.html");
+function statusInfo(value){
+ const s=String(value||"").toLowerCase();
+ if(["menunggu_verifikasi","menunggu verifikasi","menunggu"].includes(s))return ["Menunggu Verifikasi","waiting"];
+ if(["disetujui","disetujui_aktif","aktif","approved"].includes(s))return ["Disetujui","approved"];
+ if(["ditolak","rejected"].includes(s))return ["Ditolak","rejected"];
+ return [String(value||"Dalam Proses").replaceAll("_"," ").replace(/\\b\\w/g,c=>c.toUpperCase()),"other"];
+}
+function dateLabel(value){
+ if(!value)return "Tanggal tidak tersedia";
+ const d=value.toDate?value.toDate():new Date(value);
+ if(Number.isNaN(d.getTime()))return "Tanggal tidak tersedia";
+ return new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"long",year:"numeric"}).format(d);
+}
+function render(){
+ const q=$("searchInput").value.trim().toLocaleLowerCase("id");
+ const shown=records.filter(r=>String(r.nama_pendaftaran||"").toLocaleLowerCase("id").includes(q));
+ $("list").replaceChildren();
+ if(!shown.length){
+  const empty=document.createElement("div");empty.className="state";
+  empty.textContent=records.length?"Nama yang dicari belum ditemukan.":"Belum ada riwayat pendaftaran yang dapat ditampilkan.";
+  $("list").append(empty);
+ }else{
+  shown.forEach(r=>{
+   const item=document.createElement("div");item.className="item";
+   const person=document.createElement("div");person.className="person";
+   const name=document.createElement("div");name.className="name";name.textContent=r.nama_pendaftaran||"Nama tidak tersedia";
+   const date=document.createElement("div");date.className="date";date.textContent=dateLabel(r.created_at);
+   const st=document.createElement("span");const info=statusInfo(r.status);st.className="status "+info[1];st.textContent=info[0];
+   person.append(name,date);item.append(person,st);$("list").append(item);
+  });
+ }
+ $("summary").textContent=q?("Menampilkan "+shown.length+" dari "+records.length+" data yang telah dimuat"):("Jumlah riwayat dimuat: "+records.length+(hasMore?" · data lainnya tersedia":""));
+ $("loadArea").replaceChildren();
+ if(hasMore){const b=document.createElement("button");b.className="load";b.textContent="Muat 100 Data Berikutnya";b.disabled=loading;b.addEventListener("click",loadMore);$("loadArea").append(b)}
+}
+async function loadMore(reset=false){
+ if(loading)return;loading=true;
+ if(reset){records=[];lastDoc=null;hasMore=true;$("list").innerHTML='<div class="state">Memuat riwayat pendaftaran...</div>'}
+ $("refreshBtn").disabled=true;
+ try{
+  let q=query(collection(db,"riwayat_pendaftaran"),orderBy("created_at","desc"),limit(PAGE_SIZE));
+  if(lastDoc)q=query(collection(db,"riwayat_pendaftaran"),orderBy("created_at","desc"),startAfter(lastDoc),limit(PAGE_SIZE));
+  const snap=await getDocs(q);snap.forEach(d=>records.push(d.data()));
+  if(!snap.empty)lastDoc=snap.docs[snap.docs.length-1];
+  hasMore=snap.size===PAGE_SIZE;render();
+ }catch(err){
+  $("summary").textContent="Riwayat belum dapat dimuat.";
+  $("list").innerHTML='<div class="state">Tidak dapat membaca collection riwayat_pendaftaran. Pastikan collection sudah berisi data dan Firestore Rules mengizinkan pembacaan publik.</div>';
+  $("loadArea").replaceChildren();
+ }finally{loading=false;$("refreshBtn").disabled=false;render()}
+}
+$("searchInput").addEventListener("input",render);
+$("refreshBtn").addEventListener("click",()=>loadMore(true));
+loadMore(true);
+</script>
+</body></html>
