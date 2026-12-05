@@ -160,7 +160,7 @@ async function revokeAssignment(id,button){
  }catch(error){showMessage("Gagal mencabut tugas. Kode: "+(error.code||error.message||"error")+". Data tidak dihapus.","error")}
  finally{button.disabled=false;button.textContent="CABUT TUGAS"}
 }
-$("taskSelect").addEventListener("change",async()=>{selectedTask=tasks.find(t=>t.id===$("taskSelect").value)||null;renderTaskInfo();await loadAssignments();$("candidateList").innerHTML='<div class="empty">Cari nama atau NIK untuk memilih penerima tugas.</div>';$("candidateCount").textContent="Belum ada pencarian.";clearMessage()});
+$("taskSelect").addEventListener("change",async()=>{selectedTask=tasks.find(t=>t.id===$("taskSelect").value)||null;renderTaskInfo();renderScopePanel();await loadAssignments();$("candidateList").innerHTML='<div class="empty">Cari nama atau NIK untuk memilih penerima tugas.</div>';$("candidateCount").textContent="Belum ada pencarian.";clearMessage()});
 $("refreshTasksBtn").addEventListener("click",loadTasks);$("scopeType").addEventListener("change",renderScopePanel);
 $("searchBtn").addEventListener("click",searchEmployees);
 $("employeeSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchEmployees()}});
