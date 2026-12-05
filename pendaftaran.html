@@ -29,7 +29,7 @@ main{width:min(100% - 28px,560px);margin:28px auto;flex:1}.back{border:1px solid
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,deleteUser,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,collection,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 $("backBtn").addEventListener("click",()=>location.href="index.html");
@@ -65,10 +65,26 @@ $("registrationForm").addEventListener("submit",async e=>{
   const employee=employeeSnap.data();
   if(employee.nik!==nik)throw new Error("NIK pada Data Karyawan tidak cocok.");
   if(employee.status_karyawan!=="aktif")throw new Error("Status karyawan belum aktif. Hubungi Super Admin.");
-  await setDoc(doc(db,"pendaftaran",nik),{
-   nik,nama_pendaftaran:nama,email_auth:email,uid_auth:credential.user.uid,
-   status:"menunggu_verifikasi",created_at:serverTimestamp()
+  // Simpan data privat, penghubung privat, dan ringkasan publik secara atomik.
+  // Jika salah satu penulisan gagal, ketiganya dibatalkan oleh Firestore.
+  const uid=credential.user.uid;
+  const pendaftaranRef=doc(db,"pendaftaran",nik);
+  const penghubungRef=doc(db,"pendaftaran_penghubung",uid);
+  const riwayatRef=doc(collection(db,"riwayat_pendaftaran"));
+  const waktuDaftar=serverTimestamp();
+  const batch=writeBatch(db);
+  batch.set(pendaftaranRef,{
+   nik,nama_pendaftaran:nama,email_auth:email,uid_auth:uid,
+   riwayat_id:riwayatRef.id,status:"menunggu_verifikasi",created_at:waktuDaftar
   });
+  batch.set(penghubungRef,{
+   nik,riwayat_id:riwayatRef.id,nama_pendaftaran:nama,
+   status:"menunggu_verifikasi",created_at:waktuDaftar
+  });
+  batch.set(riwayatRef,{
+   nama_pendaftaran:nama,status:"menunggu_verifikasi",created_at:waktuDaftar
+  });
+  await batch.commit();
   await signOut(auth);
   $("registrationForm").reset();
   message("Pendaftaran berhasil dikirim. Akun Anda menunggu verifikasi Super Admin. Simpan NIK Anda dan tunggu informasi aktivasi.","info");
