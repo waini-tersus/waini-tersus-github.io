@@ -19,7 +19,15 @@
 <div class="heading"><div><div class="eyebrow">Menu Super Admin / Manajemen Tugas</div><h1>Memberi Tugas</h1><p class="intro">Tetapkan master tugas kepada akun Admin atau Petugas yang aktif. Pencarian dilakukan berdasarkan nama atau NIK.</p></div><button class="btn outline" id="backBtn" type="button">← Dashboard</button></div>
 <nav class="task-tabs" aria-label="Tab Manajemen Tugas"><a href="membuat_tugas.html" class="ACTIVE1">1. MEMBUAT TUGAS</a><a href="memberi_tugas.html" class="active">2. MEMBERI TUGAS</a><a href="riwayat_tugas.html" class="ACTIVE3">3. RIWAYAT TUGAS</a></nav><div id="message" class="message" role="status" aria-live="polite"></div>
 <section class="panel"><div class="panel-head"><h2>1. Pilih Master Tugas</h2><p>Hanya master tugas dengan status Aktif yang dapat ditugaskan.</p></div><div class="panel-body"><div class="task-grid"><div class="field"><label for="taskSelect">MASTER TUGAS</label><select id="taskSelect"><option value="">Memuat master tugas…</option></select></div><button class="btn outline" id="refreshTasksBtn" type="button">MUAT ULANG TUGAS</button></div><div class="selected-task" id="taskInfo">Pilih master tugas untuk melihat penjelasannya.</div></div></section>
-<section class="panel"><div class="panel-head"><h2>2. Cari Penerima Tugas</h2><p>Hasil pencarian hanya menampilkan karyawan aktif yang memiliki akun aktif dengan peran Admin atau Petugas.</p></div><div class="panel-body"><div class="search-row"><div class="field"><label for="employeeSearch">NAMA KARYAWAN ATAU NIK</label><input id="employeeSearch" type="search" maxlength="100" placeholder="Ketik nama atau NIK, lalu tekan Cari"></div><button class="btn red" id="searchBtn" type="button">CARI KARYAWAN</button></div><p class="help">Pencarian nama menggunakan awalan nama. Pencarian NIK dapat menggunakan NIK lengkap atau awalan NIK. Maksimal 30 hasil ditampilkan setiap pencarian.</p><div class="toolbar" style="margin-top:12px"><span class="count" id="candidateCount">Belum ada pencarian.</span></div><div id="candidateList" class="candidate-list"><div class="empty">Pilih master tugas, kemudian cari nama atau NIK karyawan.</div></div></div></section>
+<section class="panel"><div class="panel-head"><h2>2. Cari Penerima Tugas</h2><p>Hasil pencarian hanya menampilkan karyawan aktif yang memiliki akun aktif dengan peran Admin atau Petugas.</p></div><div class="panel-body"><div class="search-row"><div class="field"><label for="employeeSearch">NAMA KARYAWAN ATAU NIK</label><input id="employeeSearch" type="search" maxlength="100" placeholder="Ketik nama atau NIK, lalu tekan Cari"></div><button class="btn red" id="searchBtn" type="button">CARI KARYAWAN</button></div><p class="help">Pencarian nama menggunakan awalan nama. Pencarian NIK dapat menggunakan NIK lengkap atau awalan NIK. Maksimal 30 hasil ditampilkan setiap pencarian.</p>
+<div id="scopePanel" class="selected-task" hidden>
+ <b>LINGKUP PEMERIKSAAN CUTI</b>
+ <p class="help">Khusus master tugas Pemeriksaan Cuti. Petugas hanya dapat memeriksa karyawan dalam lingkup yang ditetapkan di sini.</p>
+ <div class="field" style="margin-top:9px"><label for="scopeType">JENIS LINGKUP</label><select id="scopeType"><option value="perorangan">Per Orang</option><option value="departemen">Per Departemen</option><option value="shift">Per Shift</option></select></div>
+ <div class="field" id="scopeDeptWrap" style="display:none;margin-top:9px"><label for="scopeDept">NAMA DEPARTEMEN</label><input id="scopeDept" maxlength="100" placeholder="Isi sesuai Data Karyawan"></div>
+ <div class="field" id="scopeShiftWrap" style="display:none;margin-top:9px"><label for="scopeShift">NAMA SHIFT</label><input id="scopeShift" maxlength="60" placeholder="Isi sesuai Data Karyawan"></div>
+ <div class="field" id="scopeNikWrap" style="margin-top:9px"><label for="scopeNikList">DAFTAR NIK KARYAWAN</label><textarea id="scopeNikList" rows="3" maxlength="5000" placeholder="Masukkan NIK, pisahkan dengan koma atau baris baru"></textarea><p class="help">Masukkan semua NIK yang boleh diperiksa. Contoh: 28B0001, 28B0002, 28B0003.</p></div>
+</div><div class="toolbar" style="margin-top:12px"><span class="count" id="candidateCount">Belum ada pencarian.</span></div><div id="candidateList" class="candidate-list"><div class="empty">Pilih master tugas, kemudian cari nama atau NIK karyawan.</div></div></div></section>
 <section class="panel"><div class="panel-head"><h2>3. Daftar Penugasan</h2><p>Daftar penugasan untuk master tugas yang sedang dipilih. Penugasan dicabut tetap tersimpan sebagai riwayat.</p></div><div class="panel-body"><div class="toolbar"><input id="assignmentSearch" type="search" placeholder="Cari nama atau NIK penerima…" aria-label="Cari penugasan"><button class="btn outline" id="refreshAssignmentsBtn" type="button">MUAT ULANG</button><span class="count" id="assignmentCount">Pilih master tugas.</span></div></div><div class="table-wrap"><table><thead><tr><th>Aksi</th><th>NIK</th><th>Nama Karyawan</th><th>Peran Tugas</th><th>Master Tugas</th><th>Status</th></tr></thead><tbody id="assignmentRows"><tr><td colspan="6" class="empty">Pilih master tugas untuk menampilkan penugasannya.</td></tr></tbody></table></div></section>
 </main><footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer></div>
 <script type="module">
@@ -49,13 +57,17 @@ async function loadTasks(){
   $("taskSelect").innerHTML='<option value="">Pilih master tugas aktif</option>'+tasks.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.nama_tugas)+'</option>').join("");
   if(tasks.some(t=>t.id===old))$("taskSelect").value=old;
   selectedTask=tasks.find(t=>t.id===$("taskSelect").value)||null;
-  renderTaskInfo();await loadAssignments();
+  renderTaskInfo();renderScopePanel();await loadAssignments();
  }catch(error){
   tasks=[];selectedTask=null;$("taskSelect").innerHTML='<option value="">Gagal memuat master tugas</option>';
   $("taskInfo").textContent="Gagal membaca menu_tugas. Kode: "+(error.code||"error")+".";
   showMessage("Master tugas tidak dapat dibaca. Pastikan akun Super Admin aktif dan Rules menu_tugas sudah dipublikasikan.","error");
  }
 }
+
+function isCutiTask(){return !!selectedTask&&((selectedTask.halaman_tujuan||"").toLowerCase()==="pemeriksaan_cuti.html"||(selectedTask.nama_tugas||"").trim().toLocaleLowerCase("id")==="pemeriksaan cuti")}
+function renderScopePanel(){const p=$("scopePanel");if(!p)return;p.hidden=!isCutiTask();if(!isCutiTask())return;const t=$("scopeType").value;$("scopeDeptWrap").style.display=t==="departemen"?"block":"none";$("scopeShiftWrap").style.display=t==="shift"?"block":"none";$("scopeNikWrap").style.display=t==="perorangan"?"block":"none"}
+function buildScopePayload(role){if(!isCutiTask())return{};if(role!=="petugas")throw Error("PEMERIKSAAN_HANYA_PETUGAS");const t=$("scopeType").value;if(t==="departemen"){const v=$("scopeDept").value.trim();if(!v)throw Error("LINGKUP_DEPARTEMEN_KOSONG");return{lingkup_tipe:t,lingkup_departemen:v,lingkup_shift:"",lingkup_nik:[]}}if(t==="shift"){const v=$("scopeShift").value.trim();if(!v)throw Error("LINGKUP_SHIFT_KOSONG");return{lingkup_tipe:t,lingkup_departemen:"",lingkup_shift:v,lingkup_nik:[]}}const n=Array.from(new Set($("scopeNikList").value.split(/[\\s,;]+/).map(x=>x.trim()).filter(Boolean)));if(!n.length)throw Error("LINGKUP_NIK_KOSONG");return{lingkup_tipe:"perorangan",lingkup_departemen:"",lingkup_shift:"",lingkup_nik:n}}
 function renderTaskInfo(){
  $("taskInfo").textContent=selectedTask?("Tugas dipilih: "+selectedTask.nama_tugas+". "+(selectedTask.deskripsi||"Tidak ada deskripsi.")+(selectedTask.halaman_tujuan?" Halaman tujuan: "+selectedTask.halaman_tujuan:"")):"Pilih master tugas untuk melihat penjelasannya.";
 }
@@ -112,7 +124,7 @@ async function loadAssignments(){
 }
 async function assignToEmployee(nik,role,button){
  if(!selectedTask){showMessage("Pilih master tugas terlebih dahulu.","error");return}
- if(!["admin","petugas"].includes(role)){showMessage("Peran tugas tidak valid.","error");return}
+ if(!["admin","petugas"].includes(role)){showMessage("Peran tugas tidak valid.","error");return}if(isCutiTask()&&role!=="petugas"){showMessage("Master Pemeriksaan Cuti hanya dapat diberikan kepada Petugas.","error");return}
  const candidate=button.closest(".candidate"),name=candidate.querySelector("strong")?.textContent||nik;
  if(!confirm("Berikan tugas “"+selectedTask.nama_tugas+"” kepada "+name+" (NIK "+nik+") sebagai "+roleLabels[role]+"?"))return;
  button.disabled=true;button.textContent="MENYIMPAN…";
@@ -121,10 +133,10 @@ async function assignToEmployee(nik,role,button){
   await runTransaction(db,async tx=>{
    const old=await tx.get(assignmentRef);
    if(old.exists()&&old.data().aktif===true)throw new Error("TUGAS_SUDAH_AKTIF");
-   const payload={nik,nama_karyawan:name,role_tugas:role,menu_id:selectedTask.id,nama_tugas:selectedTask.nama_tugas,halaman_tujuan:selectedTask.halaman_tujuan||"",aktif:true,assigned_by:currentNik,updated_at:serverTimestamp(),dicabut_at:null,dicabut_oleh:null};
+   let scopePayload={};try{scopePayload=buildScopePayload(role)}catch(e){const m={PEMERIKSAAN_HANYA_PETUGAS:"Pemeriksaan Cuti hanya dapat diberikan kepada Petugas.",LINGKUP_DEPARTEMEN_KOSONG:"Isi nama departemen.",LINGKUP_SHIFT_KOSONG:"Isi nama shift.",LINGKUP_NIK_KOSONG:"Masukkan minimal satu NIK untuk lingkup Per Orang."};showMessage(m[e.message]||"Lingkup tugas belum valid.","error");button.disabled=false;button.textContent="BERI TUGAS";return}const payload={nik,nama_karyawan:name,role_tugas:role,menu_id:selectedTask.id,nama_tugas:selectedTask.nama_tugas,halaman_tujuan:selectedTask.halaman_tujuan||"",...scopePayload,aktif:true,assigned_by:currentNik,updated_at:serverTimestamp(),dicabut_at:null,dicabut_oleh:null};
    if(old.exists())tx.update(assignmentRef,payload);
    else tx.set(assignmentRef,{...payload,created_at:serverTimestamp()});
-   tx.set(historyRef,{penugasan_id:assignmentId,nik,nama_karyawan:name,role_tugas:role,menu_id:selectedTask.id,nama_tugas:selectedTask.nama_tugas,aksi:"DIBERIKAN",oleh:currentNik,created_at:serverTimestamp()});
+   tx.set(historyRef,{penugasan_id:assignmentId,nik,nama_karyawan:name,role_tugas:role,menu_id:selectedTask.id,nama_tugas:selectedTask.nama_tugas,lingkup_tipe:scopePayload.lingkup_tipe||"",lingkup_departemen:scopePayload.lingkup_departemen||"",lingkup_shift:scopePayload.lingkup_shift||"",lingkup_nik:scopePayload.lingkup_nik||[],aksi:"DIBERIKAN",oleh:currentNik,created_at:serverTimestamp()});
   });
   showMessage("Berhasil. Tugas “"+selectedTask.nama_tugas+"” telah diberikan kepada "+name+" sebagai "+roleLabels[role]+".","success");
   await loadAssignments();
@@ -142,14 +154,14 @@ async function revokeAssignment(id,button){
   await runTransaction(db,async tx=>{
    const snap=await tx.get(assignmentRef);if(!snap.exists()||snap.data().aktif!==true)throw new Error("STATUS_BERUBAH");
    tx.update(assignmentRef,{aktif:false,updated_at:serverTimestamp(),dicabut_at:serverTimestamp(),dicabut_oleh:currentNik});
-   tx.set(historyRef,{penugasan_id:id,nik:a.nik,nama_karyawan:a.nama_karyawan||"",role_tugas:a.role_tugas,menu_id:a.menu_id,nama_tugas:a.nama_tugas,aksi:"DICABUT",oleh:currentNik,created_at:serverTimestamp()});
+   tx.set(historyRef,{penugasan_id:id,nik:a.nik,nama_karyawan:a.nama_karyawan||"",role_tugas:a.role_tugas,menu_id:a.menu_id,nama_tugas:a.nama_tugas,lingkup_tipe:a.lingkup_tipe||"",lingkup_departemen:a.lingkup_departemen||"",lingkup_shift:a.lingkup_shift||"",lingkup_nik:a.lingkup_nik||[],aksi:"DICABUT",oleh:currentNik,created_at:serverTimestamp()});
   });
   showMessage("Penugasan berhasil dicabut. Catatan riwayat tetap tersimpan.","success");await loadAssignments();
  }catch(error){showMessage("Gagal mencabut tugas. Kode: "+(error.code||error.message||"error")+". Data tidak dihapus.","error")}
  finally{button.disabled=false;button.textContent="CABUT TUGAS"}
 }
 $("taskSelect").addEventListener("change",async()=>{selectedTask=tasks.find(t=>t.id===$("taskSelect").value)||null;renderTaskInfo();await loadAssignments();$("candidateList").innerHTML='<div class="empty">Cari nama atau NIK untuk memilih penerima tugas.</div>';$("candidateCount").textContent="Belum ada pencarian.";clearMessage()});
-$("refreshTasksBtn").addEventListener("click",loadTasks);
+$("refreshTasksBtn").addEventListener("click",loadTasks);$("scopeType").addEventListener("change",renderScopePanel);
 $("searchBtn").addEventListener("click",searchEmployees);
 $("employeeSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchEmployees()}});
 $("assignmentSearch").addEventListener("input",renderAssignments);
