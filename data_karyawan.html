@@ -85,6 +85,17 @@ td small{display:block;color:var(--muted);margin-top:3px}
 .empty{text-align:center;padding:36px 18px;color:var(--muted);font-size:11px;line-height:1.6}
 .row-actions{display:flex;gap:6px}
 .row-actions button{border:1px solid #efdadd;background:#fff;color:var(--red);border-radius:7px;padding:6px 8px;font-size:9px;font-weight:800}
+
+.export-modal{position:fixed;inset:0;z-index:1000;background:#17213b88;display:none;align-items:center;justify-content:center;padding:18px}
+.export-modal.show{display:flex}
+.export-dialog{width:min(100%,430px);background:#fff;border-radius:17px;box-shadow:0 18px 55px #10182c55;overflow:hidden}
+.export-dialog-head{padding:17px 19px;background:#fdf5f6;border-bottom:1px solid #f0dfe1}
+.export-dialog-head h3{margin:0;color:var(--navy);font-size:16px}
+.export-dialog-head p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+.export-dialog-body{padding:18px}
+.export-dialog-body .field+.field{margin-top:14px}
+.export-dialog-actions{display:flex;justify-content:flex-end;gap:8px;padding:0 18px 18px}
+.export-dialog-count{font-size:10px;color:var(--muted);margin-top:12px}
 .footer{text-align:center;padding:14px;background:#f1eef5;color:#6b7280;font-size:10px}
 .footer b{color:var(--red);font-style:italic}
 @media(max-width:1000px){.workspace{grid-template-columns:1fr}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -157,6 +168,18 @@ td small{display:block;color:var(--muted);margin-top:3px}
   </section>
  </div>
 </main>
+
+<div class="export-modal" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+ <div class="export-dialog">
+  <div class="export-dialog-head"><h3 id="exportModalTitle">Ekspor Data Karyawan</h3><p>Pilih kelompok data yang ingin dimasukkan ke file Excel.</p></div>
+  <div class="export-dialog-body">
+   <div class="field"><label for="exportType">Jenis Ekspor</label><select id="exportType"><option value="all">Semua Data Karyawan</option><option value="departemen">Data per Departemen</option><option value="shift_kerja">Data per Shift Kerja</option><option value="sistem_cuti">Data per Sistem Cuti</option></select></div>
+   <div class="field" id="exportFilterField" hidden><label id="exportFilterLabel" for="exportFilter">Pilih data</label><select id="exportFilter"></select></div>
+   <div class="export-dialog-count" id="exportCount">Data tersedia: 0 karyawan</div>
+  </div>
+  <div class="export-dialog-actions"><button class="btn btn-outline" id="cancelExportBtn" type="button">BATAL</button><button class="btn btn-red" id="confirmExportBtn" type="button">UNDUH EXCEL</button></div>
+ </div>
+</div>
 <footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer>
 </div>
 <script type="module">
@@ -237,36 +260,68 @@ async function parseImportFile(file){const ext=file.name.split(".").pop().toLowe
 function renderImportPreview(){const seen=new Set(),existing=new Set(employees.map(e=>e.nik));importRows=importRows.map((row,index)=>{const nik=String(row.nik||"").trim(),nama=String(row.nama||"").trim();let issue="";if(!nik||!nama)issue="NIK dan nama wajib";else if(seen.has(nik))issue="NIK berulang dalam file";else if(existing.has(nik))issue="NIK sudah terdaftar";if(nik)seen.add(nik);return {...row,_line:index+2,_issue:issue}});const valid=importRows.filter(r=>!r._issue);$("previewSummary").textContent=importRows.length+" baris terbaca · "+valid.length+" siap diimpor · "+(importRows.length-valid.length)+" dilewati karena tidak valid/duplikat.";$("previewRows").innerHTML=importRows.slice(0,500).map(r=>'<tr><td>'+r._line+'</td><td>'+escapeHtml(r.nik||"")+'</td><td>'+escapeHtml(r.nama||"")+'</td><td>'+escapeHtml(r.departemen||"")+'</td><td>'+escapeHtml(r.jabatan||"")+'</td><td><span class="status-chip '+(r._issue?"bad":"ok")+'">'+escapeHtml(r._issue||"Siap diimpor")+'</span></td></tr>').join("");$("previewWrap").hidden=!importRows.length;$("importSaveBtn").disabled=!valid.length;if(importRows.length>500)$("previewSummary").textContent+=" Pratinjau dibatasi 500 baris; pemeriksaan mencakup seluruh file."}
 $("excelFile").addEventListener("change",async()=>{const file=$("excelFile").files?.[0];if(!file)return;$("importSaveBtn").disabled=true;$("previewSummary").textContent="Membaca file…";$("previewWrap").hidden=true;try{const parsed=await parseImportFile(file);if(!parsed.length)throw new Error("Tidak ada baris data ditemukan.");importRows=parsed;renderImportPreview();showImportMessage("File berhasil dibaca. Periksa pratinjau sebelum menyimpan.","success")}catch(error){importRows=[];$("previewSummary").textContent="Pratinjau belum tersedia.";$("previewWrap").hidden=true;showImportMessage(error.message||"File tidak dapat dibaca.","error")}});
 $("clearImportBtn").addEventListener("click",()=>{$("excelFile").value="";importRows=[];$("previewRows").innerHTML="";$("previewWrap").hidden=true;$("previewSummary").textContent="Pratinjau data akan muncul setelah file dipilih.";$("importSaveBtn").disabled=true;$("importMessage").className="message"});
-$("exportExcelBtn").addEventListener("click",async()=>{
-  if(!employeesLoaded){alert("Data karyawan belum berhasil dimuat. Tekan Muat Ulang lalu coba lagi.");return}
-  if(!employees.length){alert("Belum ada data karyawan untuk diekspor.");return}
-  const button=$("exportExcelBtn"),oldLabel=button.innerHTML;button.disabled=true;button.querySelector("span").textContent="MENYIAPKAN…";
-  try{
-   const XLSX=await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
-   const headers=["Divisi","Departemen","NIK","Nama","Jabatan","TMK","POH","Sistem Cuti","Shift Kerja","Grade","Lokasi Kerja","Nomor WhatsApp","Status Karyawan"];
-   const rows=employees.map(({nik,data})=>({
-    "Divisi":valueOf(data,"divisi"),
-    "Departemen":valueOf(data,"departemen"),
-    "NIK":nik,
-    "Nama":valueOf(data,"nama","nama_lengkap"),
-    "Jabatan":valueOf(data,"jabatan"),
-    "TMK":displayDate(valueOf(data,"TMK","tmk")),
-    "POH":valueOf(data,"POH","poh"),
-    "Sistem Cuti":valueOf(data,"sistem_cuti"),
-    "Shift Kerja":valueOf(data,"shift_kerja","shift"),
-    "Grade":valueOf(data,"grade"),
-    "Lokasi Kerja":valueOf(data,"lokasi_kerja"),
-    "Nomor WhatsApp":valueOf(data,"nowa"),
-    "Status Karyawan":(valueOf(data,"status_karyawan")||"aktif")==="resign"?"Resign":"Aktif"
-   }));
-   const sheet=XLSX.utils.json_to_sheet(rows,{header:headers});
-   sheet["!cols"]=[{wch:20},{wch:24},{wch:18},{wch:28},{wch:25},{wch:14},{wch:18},{wch:16},{wch:18},{wch:12},{wch:20},{wch:20},{wch:18}];
-   const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,sheet,"Data Karyawan");
-   const now=new Date(),stamp=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-   XLSX.writeFile(book,"data_karyawan_"+stamp+".xlsx");
-  }catch(error){alert("Ekspor Excel gagal. Periksa koneksi internet lalu coba kembali. ("+(error.message||"error")+")")}
-  finally{button.disabled=false;button.innerHTML=oldLabel}
- });
+function exportFieldValue(data,field){return valueOf(data,field)}
+function selectedExportEmployees(){
+ const type=$("exportType").value;
+ if(type==="all")return employees;
+ const field=type,selected=$("exportFilter").value;
+ return employees.filter(({data})=>exportFieldValue(data,field)===selected);
+}
+function refreshExportChoices(){
+ const type=$("exportType").value,field=$("exportFilterField"),select=$("exportFilter"),label=$("exportFilterLabel");
+ if(type==="all"){field.hidden=true;$("exportCount").textContent="Data tersedia: "+employees.length+" karyawan";return}
+ const labels={departemen:"Departemen",shift_kerja:"Shift Kerja",sistem_cuti:"Sistem Cuti"};
+ const values=[...new Set(employees.map(({data})=>exportFieldValue(data,type).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id"));
+ label.textContent="Pilih "+labels[type];
+ select.innerHTML=values.length?values.map(v=>'<option value="'+escapeHtml(v)+'">'+escapeHtml(v)+'</option>').join(""):'<option value="">Tidak ada data tersedia</option>';
+ field.hidden=false;
+ updateExportCount();
+}
+function updateExportCount(){
+ const count=selectedExportEmployees().length;
+ $("exportCount").textContent="Data yang akan diekspor: "+count+" karyawan";
+ $("confirmExportBtn").disabled===undefined?null:null;
+}
+function openExportModal(){
+ $("exportType").value="all";refreshExportChoices();$("exportModal").classList.add("show");
+}
+function closeExportModal(){$("exportModal").classList.remove("show")}
+$("exportExcelBtn").addEventListener("click",()=>{
+ if(!employeesLoaded){alert("Data karyawan belum berhasil dimuat. Tekan Muat Ulang lalu coba lagi.");return}
+ if(!employees.length){alert("Belum ada data karyawan untuk diekspor.");return}
+ openExportModal();
+});
+$("exportType").addEventListener("change",refreshExportChoices);
+$("exportFilter").addEventListener("change",updateExportCount);
+$("cancelExportBtn").addEventListener("click",closeExportModal);
+$("exportModal").addEventListener("click",event=>{if(event.target===$("exportModal"))closeExportModal()});
+$("confirmExportBtn").addEventListener("click",async()=>{
+ const chosen=selectedExportEmployees();
+ if(!chosen.length){alert("Tidak ada data untuk pilihan ekspor tersebut.");return}
+ const button=$("confirmExportBtn"),old=button.textContent;button.disabled=true;button.textContent="MENYIAPKAN…";
+ try{
+  const XLSX=await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
+  const headers=["Divisi","Departemen","NIK","Nama","Jabatan","TMK","POH","Sistem Cuti","Shift Kerja","Grade","Lokasi Kerja","Nomor WhatsApp","Status Karyawan"];
+  const rows=chosen.map(({nik,data})=>({
+   "Divisi":valueOf(data,"divisi"),"Departemen":valueOf(data,"departemen"),"NIK":nik,
+   "Nama":valueOf(data,"nama","nama_lengkap"),"Jabatan":valueOf(data,"jabatan"),
+   "TMK":displayDate(valueOf(data,"TMK","tmk")),"POH":valueOf(data,"POH","poh"),
+   "Sistem Cuti":valueOf(data,"sistem_cuti"),"Shift Kerja":valueOf(data,"shift_kerja","shift"),
+   "Grade":valueOf(data,"grade"),"Lokasi Kerja":valueOf(data,"lokasi_kerja"),
+   "Nomor WhatsApp":valueOf(data,"nowa"),
+   "Status Karyawan":(valueOf(data,"status_karyawan")||"aktif")==="resign"?"Resign":"Aktif"
+  }));
+  const sheet=XLSX.utils.json_to_sheet(rows,{header:headers});
+  sheet["!cols"]=[{wch:20},{wch:24},{wch:18},{wch:28},{wch:25},{wch:14},{wch:18},{wch:16},{wch:18},{wch:12},{wch:20},{wch:20},{wch:18}];
+  const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,sheet,"Data Karyawan");
+  const now=new Date(),stamp=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  const type=$("exportType").value,filter=type==="all"?"semua":$("exportFilter").value;
+  const safe=filter.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+  XLSX.writeFile(book,"data_karyawan_"+(type==="all"?"semua":type+"_"+safe)+"_"+stamp+".xlsx");
+  closeExportModal();
+ }catch(error){alert("Ekspor Excel gagal. Periksa koneksi internet lalu coba kembali. ("+(error.message||"error")+")")}
+ finally{button.disabled=false;button.textContent=old}
+});
 $("templateBtn").addEventListener("click",()=>{const csv="NIK,Nama,Nomor WhatsApp,Status Karyawan,Jabatan,Shift Kerja,Grade,Departemen,Divisi,Lokasi Kerja,POH,Sistem Cuti,TMK\n";const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="template_data_karyawan.csv";a.click();URL.revokeObjectURL(url)});
 $("importSaveBtn").addEventListener("click",async()=>{const valid=importRows.filter(r=>!r._issue);if(!valid.length||!currentUser)return;if(!employeesLoaded){showImportMessage("Data karyawan yang sudah ada belum berhasil dibaca. Muat data terlebih dahulu agar NIK lama tidak tertimpa. Periksa Firestore Rules.","error");return;}$("importSaveBtn").disabled=true;$("importSaveBtn").textContent="MENYIMPAN…";try{const {writeBatch}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");for(let start=0;start<valid.length;start+=450){const batch=writeBatch(db);valid.slice(start,start+450).forEach(r=>{const status=["aktif","resign"].includes(String(r.status_karyawan||"").toLowerCase())?String(r.status_karyawan).toLowerCase():"aktif";const payload={nik:r.nik,nama:r.nama,nowa:r.nowa||"",status_karyawan:status,jabatan:r.jabatan||"",shift_kerja:r.shift_kerja||"",grade:r.grade||"",departemen:r.departemen||"",divisi:r.divisi||"",lokasi_kerja:r.lokasi_kerja||"",POH:r.POH||"",sistem_cuti:r.sistem_cuti||"",TMK:r.TMK||"",created_at:serverTimestamp(),updated_at:serverTimestamp(),created_by:sessionStorage.getItem("wt_nik"),updated_by:sessionStorage.getItem("wt_nik")};batch.set(doc(db,"data_karyawan",r.nik),payload,{merge:true})});await batch.commit()}showImportMessage(valid.length+" data karyawan berhasil disimpan.","success");$("excelFile").value="";importRows=[];$("previewRows").innerHTML="";$("previewWrap").hidden=true;$("previewSummary").textContent="Import selesai.";await loadEmployees()}catch(error){const msg=error.code==="permission-denied"?"Firestore menolak penyimpanan. Rules data_karyawan belum dibuka untuk Super Admin.":"Import gagal disimpan.";showImportMessage(msg+" ("+(error.code||error.message||"error")+")","error")}finally{$("importSaveBtn").disabled=!importRows.some(r=>!r._issue);$("importSaveBtn").textContent="SIMPAN DATA VALID"}});
 
