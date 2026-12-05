@@ -188,7 +188,8 @@
     .note-lines{height:22px;border-bottom:1px solid #d9ca82}
     @media(max-width:900px){.menu-items{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:760px){.menu-group{margin-bottom:21px}.group-title{font-size:16px;margin-bottom:10px}.menu-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.menu-items .module{min-height:112px;padding:12px 7px}.notepad-wall{padding:14px;min-height:140px}.notepad-card{width:min(100%,230px)}}
-\n    /* Menu Super Admin: dua kartu utama dengan tab internal */
+
+    /* Menu Super Admin: dua kartu utama dengan tab internal */
     .super-admin-menu{grid-template-columns:repeat(2,minmax(0,220px));justify-content:start;gap:14px}
     .admin-entry{width:100%;min-height:178px!important;border:1px solid #f0dfe1;color:var(--ink);font-family:inherit}
     .admin-entry .module-icon{width:51px;height:51px;margin-bottom:12px}
@@ -329,7 +330,7 @@ async function loadDailyTasks(nik,role){
    const title=escapeHtml(t.nama_tugas||"Tugas tanpa nama");
    const desc=escapeHtml(t.deskripsi||"Tugas diberikan oleh Super Admin.");
    const destination=String(t.halaman_tujuan||"");
-   const safeDestination=/^[a-zA-Z0-9_-]+\\.html$/.test(destination)?destination:"";
+   const safeDestination=/^[a-zA-Z0-9_-]+\.html$/.test(destination)?destination:"";
    return '<div class="notepad-card"><span class="pin"></span><div class="note-lines"></div><b>'+title+'</b><small>'+desc+'</small><small>Penugasan: '+escapeHtml(roleNames[t.role_tugas]||t.role_tugas)+'</small>'+(safeDestination?'<button type="button" class="task-open-btn" data-destination="'+escapeHtml(safeDestination)+'">BUKA TUGAS →</button>':'<small>Halaman pelaksanaan belum ditentukan.</small>')+'</div>';
   }).join("");
   dailyTasksWall.querySelectorAll(".task-open-btn").forEach(button=>button.addEventListener("click",()=>{location.href=button.dataset.destination}));
@@ -349,7 +350,8 @@ onAuthStateChanged(auth,async user=>{
   const p=snap.data(),allowed=Array.isArray(p.roles)?p.roles:[];
   if(p.uid_auth!==user.uid||p.status!=="aktif"||!allowed.includes(role)||!roleNames[role])throw new Error("Sesi atau hak akses tidak valid");
   document.getElementById("accountName").textContent=p.nama||"Pengguna WAINI";
-  document.getElementById("accountRole").textContent=roleNames[role];\n  await loadDailyTasks(nik,role);
+  document.getElementById("accountRole").textContent=roleNames[role];
+  await loadDailyTasks(nik,role);
 
   // MENU SUPER ADMIN HANYA BOLEH DILIHAT OLEH SUPER ADMIN.
   // Berlaku untuk Admin, Leader, Petugas, dan Karyawan.
