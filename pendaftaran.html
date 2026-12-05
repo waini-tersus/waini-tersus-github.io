@@ -21,11 +21,11 @@ main{width:min(100% - 28px,560px);margin:28px auto;flex:1}.back{border:1px solid
 <div class="body"><div class="notice">Pendaftaran hanya untuk karyawan dengan status_karyawan <b>aktif</b>. Nama yang dimasukkan dicatat sebagai nama saat pendaftaran; identitas resmi tetap mengacu pada NIK dan Data Karyawan.</div>
 <form id="registrationForm">
 <div class="field"><label for="nik">NIK</label><input id="nik" name="nik" maxlength="30" autocomplete="username" placeholder="Masukkan NIK terdaftar" required></div>
-<div class="field"><label for="nama">Nama saat pendaftaran</label><input id="nama" name="nama" maxlength="120" autocomplete="name" placeholder="Masukkan nama lengkap" required></div>
-<div class="field"><label for="password">Buat password</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter" required><div class="hint">Gunakan password yang kuat dan jangan dibagikan kepada orang lain.</div></div>
-<div class="field"><label for="confirmPassword">Ulangi password</label><input id="confirmPassword" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Ulangi password" required></div>
-<button class="submit" id="submitBtn" type="submit">KIRIM PENDAFTARAN</button><div class="message" id="message" role="status" aria-live="polite"></div>
-</form></div></section></main><footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer></div>
+<div class="field"><label for="nama">Nama</label><input id="nama" name="nama" maxlength="120" autocomplete="name" placeholder="Masukkan nama lengkap" required></div>
+<div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter" required><div class="hint">Gunakan password yang kuat dan jangan dibagikan kepada orang lain.</div></div>
+<div class="field"><label for="confirmPassword">Re-password</label><input id="confirmPassword" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Ulangi password" required></div>
+<button class="submit" id="submitBtn" type="submit">DAFTAR</button><div class="message" id="message" role="status" aria-live="polite"></div>
+<p class="hint" style="text-align:center;margin:15px 0 0">Untuk mendapatkan akun silahkan daftar, dan hubungi Buheti untuk kecepatan aktivasi</p></form></div></section></main><footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,deleteUser,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -69,6 +69,6 @@ $("registrationForm").addEventListener("submit",async e=>{
   else if(err.code==="permission-denied"||err.code==="firestore/permission-denied")msg="Pendaftaran ditolak oleh Firestore Rules. Pastikan Rules terbaru sudah dipublikasikan.";
   else if(err.code==="auth/network-request-failed")msg="Koneksi internet bermasalah. Periksa jaringan lalu coba kembali.";
   message(msg);
- }finally{btn.disabled=false;btn.textContent="KIRIM PENDAFTARAN"}
+ }finally{btn.disabled=false;btn.textContent="DAFTAR"}
 });
 </script></body></html>
