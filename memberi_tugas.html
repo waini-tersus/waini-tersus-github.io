@@ -124,37 +124,47 @@ async function loadAssignments(){
 }
 async function assignToEmployee(nik,role,button){
  if(!selectedTask){showMessage("Pilih master tugas terlebih dahulu.","error");return}
- if(!["admin","petugas"].includes(role)){showMessage("Peran tugas tidak valid.","error");return}if(isCutiTask()&&role!=="petugas"){showMessage("Master Pemeriksaan Cuti hanya dapat diberikan kepada Petugas.","error");return}
+ if(!["admin","petugas"].includes(role)){showMessage("Peran tugas tidak valid.","error");return}
+ if(isCutiTask()&&role!=="petugas"){showMessage("Master Pemeriksaan Cuti hanya dapat diberikan kepada Petugas.","error");return}
  const candidate=button.closest(".candidate"),name=candidate.querySelector("strong")?.textContent||nik;
  if(!confirm("Berikan tugas “"+selectedTask.nama_tugas+"” kepada "+name+" (NIK "+nik+") sebagai "+roleLabels[role]+"?"))return;
  button.disabled=true;button.textContent="MENYIMPAN…";
  const assignmentId=selectedTask.id+"__"+nik,assignmentRef=doc(db,"penugasan_karyawan",assignmentId),historyRef=doc(collection(db,"riwayat_penugasan"));
  try{
+  let scopePayload={},accessRef=null,accessPayload=null;
+  if(isCutiTask()){
+   scopePayload=buildScopePayload(role);
+   const employeeProfile=await getDoc(doc(db,"pengguna",nik));
+   if(!employeeProfile.exists()||!employeeProfile.data().uid_auth)throw Error("AKUN_PETUGAS_TIDAK_TERHUBUNG");
+   const uid=employeeProfile.data().uid_auth;
+   accessRef=doc(db,"akses_pemeriksaan_cuti",uid);
+   accessPayload={uid_auth:uid,nik,role_tugas:role,penugasan_id:assignmentId,menu_id:selectedTask.id,aktif:true,...scopePayload,updated_at:serverTimestamp(),diperbarui_oleh:currentNik};
+  }
   await runTransaction(db,async tx=>{
    const old=await tx.get(assignmentRef);
    if(old.exists()&&old.data().aktif===true)throw new Error("TUGAS_SUDAH_AKTIF");
-   let scopePayload={};try{scopePayload=buildScopePayload(role)}catch(e){const m={PEMERIKSAAN_HANYA_PETUGAS:"Pemeriksaan Cuti hanya dapat diberikan kepada Petugas.",LINGKUP_DEPARTEMEN_KOSONG:"Isi nama departemen.",LINGKUP_SHIFT_KOSONG:"Isi nama shift.",LINGKUP_NIK_KOSONG:"Masukkan minimal satu NIK untuk lingkup Per Orang."};showMessage(m[e.message]||"Lingkup tugas belum valid.","error");button.disabled=false;button.textContent="BERI TUGAS";return}const payload={nik,nama_karyawan:name,role_tugas:role,menu_id:selectedTask.id,nama_tugas:selectedTask.nama_tugas,halaman_tujuan:selectedTask.halaman_tujuan||"",...scopePayload,aktif:true,assigned_by:currentNik,updated_at:serverTimestamp(),dicabut_at:null,dicabut_oleh:null};
-   if(old.exists())tx.update(assignmentRef,payload);
-   else tx.set(assignmentRef,{...payload,created_at:serverTimestamp()});
+   const payload={nik,nama_karyawan:name,role_tugas:role,menu_id:selectedTask.id,nama_tugas:selectedTask.nama_tugas,halaman_tujuan:selectedTask.halaman_tujuan||"",...scopePayload,aktif:true,assigned_by:currentNik,updated_at:serverTimestamp(),dicabut_at:null,dicabut_oleh:null};
+   if(old.exists())tx.update(assignmentRef,payload);else tx.set(assignmentRef,{...payload,created_at:serverTimestamp()});
    tx.set(historyRef,{penugasan_id:assignmentId,nik,nama_karyawan:name,role_tugas:role,menu_id:selectedTask.id,nama_tugas:selectedTask.nama_tugas,lingkup_tipe:scopePayload.lingkup_tipe||"",lingkup_departemen:scopePayload.lingkup_departemen||"",lingkup_shift:scopePayload.lingkup_shift||"",lingkup_nik:scopePayload.lingkup_nik||[],aksi:"DIBERIKAN",oleh:currentNik,created_at:serverTimestamp()});
+   if(accessRef&&accessPayload)tx.set(accessRef,accessPayload);
   });
   showMessage("Berhasil. Tugas “"+selectedTask.nama_tugas+"” telah diberikan kepada "+name+" sebagai "+roleLabels[role]+".","success");
   await loadAssignments();
  }catch(error){
-  const message=error.message==="TUGAS_SUDAH_AKTIF"?"Karyawan tersebut sudah memiliki penugasan aktif untuk master tugas ini.":"Gagal memberikan tugas. Kode: "+(error.code||error.message||"error")+". Periksa Rules penugasan_karyawan dan riwayat_penugasan.";
-  showMessage(message,"error");
+  const messages={TUGAS_SUDAH_AKTIF:"Karyawan tersebut sudah memiliki penugasan aktif untuk master tugas ini.",AKUN_PETUGAS_TIDAK_TERHUBUNG:"Akun Petugas belum terhubung dengan profil pengguna. Periksa data akun terlebih dahulu.",LINGKUP_NIK_KOSONG:"Masukkan minimal satu NIK untuk lingkup Per Orang.",LINGKUP_DEPARTEMEN_KOSONG:"Isi nama departemen.",LINGKUP_SHIFT_KOSONG:"Isi nama shift."};
+  showMessage(messages[error.message]||("Gagal memberikan tugas. Kode: "+(error.code||error.message||"error")+". Periksa Rules penugasan dan akses pemeriksaan cuti."),"error");
  }finally{button.disabled=false;button.textContent="BERI TUGAS"}
 }
 async function revokeAssignment(id,button){
  const a=assignments.find(x=>x.id===id);if(!a||!a.aktif)return;
  if(!confirm("Cabut tugas “"+a.nama_tugas+"” dari "+a.nama_karyawan+" (NIK "+a.nik+")? Riwayat tetap disimpan."))return;
  button.disabled=true;button.textContent="MEMPROSES…";
- const assignmentRef=doc(db,"penugasan_karyawan",id),historyRef=doc(collection(db,"riwayat_penugasan"));
+ const assignmentRef=doc(db,"penugasan_karyawan",id),historyRef=doc(collection(db,"riwayat_penugasan"));let accessRef=null;if(a.halaman_tujuan==="pemeriksaan_cuti.html"||(a.nama_tugas||"").toLocaleLowerCase("id")==="pemeriksaan cuti"){const p=await getDoc(doc(db,"pengguna",a.nik));if(p.exists()&&p.data().uid_auth)accessRef=doc(db,"akses_pemeriksaan_cuti",p.data().uid_auth)}
  try{
   await runTransaction(db,async tx=>{
    const snap=await tx.get(assignmentRef);if(!snap.exists()||snap.data().aktif!==true)throw new Error("STATUS_BERUBAH");
    tx.update(assignmentRef,{aktif:false,updated_at:serverTimestamp(),dicabut_at:serverTimestamp(),dicabut_oleh:currentNik});
-   tx.set(historyRef,{penugasan_id:id,nik:a.nik,nama_karyawan:a.nama_karyawan||"",role_tugas:a.role_tugas,menu_id:a.menu_id,nama_tugas:a.nama_tugas,lingkup_tipe:a.lingkup_tipe||"",lingkup_departemen:a.lingkup_departemen||"",lingkup_shift:a.lingkup_shift||"",lingkup_nik:a.lingkup_nik||[],aksi:"DICABUT",oleh:currentNik,created_at:serverTimestamp()});
+   tx.set(historyRef,{penugasan_id:id,nik:a.nik,nama_karyawan:a.nama_karyawan||"",role_tugas:a.role_tugas,menu_id:a.menu_id,nama_tugas:a.nama_tugas,lingkup_tipe:a.lingkup_tipe||"",lingkup_departemen:a.lingkup_departemen||"",lingkup_shift:a.lingkup_shift||"",lingkup_nik:a.lingkup_nik||[],aksi:"DICABUT",oleh:currentNik,created_at:serverTimestamp()});if(accessRef)tx.set(accessRef,{uid_auth:accessRef.id,nik:a.nik,role_tugas:a.role_tugas,penugasan_id:id,menu_id:a.menu_id,aktif:false,lingkup_tipe:a.lingkup_tipe||"",lingkup_departemen:a.lingkup_departemen||"",lingkup_shift:a.lingkup_shift||"",lingkup_nik:a.lingkup_nik||[],updated_at:serverTimestamp(),diperbarui_oleh:currentNik});
   });
   showMessage("Penugasan berhasil dicabut. Catatan riwayat tetap tersimpan.","success");await loadAssignments();
  }catch(error){showMessage("Gagal mencabut tugas. Kode: "+(error.code||error.message||"error")+". Data tidak dihapus.","error")}
