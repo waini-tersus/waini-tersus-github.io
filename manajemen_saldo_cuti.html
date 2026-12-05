@@ -19,10 +19,11 @@
 <script>window.addEventListener("error",function(e){document.body.style.visibility="visible";const m=document.getElementById("message");if(m){m.textContent="Halaman terbuka, tetapi JavaScript gagal dijalankan. Detail: "+(e.message||"kesalahan pemuatan modul")+". Muat ulang halaman atau hubungi administrator.";m.className="message show error";}});window.addEventListener("unhandledrejection",function(e){document.body.style.visibility="visible";const m=document.getElementById("message");if(m){const r=e.reason||{};m.textContent="Proses aplikasi gagal. Kode: "+(r.code||"tidak tersedia")+" — "+(r.message||String(r));m.className="message show error";}});</script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,onAuthStateChanged,signOut,}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getAuth,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,doc,getDoc,collection,getDocs,query,orderBy,startAt,endAt,limit,documentId,where,addDoc,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrl-O-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+await setPersistence(auth,browserLocalPersistence);
 await auth.authStateReady();
 let currentNik="",profile={},employee=null,balances=[];
 const labels={lokal:"Cuti Lokal",roster:"Cuti Roster",masa_kerja:"Cuti Masa Kerja",pp:"Cuti PP"};
