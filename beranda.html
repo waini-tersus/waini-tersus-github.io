@@ -124,6 +124,7 @@
     .summary-item{min-width:0;background:#fff;border:1px solid #f0dfe1;border-radius:14px;padding:13px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
     .summary-label{font-size:9px;letter-spacing:.8px;color:#8a5260;font-weight:800}
     .summary-item strong{font-size:12px;line-height:1.35;color:var(--navy);overflow-wrap:anywhere}
+    .summary-location{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}.location-copy{min-width:0;display:flex;flex-direction:column;gap:6px}.role-switch-btn{flex:none;border:1px solid #e4c7ca;background:#fff;border-radius:22px;padding:9px 13px;color:#a90009;font-size:10px;font-weight:850;letter-spacing:.2px;white-space:nowrap}.role-switch-btn:hover{background:#fff0f1;border-color:#d98b90}
     .content{padding-top:0;margin-top:0}
     .section-title{font-size:18px}
     .module{min-height:155px;border-radius:16px}
@@ -144,6 +145,7 @@
       .summary-item{padding:11px;border-radius:12px}
       .summary-item:last-child{grid-column:1/-1}
       .summary-item strong{font-size:11px}
+      .summary-location{grid-column:1/-1}.role-switch-btn{font-size:9px;padding:8px 11px}
       .content{padding:0 13px 20px;margin:0}
       .section-title{font-size:16px;margin-bottom:12px}
       .modules{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -221,7 +223,7 @@
     <section class="summary-strip" aria-label="Ringkasan hari dan waktu">
       <div class="summary-item"><span class="summary-label">HARI / TANGGAL</span><strong id="today">Memuat tanggal…</strong></div>
       <div class="summary-item"><span class="summary-label">WAKTU</span><strong id="clock">Memuat waktu…</strong></div>
-      <div class="summary-item"><span class="summary-label">LOKASI</span><strong>Terminal Khusus</strong></div>
+      <div class="summary-item summary-location"><div class="location-copy"><span class="summary-label">LOKASI</span><strong>Terminal Khusus</strong></div><button class="role-switch-btn" id="switchRoleBtn" type="button">↔ KEMBALI KE PERAN</button></div>
     </section>
     <section class="content">
       <section class="menu-group">
@@ -302,6 +304,7 @@ const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomai
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const roleNames={super_admin:"Super Admin",leader:"Leader",admin:"Admin",petugas:"Petugas",karyawan:"Karyawan"};
 document.getElementById("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
+// Kembali ke pemilihan peran tanpa mengakhiri sesi Firebase atau menghapus NIK.\ndocument.getElementById("switchRoleBtn").addEventListener("click",()=>{location.href="pilihan_masuk.html"});
 onAuthStateChanged(auth,async user=>{
  const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");
  if(!user||!nik||!role){if(user)await signOut(auth).catch(()=>{});sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html");return}
