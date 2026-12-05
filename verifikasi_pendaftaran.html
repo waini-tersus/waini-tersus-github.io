@@ -22,28 +22,27 @@ input,select,textarea{width:100%;border:1px solid #dfe3e9;border-radius:9px;padd
 <main><div class="heading"><div><div class="eyebrow">Menu Super Admin / Manajemen Karyawan</div><h1>Verifikasi Pendaftaran</h1><p class="intro">Periksa pendaftaran akun karyawan sebelum akun diaktifkan.</p></div><button class="btn outline" id="backBtn">← Dashboard</button></div>
 <nav class="tabs"><a class="tab" href="data_karyawan.html">Data Karyawan</a><a class="tab active" href="verifikasi_pendaftaran.html">Verifikasi Pendaftaran</a><a class="tab" href="kelola_akun.html">Kelola Akun &amp; Hak Akses</a></nav>
 <div id="message" class="message" role="status" aria-live="polite"></div>
-<section class="panel"><div class="panel-head"><h2>Daftar Pendaftaran</h2><p>Data yang menunggu pemeriksaan Super Admin.</p></div><div class="panel-body"><div class="toolbar"><input type="search" id="searchRegistration" placeholder="Cari NIK atau nama pendaftar…"><button class="btn outline" id="refreshBtn">MUAT ULANG</button><span class="count" id="registrationCount">Memuat…</span></div></div><div class="table-wrap"><table><thead><tr><th>Aksi</th><th>NIK</th><th>Nama Pendaftar</th><th>Departemen</th><th>Divisi</th><th>Tanggal Daftar</th><th>Status</th></tr></thead><tbody id="registrationRows"><tr><td colspan="7" class="empty">Memuat pendaftaran…</td></tr></tbody></table></div><div class="pager"><button class="btn gray" id="prevBtn" disabled>BACK</button><span class="count" id="pageInfo">Halaman 1</span><button class="btn gray" id="nextBtn" disabled>NEXT</button></div></section>
+<section class="panel"><div class="panel-head"><h2>Daftar Pendaftaran</h2><p>Data yang menunggu pemeriksaan Super Admin.</p></div><div class="panel-body"><div class="toolbar"><input type="search" id="searchRegistration" placeholder="Cari NIK atau nama pada 10 data halaman ini…"><button class="btn outline" id="refreshBtn">MUAT ULANG</button><span class="count" id="registrationCount">Memuat…</span></div></div><div class="table-wrap"><table><thead><tr><th>Aksi</th><th>NIK</th><th>Nama Pendaftar</th><th>Departemen</th><th>Divisi</th><th>Tanggal Daftar</th><th>Status</th></tr></thead><tbody id="registrationRows"><tr><td colspan="7" class="empty">Memuat pendaftaran…</td></tr></tbody></table></div><div class="pager"><button class="btn gray" id="prevBtn" disabled>BACK</button><span class="count" id="pageInfo">Halaman 1</span><button class="btn gray" id="nextBtn" disabled>NEXT</button></div></section>
 <section class="panel"><div class="panel-head"><h2>Ruang Pemeriksaan</h2><p>Pilih satu pendaftaran dari tabel untuk memeriksa dan mengambil keputusan.</p></div><div class="panel-body"><div class="grid"><div class="field"><label>NIK</label><div class="value" id="detailNik">Belum dipilih</div></div><div class="field"><label>Nama saat Pendaftaran</label><div class="value" id="detailName">Belum dipilih</div></div><div class="field"><label>Nama pada Data Karyawan</label><div class="value" id="employeeName">—</div></div><div class="field"><label>Departemen</label><div class="value" id="department">—</div></div><div class="field"><label>Divisi</label><div class="value" id="division">—</div></div><div class="field"><label>Status Karyawan</label><div class="value" id="employeeStatus">—</div></div><div class="field full"><label>Hasil Verifikasi</label><select id="decision"><option value="">Pilih hasil verifikasi</option><option value="disetujui">Disetujui</option><option value="perlu_perbaikan">Perlu Perbaikan</option><option value="ditolak">Ditolak</option></select></div><div class="field full"><label>Catatan Pemeriksa</label><textarea id="note" maxlength="1000" placeholder="Tuliskan catatan jika diperlukan. Untuk Perlu Perbaikan, jelaskan bagian yang harus diperbaiki."></textarea></div></div><div class="actions"><button class="btn green" id="saveDecisionBtn" disabled>SIMPAN KEPUTUSAN</button><button class="btn gray" id="clearSelectionBtn">BATAL PILIH</button></div><p class="help">Jika disetujui, sistem membuat profil pengguna dengan peran awal karyawan dan pemetaan login NIK. Pendaftaran yang perlu perbaikan atau ditolak tidak diaktifkan.</p></div></section>
 <div class="notice">Catatan: perubahan status dan pembuatan akun dilakukan dalam satu batch Firestore. Halaman ini memerlukan Firestore Rules Super Admin yang mengizinkan proses verifikasi; Rules lama yang menolak seluruh pembaruan belum dapat menjalankan keputusan.</div></main><footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,getDocs,collection,query,where,limit,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,getDocs,collection,query,where,orderBy,documentId,startAfter,limit,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-let registrations=[],selected=null,employeeByNik=new Map(),page=1,pageSize=5,superAdminNik=null,busy=false;
+let registrations=[],selected=null,employeeByNik=new Map(),page=1,pageSize=10,pageCursors=[null],hasNextPage=false,superAdminNik=null,busy=false;
 function msg(text,type="info"){$("message").textContent=text;$("message").className="message show "+type}
 function dateLabel(v){if(!v)return"—";const d=v.toDate?v.toDate():new Date(v);return Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"long",year:"numeric"}).format(d)}
 function statusLabel(s){return({menunggu_verifikasi:"Menunggu Verifikasi",disetujui:"Disetujui",perlu_perbaikan:"Perlu Perbaikan",ditolak:"Ditolak"})[s]||s||"—"}
 function clearSelection() {selected=null;["detailNik","detailName"].forEach(id=>$(id).textContent="Belum dipilih");["employeeName","department","division","employeeStatus"].forEach(id=>$(id).textContent="—");$("decision").value="";$("note").value="";$("saveDecisionBtn").disabled=true}
 function render(){
  const term=$("searchRegistration").value.trim().toLocaleLowerCase("id");
- const filtered=registrations.filter(r=>String(r.nik||"").toLowerCase().includes(term)||String(r.nama_pendaftaran||"").toLocaleLowerCase("id").includes(term));
- const totalPages=Math.max(1,Math.ceil(filtered.length/pageSize));if(page>totalPages)page=totalPages;
- const rows=filtered.slice((page-1)*pageSize,page*pageSize);const body=$("registrationRows");body.replaceChildren();
- if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.className="empty";td.textContent=registrations.length?"Pencarian tidak menemukan data pada daftar yang dimuat.":"Belum ada pendaftaran yang menunggu verifikasi.";tr.append(td);body.append(tr)}
+ const rows=registrations.filter(r=>String(r.nik||"").toLowerCase().includes(term)||String(r.nama_pendaftaran||"").toLocaleLowerCase("id").includes(term));
+ const body=$("registrationRows");body.replaceChildren();
+ if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.className="empty";td.textContent=registrations.length?"Pencarian tidak menemukan data pada 10 pendaftar di halaman ini.":"Tidak ada pendaftaran pada halaman ini.";tr.append(td);body.append(tr)}
  rows.forEach(r=>{const tr=document.createElement("tr");const action=document.createElement("td"),btn=document.createElement("button");btn.className="row-action";btn.textContent="PERIKSA";btn.addEventListener("click",()=>selectRegistration(r));action.append(btn);tr.append(action);[r.nik,r.nama_pendaftaran,r.employee?.departemen||"—",r.employee?.divisi||"—",dateLabel(r.created_at),statusLabel(r.status)].forEach(v=>{const td=document.createElement("td");td.textContent=v||"—";tr.append(td)});body.append(tr)});
- $("registrationCount").textContent=filtered.length+" pendaftaran dimuat";$("pageInfo").textContent="Halaman "+page+" dari "+totalPages;$("prevBtn").disabled=page<=1;$("nextBtn").disabled=page>=totalPages;
+ $("registrationCount").textContent=rows.length+" dari "+registrations.length+" data halaman ini";$("pageInfo").textContent="Halaman "+page+" · "+registrations.length+" data";$("prevBtn").disabled=page<=1;$("nextBtn").disabled=!hasNextPage;
 }
 async function selectRegistration(r){
  selected=r;$("detailNik").textContent=r.nik||"—";$("detailName").textContent=r.nama_pendaftaran||"—";
@@ -51,15 +50,22 @@ async function selectRegistration(r){
  $("employeeName").textContent=e?.nama||"Tidak ditemukan";$("department").textContent=e?.departemen||"—";$("division").textContent=e?.divisi||"—";$("employeeStatus").textContent=e?.status_karyawan||"—";
  $("decision").value="";$("note").value="";$("saveDecisionBtn").disabled=busy;
 }
-async function loadRegistrations(){
- $("refreshBtn").disabled=true;$("registrationRows").innerHTML='<tr><td colspan="7" class="empty">Memuat data pendaftaran…</td></tr>';
+async function loadRegistrations(reset=true){
+ $("refreshBtn").disabled=true;$("prevBtn").disabled=true;$("nextBtn").disabled=true;$("registrationRows").innerHTML='<tr><td colspan="7" class="empty">Memuat data pendaftaran…</td></tr>';
+ if(reset){page=1;pageCursors=[null];hasNextPage=false}
  try{
-  const snap=await getDocs(query(collection(db,"pendaftaran"),where("status","==","menunggu_verifikasi"),limit(100)));
-  registrations=snap.docs.map(d=>({id:d.id,...d.data()}));
-  employeeByNik.clear();
+  const constraints=[where("status","==","menunggu_verifikasi"),orderBy("created_at","desc"),orderBy(documentId(),"desc")];
+  if(pageCursors[page-1])constraints.push(startAfter(pageCursors[page-1]));
+  constraints.push(limit(pageSize+1));
+  const snap=await getDocs(query(collection(db,"pendaftaran"),...constraints));
+  hasNextPage=snap.docs.length>pageSize;
+  const pageDocs=snap.docs.slice(0,pageSize);
+  registrations=pageDocs.map(d=>({id:d.id,...d.data()}));
+  if(hasNextPage&&pageDocs.length)pageCursors[page]=pageDocs[pageDocs.length-1];
+  else delete pageCursors[page];
   await Promise.all(registrations.map(async r=>{try{const s=await getDoc(doc(db,"data_karyawan",r.nik));if(s.exists())r.employee=s.data()}catch(e){console.warn("Data karyawan tidak dapat dibaca",r.nik,e)}}));
-  page=1;clearSelection();render();msg("Data pendaftaran berhasil dimuat.","success");
- }catch(e){console.error("Gagal memuat pendaftaran",e);registrations=[];render();msg("Gagal membaca collection pendaftaran. Kode: "+(e.code||"tidak tersedia")+". Detail: "+(e.message||e),"error")}
+  clearSelection();render();msg("Halaman "+page+" berhasil dimuat. Menampilkan maksimal 10 pendaftar.", "success");
+ }catch(e){console.error("Gagal memuat pendaftaran",e);registrations=[];hasNextPage=false;render();msg("Gagal membaca pendaftaran. Kode: "+(e.code||"tidak tersedia")+". Detail: "+(e.message||e),"error")}
  finally{$("refreshBtn").disabled=false}
 }
 async function saveDecision(){
@@ -93,8 +99,8 @@ async function saveDecision(){
 }
 $("backBtn").addEventListener("click",()=>location.href="beranda.html");
 $("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
-$("refreshBtn").addEventListener("click",loadRegistrations);$("searchRegistration").addEventListener("input",()=>{page=1;render()});
-$("prevBtn").addEventListener("click",()=>{page=Math.max(1,page-1);render()});$("nextBtn").addEventListener("click",()=>{page++;render()});
+$("refreshBtn").addEventListener("click",()=>loadRegistrations(true));$("searchRegistration").addEventListener("input",render);
+$("prevBtn").addEventListener("click",()=>{if(page>1){page--;loadRegistrations(false)}});$("nextBtn").addEventListener("click",()=>{if(hasNextPage){page++;loadRegistrations(false)}});
 $("decision").addEventListener("change",()=>{$("saveDecisionBtn").disabled=!selected||busy||!$("decision").value});
 $("saveDecisionBtn").addEventListener("click",saveDecision);$("clearSelectionBtn").addEventListener("click",clearSelection);
 onAuthStateChanged(auth,async user=>{
