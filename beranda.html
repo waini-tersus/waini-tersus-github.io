@@ -190,7 +190,7 @@
     @media(max-width:760px){.menu-group{margin-bottom:21px}.group-title{font-size:16px;margin-bottom:10px}.menu-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.menu-items .module{min-height:112px;padding:12px 7px}.notepad-wall{padding:14px;min-height:140px}.notepad-card{width:min(100%,230px)}}
 
     /* Menu Super Admin: dua kartu utama dengan tab internal */
-    .super-admin-menu{grid-template-columns:repeat(2,minmax(0,220px));justify-content:start;gap:14px}
+    .super-admin-menu{grid-template-columns:repeat(5,minmax(0,1fr));justify-content:start;gap:12px}
     .admin-entry{width:100%;min-height:178px!important;border:1px solid #f0dfe1;color:var(--ink);font-family:inherit}
     .admin-entry .module-icon{width:51px;height:51px;margin-bottom:12px}
     .admin-entry b{font-size:14px!important}
@@ -204,7 +204,7 @@
     .admin-tab.active{background:var(--red);border-color:var(--red);color:#fff}
     .admin-tab-content{padding:17px 4px 4px;font-size:12px;line-height:1.6;color:#596579}
     .admin-tab-content b{color:var(--navy)}
-    @media(max-width:760px){.super-admin-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.admin-entry{min-height:155px!important;padding:13px 8px!important}.admin-entry .module-icon{width:43px;height:43px}.admin-entry b{font-size:12px!important}.admin-entry small{font-size:10px!important}.admin-tabs-panel{padding:12px}.admin-tabs{gap:6px}.admin-tab{padding:9px 10px;font-size:10px}}
+    @media(max-width:1050px){.super-admin-menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}\n    @media(max-width:760px){.super-admin-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.admin-entry{min-height:155px!important;padding:13px 8px!important}.admin-entry .module-icon{width:43px;height:43px}.admin-entry b{font-size:12px!important}.admin-entry small{font-size:10px!important}.admin-tabs-panel{padding:12px}.admin-tabs{gap:6px}.admin-tab{padding:9px 10px;font-size:10px}}
   </style>
 </head>
 <body>
@@ -261,9 +261,29 @@
             <b>Manajemen Karyawan</b><small>Data karyawan, verifikasi pendaftaran, dan akun &amp; hak akses</small>
             <span class="entry-hint">BUKA MENU <span aria-hidden="true">→</span></span>
           </button>
-          <button class="module admin-entry" type="button" data-menu="saldo-cuti" aria-label="Buka Manajemen Saldo Cuti">
+          <button class="module admin-entry" type="button" data-page="manajemen_saldo_cuti.html" aria-label="Buka Manajemen Saldo Cuti">
             <div class="module-icon"><svg viewBox="0 0 48 48"><rect x="6" y="10" width="36" height="28" rx="4"/><path d="M6 18h36M13 27h8M13 33h15M32 26h5"/></svg></div>
-            <b>Manajemen Saldo Cuti</b><small>Migrasi saldo, penyesuaian, Cuti PP, dan riwayat saldo karyawan</small>
+            <b>Manajemen Saldo Cuti</b><small>Pengaturan dan pengelolaan saldo cuti karyawan</small>
+            <span class="entry-hint">BUKA MENU <span aria-hidden="true">→</span></span>
+          </button>
+          <button class="module admin-entry" type="button" data-page="migrasi_saldo_cuti.html" aria-label="Buka Migrasi Saldo">
+            <div class="module-icon"><svg viewBox="0 0 48 48"><path d="M24 5v25m-9-9 9 9 9-9M8 35v7h32v-7"/></svg></div>
+            <b>Migrasi Saldo</b><small>Memasukkan saldo awal cuti karyawan</small>
+            <span class="entry-hint">BUKA MENU <span aria-hidden="true">→</span></span>
+          </button>
+          <button class="module admin-entry" type="button" data-page="penyesuaian_saldo_cuti.html" aria-label="Buka Penyesuaian Saldo">
+            <div class="module-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M15 24h18M24 15v18"/></svg></div>
+            <b>Penyesuaian Saldo</b><small>Tambah atau koreksi saldo dengan alasan transaksi</small>
+            <span class="entry-hint">BUKA MENU <span aria-hidden="true">→</span></span>
+          </button>
+          <button class="module admin-entry" type="button" data-page="saldo_cuti_pp.html" aria-label="Buka Saldo Cuti PP">
+            <div class="module-icon"><svg viewBox="0 0 48 48"><rect x="7" y="10" width="34" height="31" rx="3"/><path d="M15 6v9M33 6v9M7 19h34M15 27h7M15 34h15"/></svg></div>
+            <b>Saldo Cuti PP</b><small>Penetapan hak dan masa berlaku cuti PP</small>
+            <span class="entry-hint">BUKA MENU <span aria-hidden="true">→</span></span>
+          </button>
+          <button class="module admin-entry" type="button" data-page="riwayat_saldo_cuti.html" aria-label="Buka Riwayat Saldo Cuti">
+            <div class="module-icon"><svg viewBox="0 0 48 48"><path d="M8 13h32M8 24h32M8 35h22"/><circle cx="37" cy="35" r="5"/></svg></div>
+            <b>Riwayat Saldo Cuti</b><small>Melihat catatan seluruh transaksi saldo cuti</small>
             <span class="entry-hint">BUKA MENU <span aria-hidden="true">→</span></span>
           </button>
           <button class="module admin-entry" type="button" data-menu="tugas" aria-label="Buka tab Manajemen Tugas">
@@ -402,7 +422,7 @@ onAuthStateChanged(auth,async user=>{
  };
  const panel=document.getElementById("adminTabsPanel"),tabs=document.getElementById("adminTabs"),title=document.getElementById("adminTabsTitle"),content=document.getElementById("adminTabContent");
  function showMenu(key){const cfg=configs[key];if(!cfg)return;title.textContent=cfg.title;tabs.innerHTML="";cfg.tabs.forEach((item,index)=>{const b=document.createElement("button");b.type="button";b.className="admin-tab"+(index===0?" active":"");b.setAttribute("role","tab");b.setAttribute("aria-selected",index===0?"true":"false");b.textContent=item[0];b.addEventListener("click",()=>{tabs.querySelectorAll(".admin-tab").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-selected","false")});b.classList.add("active");b.setAttribute("aria-selected","true");content.innerHTML="<b>"+item[0]+"</b><p>"+item[1]+"</p>"});tabs.appendChild(b)});content.innerHTML="<b>"+cfg.tabs[0][0]+"</b><p>"+cfg.tabs[0][1]+"</p>";panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"nearest"})}
- document.querySelectorAll(".admin-entry").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.menu==="karyawan"){location.href="data_karyawan.html";return}if(b.dataset.menu==="tugas"){location.href="manajemen_tugas.html";return}if(b.dataset.menu==="saldo-cuti"){location.href="manajemen_saldo_cuti.html";return}showMenu(b.dataset.menu)}));
+ document.querySelectorAll(".admin-entry").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.page){location.href=b.dataset.page;return}if(b.dataset.menu==="karyawan"){location.href="data_karyawan.html";return}if(b.dataset.menu==="tugas"){location.href="manajemen_tugas.html";return}showMenu(b.dataset.menu)}));
  document.getElementById("closeAdminTabs").addEventListener("click",()=>{panel.hidden=true});
 })();
 </script>
