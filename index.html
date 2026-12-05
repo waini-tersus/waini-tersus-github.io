@@ -176,8 +176,10 @@ form.addEventListener("submit",async(event)=>{
   if(error.code==="auth/invalid-credential"||error.code==="auth/wrong-password"||error.code==="auth/user-not-found")msg="NIK atau password tidak sesuai.";
   else if(error.code==="permission-denied")msg="Firestore menolak "+tahap+". Periksa Rules dan dokumen yang sesuai.";
   else if(error.code==="auth/too-many-requests")msg="Terlalu banyak percobaan. Coba kembali beberapa saat lagi.";
-  if(auth.currentUser) await signOut(auth).catch(()=>{});
-  showMessage(msg);
+  // Jangan menghapus sesi otomatis saat terjadi kegagalan. Tampilkan kode diagnosis
+  // agar penyebabnya bisa diperiksa tanpa pengguna langsung terlempar ke login.
+  const kodeDiagnosis=error.code?String(error.code):"UNKNOWN";
+  showMessage(msg+" [DIAGNOSIS: "+kodeDiagnosis+" | TAHAP: "+tahap+"]");
  }finally{submitButton.disabled=false;submitButton.textContent="MASUK";}
 });
 </script>
