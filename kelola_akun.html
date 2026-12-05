@@ -32,14 +32,15 @@ input,select,textarea{width:100%;border:1px solid #dfe3e9;border-radius:9px;padd
 <a class="tab " href="verifikasi_pendaftaran.html">Verifikasi Pendaftaran</a>
 <a class="tab active" href="kelola_akun.html" aria-current="page">Kelola Akun &amp; Hak Akses</a></nav>
 <div class="panel"><div class="panel-head"><h2>Daftar Akun Pengguna</h2><p>Telusuri akun berdasarkan NIK atau nama.</p></div><div class="panel-body"><div class="toolbar"><input type="search" id="accountSearch" placeholder="Cari NIK atau nama pengguna…" aria-label="Cari akun"><button class="btn outline" id="refreshAccountsBtn" type="button">MUAT ULANG</button><span class="count" id="accountCount">Memuat akun…</span></div><div id="accountMessage" class="help" role="status" aria-live="polite"></div></div><div class="table-wrap"><table><thead><tr><th>NIK</th><th>Nama Pengguna</th><th>Status</th><th>Peran Aktif</th><th>Daftar Peran</th><th>Aksi</th></tr></thead><tbody id="accountRows"><tr><td colspan="6" class="empty">Memuat daftar akun…</td></tr></tbody></table></div></div>
-<div class="panel"><div class="panel-head"><h2>Penetapan Akun &amp; Hak Akses</h2><p>Peran yang tersedia dalam katalog WAINI-TERSUS.</p></div><div class="panel-body"><div class="grid"><div class="field"><label>NIK Pengguna</label><input placeholder="Masukkan atau pilih NIK pengguna" disabled></div><div class="field"><label>Status Akun</label><select disabled><option>Pilih status akun</option><option>Aktif</option><option>Nonaktif</option></select></div><div class="field full"><label>Peran yang Diberikan</label><div class="role-list"><label class="role-chip"><input type="checkbox" disabled>Super Admin</label><label class="role-chip"><input type="checkbox" disabled>Leader</label><label class="role-chip"><input type="checkbox" disabled>Admin</label><label class="role-chip"><input type="checkbox" disabled>Petugas</label><label class="role-chip"><input type="checkbox" disabled>Karyawan</label></div></div><div class="field full"><label>Peran Aktif</label><select disabled><option>Pilih peran aktif</option><option>Super Admin</option><option>Leader</option><option>Admin</option><option>Petugas</option><option>Karyawan</option></select></div></div><p class="help">Katalog peran hanya menentukan peran yang tersedia. Penetapan aktual berada pada pengguna.roles dan pengguna.role_aktif. Perubahan hak akses harus divalidasi oleh backend atau aturan Firestore yang membatasi operasi hanya untuk Super Admin; kontrol perubahan belum diaktifkan.</p></div></div>
-<div class="notice">Keamanan: halaman tidak melakukan penulisan langsung ke koleksi pengguna. Ini mencegah perubahan hak akses atau peningkatan peran secara sepihak dari browser sebelum jalur otorisasi aman tersedia.</div></main><footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer></div><script type="module">
+<div class="panel"><div class="panel-head"><h2>Penetapan Akun &amp; Hak Akses</h2><p>Pilih akun pada tabel, lalu tentukan daftar peran dan peran aktifnya.</p></div><div class="panel-body"><div id="roleEditorMessage" class="notice">Pilih tombol ATUR PERAN pada salah satu akun untuk memulai. Akun Super Admin utama tidak dapat diubah melalui halaman ini.</div><div class="grid" style="margin-top:14px"><div class="field"><label>NIK Pengguna</label><input id="editNik" placeholder="Pilih akun dari tabel" readonly></div><div class="field"><label>Nama Pengguna</label><input id="editName" placeholder="—" readonly></div><div class="field full"><label>Peran yang Diberikan</label><div class="role-list"><label class="role-chip"><input type="checkbox" data-role="super_admin">Super Admin</label><label class="role-chip"><input type="checkbox" data-role="leader">Leader</label><label class="role-chip"><input type="checkbox" data-role="admin">Admin</label><label class="role-chip"><input type="checkbox" data-role="petugas">Petugas</label><label class="role-chip"><input type="checkbox" data-role="karyawan" checked disabled>Karyawan (wajib)</label></div></div><div class="field full"><label>Peran Aktif</label><select id="editActiveRole" disabled><option value="">Pilih peran aktif</option></select></div><div class="field full" style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn red" id="saveRolesBtn" type="button" disabled>SIMPAN PERUBAHAN PERAN</button><button class="btn outline" id="cancelRolesBtn" type="button">BATAL</button></div></div><p class="help">Perubahan hanya menyentuh field roles, role_aktif, dan updated_at. Status akun, NIK, nama, serta UID Auth tidak dapat diubah dari formulir ini. Peran Karyawan selalu dipertahankan.</p></div></div>
+<div class="notice">Akses penyimpanan dibatasi Firestore Rules: hanya Super Admin aktif yang dapat mengubah peran. Jika penyimpanan ditolak, data lama tetap dipertahankan dan pesan kesalahan akan ditampilkan.</div></main><footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer></div><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,getDocs,collection} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,getDocs,collection,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let accountRecords=[];
+let selectedAccount=null;
 const roleLabels={super_admin:"Super Admin",leader:"Leader",admin:"Admin",petugas:"Petugas",karyawan:"Karyawan"};
 function esc(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function roleText(role){return roleLabels[role]||role||"—"}
@@ -47,8 +48,65 @@ function renderAccounts(){
  const q=$("accountSearch").value.trim().toLocaleLowerCase("id");
  const rows=accountRecords.filter(x=>x.nik.toLocaleLowerCase("id").includes(q)||x.nama.toLocaleLowerCase("id").includes(q));
  $("accountCount").textContent=rows.length+" dari "+accountRecords.length+" akun";
- $("accountRows").innerHTML=rows.length?rows.map(x=>'<tr><td><strong>'+esc(x.nik)+'</strong></td><td>'+esc(x.nama||"—")+'</td><td>'+esc(x.status||"—")+'</td><td>'+esc(roleText(x.roleAktif))+'</td><td>'+esc(x.roles.map(roleText).join(", ")||"—")+'</td><td><span class="count">Lihat saja</span></td></tr>').join(""):'<tr><td colspan="6" class="empty">'+(accountRecords.length?"Tidak ada akun yang cocok dengan pencarian.":"Belum ada akun pengguna.")+'</td></tr>';
+ $("accountRows").innerHTML=rows.length?rows.map(x=>'<tr><td><strong>'+esc(x.nik)+'</strong></td><td>'+esc(x.nama||"—")+'</td><td>'+esc(x.status||"—")+'</td><td>'+esc(roleText(x.roleAktif))+'</td><td>'+esc(x.roles.map(roleText).join(", ")||"—")+'</td><td><button class="btn outline edit-role-btn" type="button" data-nik="'+esc(x.nik)+'">ATUR PERAN</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">'+(accountRecords.length?"Tidak ada akun yang cocok dengan pencarian.":"Belum ada akun pengguna.")+'</td></tr>';
 }
+function updateActiveRoleOptions(roles,active){
+ const select=$("editActiveRole");
+ select.innerHTML='<option value="">Pilih peran aktif</option>'+roles.map(r=>'<option value="'+esc(r)+'">'+esc(roleText(r))+'</option>').join("");
+ select.value=roles.includes(active)?active:"";
+ select.disabled=!selectedAccount||selectedAccount.nik==="28B03150560";
+}
+function renderRoleEditor(record){
+ selectedAccount=record||null;
+ $("editNik").value=record?.nik||"";
+ $("editName").value=record?.nama||"";
+ const checks=[...document.querySelectorAll("[data-role]")];
+ checks.forEach(el=>{el.checked=record?record.roles.includes(el.dataset.role):el.dataset.role==="karyawan";el.disabled=el.dataset.role==="karyawan"||!record||record.nik==="28B03150560";});
+ const roles=record?[...new Set(["karyawan",...record.roles])].filter(r=>roleLabels[r]):[];
+ updateActiveRoleOptions(roles,record?.roleAktif||"karyawan");
+ $("saveRolesBtn").disabled=!record||record.nik==="28B03150560";
+ $("roleEditorMessage").textContent=!record?"Pilih tombol ATUR PERAN pada salah satu akun untuk memulai.":record.nik==="28B03150560"?"Akun Super Admin utama dilindungi dan tidak dapat diubah.":"Mengatur peran untuk "+record.nama+" (NIK "+record.nik+"). Pastikan peran aktif termasuk dalam daftar peran.";
+}
+function openRoleEditor(nik){
+ const record=accountRecords.find(x=>x.nik===nik);
+ if(!record)return;
+ renderRoleEditor(record);
+ document.getElementById("roleEditorMessage").scrollIntoView({behavior:"smooth",block:"center"});
+}
+document.addEventListener("change",e=>{
+ if(!e.target.matches("[data-role]")||!selectedAccount)return;
+ const roles=[...document.querySelectorAll("[data-role]:checked")].map(x=>x.dataset.role);
+ const active=$("editActiveRole").value;
+ updateActiveRoleOptions(roles,roles.includes(active)?active:(roles[0]||""));
+});
+document.addEventListener("click",e=>{
+ const btn=e.target.closest(".edit-role-btn");
+ if(btn)openRoleEditor(btn.dataset.nik);
+});
+$("cancelRolesBtn").addEventListener("click",()=>renderRoleEditor(null));
+$("saveRolesBtn").addEventListener("click",async()=>{
+ if(!selectedAccount)return;
+ const roles=[...new Set(["karyawan",...[...document.querySelectorAll("[data-role]:checked")].map(x=>x.dataset.role)])];
+ const active=$("editActiveRole").value;
+ if(!active||!roles.includes(active)){alert("Pilih peran aktif yang termasuk dalam daftar peran.");return;}
+ if(selectedAccount.nik==="28B03150560"){alert("Akun Super Admin utama dilindungi.");return;}
+ if(!confirm("Simpan peran untuk "+selectedAccount.nama+" (NIK "+selectedAccount.nik+")?"))return;
+ const btn=$("saveRolesBtn");btn.disabled=true;btn.textContent="MENYIMPAN…";
+ $("roleEditorMessage").textContent="Menyimpan perubahan peran…";
+ try{
+  const targetNik=selectedAccount.nik;
+  await updateDoc(doc(db,"pengguna",targetNik),{roles,role_aktif:active,updated_at:serverTimestamp()});
+  await loadAccounts();
+  const refreshed=accountRecords.find(x=>x.nik===targetNik);
+  renderRoleEditor(refreshed||null);
+  $("roleEditorMessage").textContent="✓ BERHASIL DISIMPAN. Peran akun "+targetNik+" telah diperbarui.";
+ }catch(error){
+  $("roleEditorMessage").textContent="Gagal menyimpan perubahan. Kode: "+(error.code||"error")+". Data lama tidak diubah. Pastikan Rules sudah dipublikasikan dan akun yang digunakan adalah Super Admin aktif.";
+ }finally{
+  btn.disabled=!selectedAccount||selectedAccount.nik==="28B03150560";
+  btn.textContent="SIMPAN PERUBAHAN PERAN";
+ }
+});
 async function loadAccounts(){
  $("accountRows").innerHTML='<tr><td colspan="6" class="empty">Memuat daftar akun…</td></tr>';
  $("accountMessage").textContent="Mengambil akun dari pengguna dan mencocokkan nama dari data_karyawan…";
@@ -70,6 +128,7 @@ async function loadAccounts(){
  }
 }
 $("accountSearch").addEventListener("input",renderAccounts);
+renderRoleEditor(null);
 $("refreshAccountsBtn").addEventListener("click",loadAccounts);
 
 $("backBtn").addEventListener("click",()=>location.href="beranda.html");
