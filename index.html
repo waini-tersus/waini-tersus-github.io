@@ -48,6 +48,7 @@ button,input{font:inherit}
 .form-message.show{display:block}
 .form-message.error{background:#fff0f0;color:#a40008;border:1px solid #ffd4d6}
 .form-message.info{background:#eef5ff;color:#244d7b;border:1px solid #d8e7fa}
+.form-message.diagnostic{display:block!important;position:relative;z-index:20;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.55;padding:14px;margin-top:14px;background:#fff1f1;color:#8d0008;border:2px solid #c9000b;border-radius:12px}
 .footer{position:relative;flex:none;min-height:154px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px 16px 34px;background:#f8f6fc;font-size:clamp(13px,3.6vw,17px);line-height:1.55;color:#171923;overflow:hidden;border-top:1px solid #f0edf3}
 .footer:after{content:"";position:absolute;left:-5%;right:-5%;bottom:-1px;height:38px;background:var(--red);clip-path:ellipse(62% 100% at 50% 100%)}
 .footer:before{content:"";position:absolute;right:-2%;bottom:0;width:35%;height:100%;background:var(--red);clip-path:ellipse(100% 40% at 100% 100%)}
@@ -147,6 +148,23 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const form=document.getElementById("loginForm"),nikInput=document.getElementById("nik"),passwordInput=document.getElementById("password"),message=document.getElementById("message"),submitButton=document.getElementById("submitButton");
 document.getElementById("togglePassword").addEventListener("click",()=>{const show=passwordInput.type==="password";passwordInput.type=show?"text":"password";document.getElementById("togglePassword").textContent=show?"SEMBUNYI":"LIHAT";});
 function showMessage(text,type="error"){message.textContent=text;message.className="form-message show "+type;}
+function showSavedDiagnostic(){
+ try{
+  const saved=localStorage.getItem("wt_login_diagnostic");
+  if(!saved)return;
+  const data=JSON.parse(saved);
+  document.getElementById("loginActions").style.display="none";
+  form.classList.add("open");
+  message.textContent="DIAGNOSIS LOGIN TERSIMPAN\\nWaktu: "+(data.waktu||"-")+"\\nTahap: "+(data.tahap||"-")+"\\nKode: "+(data.kode||"-")+"\\nPesan: "+(data.pesan||"-")+"\\n\\nPesan ini tidak akan hilang sampai kamu menekan tombol HAPUS PESAN.";
+  message.className="form-message diagnostic";
+  if(!document.getElementById("clearDiagnostic")){
+   const clear=document.createElement("button");clear.id="clearDiagnostic";clear.type="button";clear.textContent="HAPUS PESAN DIAGNOSIS";clear.style.cssText="width:100%;margin-top:10px;padding:12px;border:1px solid #a40008;border-radius:9px;background:#fff;color:#a40008;font-weight:800";
+   clear.addEventListener("click",()=>{localStorage.removeItem("wt_login_diagnostic");message.textContent="Pesan diagnosis dihapus.";message.className="form-message show info";clear.remove();});
+   message.insertAdjacentElement("afterend",clear);
+  }
+ }catch(e){message.textContent="Diagnosis tersimpan tidak dapat dibaca: "+String(e);message.className="form-message diagnostic";}
+}
+showSavedDiagnostic();
 form.addEventListener("submit",async(event)=>{
  event.preventDefault();const nik=nikInput.value.trim(),password=passwordInput.value;
  if(!nik||!password){showMessage("NIK dan password wajib diisi.");return;}
@@ -179,7 +197,12 @@ form.addEventListener("submit",async(event)=>{
   // Jangan menghapus sesi otomatis saat terjadi kegagalan. Tampilkan kode diagnosis
   // agar penyebabnya bisa diperiksa tanpa pengguna langsung terlempar ke login.
   const kodeDiagnosis=error.code?String(error.code):"UNKNOWN";
-  showMessage(msg+" [DIAGNOSIS: "+kodeDiagnosis+" | TAHAP: "+tahap+"]");
+  const detail={waktu:new Date().toLocaleString("id-ID"),tahap:tahap,kode:kodeDiagnosis,pesan:msg};
+  try{localStorage.setItem("wt_login_diagnostic",JSON.stringify(detail));}catch(storageError){}
+  showMessage("DIAGNOSIS LOGIN\\nWaktu: "+detail.waktu+"\\nTahap: "+detail.tahap+"\\nKode: "+detail.kode+"\\nPesan: "+detail.pesan);
+  message.className="form-message diagnostic";
+  let clear=document.getElementById("clearDiagnostic");
+  if(!clear){clear=document.createElement("button");clear.id="clearDiagnostic";clear.type="button";clear.textContent="HAPUS PESAN DIAGNOSIS";clear.style.cssText="width:100%;margin-top:10px;padding:12px;border:1px solid #a40008;border-radius:9px;background:#fff;color:#a40008;font-weight:800";clear.addEventListener("click",()=>{localStorage.removeItem("wt_login_diagnostic");message.textContent="Pesan diagnosis dihapus.";message.className="form-message show info";clear.remove();});message.insertAdjacentElement("afterend",clear);}
  }finally{submitButton.disabled=false;submitButton.textContent="MASUK";}
 });
 </script>
