@@ -29,7 +29,7 @@ main{width:min(100% - 28px,560px);margin:28px auto;flex:1}.back{border:1px solid
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,deleteUser,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 $("backBtn").addEventListener("click",()=>location.href="index.html");
@@ -47,6 +47,12 @@ $("registrationForm").addEventListener("submit",async e=>{
   // Email internal dipakai sebagai identitas Firebase Authentication; karyawan tetap login memakai NIK.
   const email=nik.toLowerCase()+"@akun.waini-tersus.firebaseapp.com";
   credential=await createUserWithEmailAndPassword(auth,email,password);
+  // Baca hanya dokumen Data Karyawan milik NIK yang sedang login.
+  const employeeSnap=await getDoc(doc(db,"data_karyawan",nik));
+  if(!employeeSnap.exists())throw new Error("NIK tidak ditemukan pada Data Karyawan.");
+  const employee=employeeSnap.data();
+  if(employee.nik!==nik)throw new Error("NIK pada Data Karyawan tidak cocok.");
+  if(employee.status_karyawan!=="aktif")throw new Error("Status karyawan belum aktif. Hubungi Super Admin.");
   await setDoc(doc(db,"pendaftaran",nik),{
    nik,nama_pendaftaran:nama,email_auth:email,uid_auth:credential.user.uid,
    status:"menunggu_verifikasi",created_at:serverTimestamp()
