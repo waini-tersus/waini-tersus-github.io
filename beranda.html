@@ -261,6 +261,11 @@
             <b>Manajemen Karyawan</b><small>Data karyawan, verifikasi pendaftaran, dan akun &amp; hak akses</small>
             <span class="entry-hint">BUKA MENU <span aria-hidden="true">→</span></span>
           </button>
+          <button class="module admin-entry" type="button" data-menu="saldo-cuti" aria-label="Buka Manajemen Saldo Cuti">
+            <div class="module-icon"><svg viewBox="0 0 48 48"><rect x="6" y="10" width="36" height="28" rx="4"/><path d="M6 18h36M13 27h8M13 33h15M32 26h5"/></svg></div>
+            <b>Manajemen Saldo Cuti</b><small>Migrasi saldo, penyesuaian, Cuti PP, dan riwayat saldo karyawan</small>
+            <span class="entry-hint">BUKA MENU <span aria-hidden="true">→</span></span>
+          </button>
           <button class="module admin-entry" type="button" data-menu="tugas" aria-label="Buka tab Manajemen Tugas">
             <div class="module-icon"><svg viewBox="0 0 48 48"><rect x="9" y="7" width="30" height="36" rx="3"/><path d="M17 7V4h14v3M16 17h16M16 25h16M16 33h10"/></svg></div>
             <b>Manajemen Tugas</b><small>Mengelola master tugas dan penugasan Admin/Petugas dalam satu halaman</small>
@@ -397,7 +402,7 @@ onAuthStateChanged(auth,async user=>{
  };
  const panel=document.getElementById("adminTabsPanel"),tabs=document.getElementById("adminTabs"),title=document.getElementById("adminTabsTitle"),content=document.getElementById("adminTabContent");
  function showMenu(key){const cfg=configs[key];if(!cfg)return;title.textContent=cfg.title;tabs.innerHTML="";cfg.tabs.forEach((item,index)=>{const b=document.createElement("button");b.type="button";b.className="admin-tab"+(index===0?" active":"");b.setAttribute("role","tab");b.setAttribute("aria-selected",index===0?"true":"false");b.textContent=item[0];b.addEventListener("click",()=>{tabs.querySelectorAll(".admin-tab").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-selected","false")});b.classList.add("active");b.setAttribute("aria-selected","true");content.innerHTML="<b>"+item[0]+"</b><p>"+item[1]+"</p>"});tabs.appendChild(b)});content.innerHTML="<b>"+cfg.tabs[0][0]+"</b><p>"+cfg.tabs[0][1]+"</p>";panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"nearest"})}
- document.querySelectorAll(".admin-entry").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.menu==="karyawan"){location.href="data_karyawan.html";return}if(b.dataset.menu==="tugas"){location.href="manajemen_tugas.html";return}showMenu(b.dataset.menu)}));
+ document.querySelectorAll(".admin-entry").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.menu==="karyawan"){location.href="data_karyawan.html";return}if(b.dataset.menu==="tugas"){location.href="manajemen_tugas.html";return}if(b.dataset.menu==="saldo-cuti"){location.href="manajemen_saldo_cuti.html";return}showMenu(b.dataset.menu)}));
  document.getElementById("closeAdminTabs").addEventListener("click",()=>{panel.hidden=true});
 })();
 </script>
