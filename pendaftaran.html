@@ -55,11 +55,13 @@ $("registrationForm").addEventListener("submit",async e=>{
  if(password!==confirm){message("Konfirmasi password tidak sama.");return}
  const btn=$("submitBtn");btn.disabled=true;btn.textContent="MENGIRIM...";
  let credential=null;
+ let tahap="Membuat akun Authentication";
  try{
   // Email internal dipakai sebagai identitas Firebase Authentication; karyawan tetap login memakai NIK.
   const email=nik.toLowerCase()+"@akun.waini-tersus.firebaseapp.com";
   credential=await createUserWithEmailAndPassword(auth,email,password);
   // Baca hanya dokumen Data Karyawan milik NIK yang sedang login.
+  tahap="Membaca data_karyawan/"+nik;
   const employeeSnap=await getDoc(doc(db,"data_karyawan",nik));
   if(!employeeSnap.exists())throw new Error("NIK tidak ditemukan pada Data Karyawan.");
   const employee=employeeSnap.data();
@@ -67,6 +69,7 @@ $("registrationForm").addEventListener("submit",async e=>{
   if(employee.status_karyawan!=="aktif")throw new Error("Status karyawan belum aktif. Hubungi Super Admin.");
   // Simpan data privat, penghubung privat, dan ringkasan publik secara atomik.
   // Jika salah satu penulisan gagal, ketiganya dibatalkan oleh Firestore.
+  tahap="Menyiapkan tiga dokumen pendaftaran";
   const uid=credential.user.uid;
   const pendaftaranRef=doc(db,"pendaftaran",nik);
   const penghubungRef=doc(db,"pendaftaran_penghubung",uid);
@@ -84,18 +87,22 @@ $("registrationForm").addEventListener("submit",async e=>{
   batch.set(riwayatRef,{
    nama_pendaftaran:nama,status:"menunggu_verifikasi",created_at:waktuDaftar
   });
+  tahap="Menyimpan batch ke pendaftaran, pendaftaran_penghubung, dan riwayat_pendaftaran";
   await batch.commit();
+  tahap="Keluar dari akun setelah pendaftaran berhasil";
   await signOut(auth);
   $("registrationForm").reset();
   message("Pendaftaran berhasil dikirim. Akun Anda menunggu verifikasi Super Admin. Simpan NIK Anda dan tunggu informasi aktivasi.","info");
  }catch(err){
+  console.error("WAINI pendaftaran gagal",{tahap,code:err?.code||"tanpa-kode",message:err?.message||String(err)});
   if(credential?.user){await deleteUser(credential.user).catch(async()=>{await signOut(auth).catch(()=>{})})}
   let msg="Pendaftaran belum berhasil. Silakan coba kembali atau hubungi Buheti.";
   if(err.message==="NIK tidak ditemukan pada Data Karyawan."||err.message==="NIK pada Data Karyawan tidak cocok."||err.message==="Status karyawan belum aktif. Hubungi Super Admin.")msg=err.message;
   else if(err.code==="auth/email-already-in-use")msg="NIK ini sudah pernah digunakan untuk membuat akun. Hubungi Super Admin untuk pemeriksaan.";
   else if(err.code==="auth/weak-password")msg="Password terlalu lemah. Gunakan minimal 8 karakter.";
-  else if(err.code==="permission-denied"||err.code==="firestore/permission-denied")msg="Pendaftaran ditolak oleh Firestore Rules. Pastikan Rules terbaru sudah dipublikasikan.";
+  else if(err.code==="permission-denied"||err.code==="firestore/permission-denied")msg="Akses Firestore ditolak pada tahap: "+tahap+". Kode: "+(err.code||"permission-denied")+". Detail: "+(err.message||"tidak tersedia");
   else if(err.code==="auth/network-request-failed")msg="Koneksi internet bermasalah. Periksa jaringan lalu coba kembali.";
+  if(msg==="Pendaftaran belum berhasil. Silakan coba kembali atau hubungi Buheti.")msg+=" Tahap: "+tahap+". Kode: "+(err.code||"tidak tersedia")+". Detail: "+(err.message||"tidak tersedia");
   message(msg);
  }finally{btn.disabled=false;btn.textContent="DAFTAR"}
 });
