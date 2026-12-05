@@ -94,7 +94,7 @@ async function saveDecision(){
   await batch.commit();
   msg("Keputusan "+statusLabel(decision)+" berhasil disimpan untuk "+r.nama_pendaftaran+".","success");
   await loadRegistrations();
- }catch(e){console.error("Gagal menyimpan keputusan",e);msg("Keputusan belum tersimpan. Kode: "+(e.code||"tidak tersedia")+". Detail: "+(e.message||e),"error")}
+ }catch(e){console.error("Gagal menyimpan keputusan",e);let detail=e.message||"Terjadi kesalahan yang tidak diketahui.";if(e.code==="permission-denied"){detail="Firestore menolak akses. Saat keputusan Disetujui, halaman juga memeriksa apakah dokumen nik_login sudah ada. Rules harus mengizinkan Super Admin membaca satu dokumen nik_login. Periksa izin get pada match /nik_login/{nik}, lalu pastikan Rules sudah dipublikasikan.";}msg("Keputusan belum tersimpan. Kode: "+(e.code||"tidak tersedia")+". "+detail,"error")}
  finally{busy=false;$("saveDecisionBtn").textContent="SIMPAN KEPUTUSAN";$("refreshBtn").disabled=false;if(selected)$("saveDecisionBtn").disabled=!selected||!$("decision").value}
 }
 $("backBtn").addEventListener("click",()=>location.href="beranda.html");
