@@ -99,7 +99,7 @@ $("saveRolesBtn").addEventListener("click",async()=>{
   await loadAccounts();
   const refreshed=accountRecords.find(x=>x.nik===targetNik);
   renderRoleEditor(refreshed||null);
-  $("roleEditorMessage").textContent="✓ BERHASIL DISIMPAN. Peran akun "+targetNik+" telah diperbarui.";
+  $("roleEditorMessage").textContent="✓ BERHASIL DISIMPAN. Peran akun "+(refreshed?.nama||selectedAccount?.nama||"pengguna")+" (NIK "+targetNik+") telah diperbarui.";
  }catch(error){
   $("roleEditorMessage").textContent="Gagal menyimpan perubahan. Kode: "+(error.code||"error")+". Data lama tidak diubah. Pastikan Rules sudah dipublikasikan dan akun yang digunakan adalah Super Admin aktif.";
  }finally{
