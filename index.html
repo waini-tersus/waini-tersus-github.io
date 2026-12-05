@@ -187,10 +187,7 @@ document.getElementById("openLoginBtn").addEventListener("click",()=>{
  document.getElementById("nik").focus();
 });
 document.getElementById("requestAccessBtn").addEventListener("click",()=>{
- const m=document.getElementById("message");
- m.textContent="Untuk mendapatkan akun atau aktivasi akses, silakan hubungi Buheti.";
- m.className="form-message show info";
- if(!loginForm.classList.contains("open")){document.getElementById("loginActions").style.display="none";loginForm.classList.add("open");}
+ window.location.href="pendaftaran.html";
 });
 </script>
 </body>
