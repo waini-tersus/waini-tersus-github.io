@@ -312,6 +312,21 @@ onAuthStateChanged(auth,async user=>{
   if(p.uid_auth!==user.uid||p.status!=="aktif"||!allowed.includes(role)||!roleNames[role])throw new Error("Sesi atau hak akses tidak valid");
   document.getElementById("accountName").textContent=p.nama||"Pengguna WAINI";
   document.getElementById("accountRole").textContent=roleNames[role];
+
+  // PEMBATASAN TAMPILAN DASHBOARD BERDASARKAN PERAN AKTIF
+  if(role==="karyawan"){
+    document.querySelectorAll(".menu-group").forEach(group=>{
+      const heading=group.querySelector(".group-title");
+      const namaMenu=heading ? heading.textContent.trim() : "";
+      group.hidden = !["Data Umum","Informasi & Bantuan"].includes(namaMenu);
+    });
+
+    // Karyawan hanya melihat panel Informasi & Pengumuman,
+    // bukan panel Informasi Sistem.
+    const panelSistem=document.querySelector(".lower .panel:nth-child(2)");
+    if(panelSistem) panelSistem.hidden=true;
+  }
+
   document.body.style.visibility="visible";
  }catch(error){await signOut(auth).catch(()=>{});sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}
 });
