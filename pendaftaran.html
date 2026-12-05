@@ -63,9 +63,10 @@ $("registrationForm").addEventListener("submit",async e=>{
  }catch(err){
   if(credential?.user){await deleteUser(credential.user).catch(async()=>{await signOut(auth).catch(()=>{})})}
   let msg="Pendaftaran belum berhasil. Silakan coba kembali atau hubungi Buheti.";
-  if(err.code==="auth/email-already-in-use")msg="NIK ini sudah pernah digunakan untuk membuat akun. Hubungi Super Admin untuk pemeriksaan.";
+  if(err.message==="NIK tidak ditemukan pada Data Karyawan."||err.message==="NIK pada Data Karyawan tidak cocok."||err.message==="Status karyawan belum aktif. Hubungi Super Admin.")msg=err.message;
+  else if(err.code==="auth/email-already-in-use")msg="NIK ini sudah pernah digunakan untuk membuat akun. Hubungi Super Admin untuk pemeriksaan.";
   else if(err.code==="auth/weak-password")msg="Password terlalu lemah. Gunakan minimal 8 karakter.";
-  else if(err.code==="permission-denied"||err.code==="firestore/permission-denied")msg="Data pendaftaran ditolak oleh Firestore Rules. Halaman belum dapat digunakan sampai aturan akses koleksi pendaftaran dan validasi Data Karyawan diterapkan.";
+  else if(err.code==="permission-denied"||err.code==="firestore/permission-denied")msg="Pendaftaran ditolak oleh Firestore Rules. Pastikan Rules terbaru sudah dipublikasikan.";
   else if(err.code==="auth/network-request-failed")msg="Koneksi internet bermasalah. Periksa jaringan lalu coba kembali.";
   message(msg);
  }finally{btn.disabled=false;btn.textContent="KIRIM PENDAFTARAN"}
