@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c9000b">
+<title>Pendaftaran Akun | WAINI-TERSUS</title>
+<style>
+:root{--red:#c9000b;--navy:#17213b;--ink:#202a40;--muted:#687386;--line:#f0dfe1;--bg:#f8f7fa}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}button,input{font:inherit}
+.page{min-height:100vh;display:flex;flex-direction:column}.top{background:var(--red);color:#fff;padding:17px 20px;display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid #ffffff90;border-radius:12px;display:grid;place-items:center;font-weight:900}.top b{font-size:15px}.top small{display:block;color:#ffe5e7;font-size:11px;margin-top:4px}
+main{width:min(100% - 28px,560px);margin:28px auto;flex:1}.back{border:1px solid #e8c5c8;background:#fff;color:var(--red);padding:10px 14px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer}
+.card{margin-top:17px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 22px #17213b0d;overflow:hidden}.head{padding:22px 22px 17px;border-bottom:1px solid #f2e8e9}.eyebrow{font-size:10px;letter-spacing:1px;font-weight:900;color:var(--red);text-transform:uppercase}.head h1{font-size:25px;color:var(--navy);margin:7px 0}.head p{font-size:12px;line-height:1.6;color:var(--muted);margin:0}.body{padding:22px}.field{margin-bottom:16px}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:7px;color:#485368}.field input{width:100%;height:48px;border:1px solid #dfe3e9;border-radius:11px;padding:0 13px;font-size:15px;outline:none}.field input:focus{border-color:var(--red);box-shadow:0 0 0 3px #c9000b12}.password-wrap{position:relative}.password-wrap input{padding-right:54px}.toggle-password{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:40px;height:38px;border:0;border-radius:9px;background:transparent;color:#687386;display:grid;place-items:center;cursor:pointer}.toggle-password:hover{background:#f5f5f7;color:var(--red)}.toggle-password svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.hint{font-size:10px;color:var(--muted);line-height:1.6;margin-top:6px}.submit{width:100%;height:49px;border:0;border-radius:28px;background:var(--red);color:white;font-size:14px;font-weight:900;cursor:pointer}.submit:disabled{opacity:.6;cursor:wait}.message{display:none;margin-top:14px;padding:12px;border-radius:10px;font-size:12px;line-height:1.6}.message.show{display:block}.message.error{background:#fff0f0;color:#a40008;border:1px solid #ffd4d6}.message.info{background:#eef5ff;color:#244d7b;border:1px solid #d8e7fa}.notice{padding:13px 14px;background:#fff8e9;border:1px solid #f4dfb5;border-radius:11px;color:#77551b;font-size:11px;line-height:1.65;margin-bottom:18px}.footer{text-align:center;padding:17px;background:#f1eef5;color:#6b7280;font-size:10px}.footer b{color:var(--red);font-style:italic}
+@media(max-width:420px){main{margin:18px auto}.head,.body{padding:17px}.head h1{font-size:22px}}
+</style>
+</head>
+<body><div class="page">
+<header class="top"><div class="mark">WT</div><div><b>WAINI-TERSUS</b><small>Wadah Informasi Internal · Terminal Khusus</small></div></header>
+<main><button class="back" id="backBtn" type="button">← Kembali ke halaman utama</button>
+<section class="card"><div class="head"><div class="eyebrow">Akses Karyawan</div><h1>Pendaftaran Akun</h1><p>Gunakan NIK yang terdaftar pada Data Karyawan. Pendaftaran akan diperiksa oleh Super Admin sebelum akun dapat digunakan.</p></div>
+<div class="body"><div class="notice">Pendaftaran hanya untuk karyawan dengan status_karyawan <b>aktif</b>. Nama yang dimasukkan dicatat sebagai nama saat pendaftaran; identitas resmi tetap mengacu pada NIK dan Data Karyawan.</div>
+<form id="registrationForm">
+<div class="field"><label for="nik">NIK</label><input id="nik" name="nik" maxlength="30" autocomplete="username" placeholder="Masukkan NIK terdaftar" required></div>
+<div class="field"><label for="nama">Nama</label><input id="nama" name="nama" maxlength="120" autocomplete="name" placeholder="Masukkan nama lengkap" required></div>
+<div class="field"><label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter" required><button class="toggle-password" type="button" data-target="password" aria-label="Tampilkan password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="hint">Gunakan password yang kuat dan jangan dibagikan kepada orang lain.</div></div>
+<div class="field"><label for="confirmPassword">Re-password</label><div class="password-wrap"><input id="confirmPassword" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Ulangi password" required><button class="toggle-password" type="button" data-target="confirmPassword" aria-label="Tampilkan re-password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+<button class="submit" id="submitBtn" type="submit">DAFTAR</button><div class="message" id="message" role="status" aria-live="polite"></div>
+<p class="hint" style="text-align:center;margin:15px 0 0">Untuk mendapatkan akun silahkan daftar, dan hubungi Buheti untuk kecepatan aktivasi</p></form></div></section></main><footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,deleteUser,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,collection,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+$("backBtn").addEventListener("click",()=>location.href="index.html");
+function message(t,type="error"){$("message").textContent=t;$("message").className="message show "+type}
+function eyeIcon(visible){
+ const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+ const hidden='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 002.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0112 5c6.4 0 10 7 10 7a15 15 0 01-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.3 0 2.5-.3 3.5-.8"/></svg>';
+ return visible?hidden:eye;
+}
+document.querySelectorAll(".toggle-password").forEach(button=>button.addEventListener("click",()=>{
+ const input=$(button.dataset.target),visible=input.type==="password";
+ input.type=visible?"text":"password";
+ button.innerHTML=eyeIcon(visible);
+ button.setAttribute("aria-label",visible?"Sembunyikan password":"Tampilkan password");
+ button.setAttribute("aria-pressed",String(visible));
+}));
+$("registrationForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const nik=$("nik").value.trim(),nama=$("nama").value.trim(),password=$("password").value,confirm=$("confirmPassword").value;
+ if(!nik||!nama){message("NIK dan nama wajib diisi.");return}
+ if(!/^[A-Za-z0-9-]{5,30}$/.test(nik)){message("Format NIK tidak sesuai. Periksa kembali NIK Anda.");return}
+ if(password.length<8){message("Password minimal 8 karakter.");return}
+ if(password!==confirm){message("Konfirmasi password tidak sama.");return}
+ const btn=$("submitBtn");btn.disabled=true;btn.textContent="MENGIRIM...";
+ let credential=null;
+ let tahap="Membuat akun Authentication";
+ try{
+  // Email internal dipakai sebagai identitas Firebase Authentication; karyawan tetap login memakai NIK.
+  const email=nik.toLowerCase()+"@akun.waini-tersus.firebaseapp.com";
+  credential=await createUserWithEmailAndPassword(auth,email,password);
+  // Baca hanya dokumen Data Karyawan milik NIK yang sedang login.
+  tahap="Membaca data_karyawan/"+nik;
+  const employeeSnap=await getDoc(doc(db,"data_karyawan",nik));
+  if(!employeeSnap.exists())throw new Error("NIK tidak ditemukan pada Data Karyawan.");
+  const employee=employeeSnap.data();
+  if(employee.nik!==nik)throw new Error("NIK pada Data Karyawan tidak cocok.");
+  if(employee.status_karyawan!=="aktif")throw new Error("Status karyawan belum aktif. Hubungi Super Admin.");
+  // Simpan data privat, penghubung privat, dan ringkasan publik secara atomik.
+  // Jika salah satu penulisan gagal, ketiganya dibatalkan oleh Firestore.
+  tahap="Menyiapkan tiga dokumen pendaftaran";
+  const uid=credential.user.uid;
+  const pendaftaranRef=doc(db,"pendaftaran",nik);
+  const penghubungRef=doc(db,"pendaftaran_penghubung",uid);
+  const riwayatRef=doc(collection(db,"riwayat_pendaftaran"));
+  const waktuDaftar=serverTimestamp();
+  const batch=writeBatch(db);
+  batch.set(pendaftaranRef,{
+   nik,nama_pendaftaran:nama,email_auth:email,uid_auth:uid,
+   riwayat_id:riwayatRef.id,status:"menunggu_verifikasi",created_at:waktuDaftar
+  });
+  batch.set(penghubungRef,{
+   nik,riwayat_id:riwayatRef.id,nama_pendaftaran:nama,
+   status:"menunggu_verifikasi",created_at:waktuDaftar
+  });
+  batch.set(riwayatRef,{
+   nama_pendaftaran:nama,status:"menunggu_verifikasi",created_at:waktuDaftar
+  });
+  tahap="Menyimpan batch ke pendaftaran, pendaftaran_penghubung, dan riwayat_pendaftaran";
+  await batch.commit();
+  tahap="Keluar dari akun setelah pendaftaran berhasil";
+  await signOut(auth);
+  $("registrationForm").reset();
+  message("Pendaftaran berhasil dikirim. Akun Anda menunggu verifikasi Super Admin. Simpan NIK Anda dan tunggu informasi aktivasi.","info");
+ }catch(err){
+  console.error("WAINI pendaftaran gagal",{tahap,code:err?.code||"tanpa-kode",message:err?.message||String(err)});
+  if(credential?.user){await deleteUser(credential.user).catch(async()=>{await signOut(auth).catch(()=>{})})}
+  let msg="Pendaftaran belum berhasil. Silakan coba kembali atau hubungi Buheti.";
+  if(err.message==="NIK tidak ditemukan pada Data Karyawan."||err.message==="NIK pada Data Karyawan tidak cocok."||err.message==="Status karyawan belum aktif. Hubungi Super Admin.")msg=err.message;
+  else if(err.code==="auth/email-already-in-use")msg="NIK ini sudah pernah digunakan untuk membuat akun. Hubungi Super Admin untuk pemeriksaan.";
+  else if(err.code==="auth/weak-password")msg="Password terlalu lemah. Gunakan minimal 8 karakter.";
+  else if(err.code==="permission-denied"||err.code==="firestore/permission-denied")msg="Akses Firestore ditolak pada tahap: "+tahap+". Kode: "+(err.code||"permission-denied")+". Detail: "+(err.message||"tidak tersedia");
+  else if(err.code==="auth/network-request-failed")msg="Koneksi internet bermasalah. Periksa jaringan lalu coba kembali.";
+  if(msg==="Pendaftaran belum berhasil. Silakan coba kembali atau hubungi Buheti.")msg+=" Tahap: "+tahap+". Kode: "+(err.code||"tidak tersedia")+". Detail: "+(err.message||"tidak tersedia");
+  message(msg);
+ }finally{btn.disabled=false;btn.textContent="DAFTAR"}
+});
+</script></body></html>

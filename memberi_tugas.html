@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c9000b">
+<title>WAINI-TERSUS | Memberi Tugas</title>
+<style>
+:root{--red:#c9000b;--navy:#17213b;--ink:#202a40;--muted:#687386;--line:#f0dfe1;--bg:#f8f7fa;--shadow:0 5px 18px rgba(23,35,61,.08)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}button,input,select{font:inherit}body{visibility:hidden}.app{min-height:100vh;display:flex;flex-direction:column}.topbar{min-height:68px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(14px,3vw,34px)}.brand{display:flex;align-items:center;gap:11px}.mark{width:39px;height:39px;border:1px solid #ffffff80;border-radius:12px;display:grid;place-items:center;font-weight:900}.brand b{font-size:14px}.brand small{display:block;font-size:10px;color:#ffe5e7;margin-top:3px}.account{display:flex;align-items:center;gap:10px;text-align:right;font-size:11px}.account strong,.account small{display:block}.account small{color:#ffe5e7;margin-top:3px}.btn{border:0;border-radius:10px;padding:10px 14px;font-size:11px;font-weight:850;cursor:pointer}.btn:disabled{opacity:.55;cursor:not-allowed}.light{background:#fff;color:#a90009}.outline{background:#fff;color:var(--red);border:1px solid #e6bfc2}.red{background:var(--red);color:#fff}main{width:100%;max-width:1250px;margin:0 auto;padding:clamp(14px,2.5vw,30px);flex:1}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}.eyebrow{font-size:10px;font-weight:900;letter-spacing:1.1px;color:var(--red);text-transform:uppercase}h1{font-size:clamp(23px,3vw,32px);line-height:1.15;margin:5px 0;color:var(--navy)}.intro{font-size:12px;line-height:1.5;color:var(--muted);margin:0}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}.panel-head{padding:15px 17px;border-bottom:1px solid #f2e8e9}.panel-head h2{font-size:14px;margin:0;color:var(--navy)}.panel-head p{font-size:10px;color:var(--muted);margin:4px 0 0}.panel-body{padding:17px}.field{min-width:0}.field label{display:block;font-size:10px;font-weight:850;color:#485368;margin-bottom:6px}input,select{width:100%;height:43px;border:1px solid #dfe3e9;border-radius:9px;padding:0 11px;background:#fff;color:var(--ink);font-size:12px;outline:none}input:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 3px #c9000b12}.help{font-size:10px;color:var(--muted);line-height:1.6;margin:8px 0 0}.task-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}.search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.message{display:none;padding:12px 14px;border-radius:10px;font-size:11px;line-height:1.5;margin-bottom:14px}.message.show{display:block}.success{background:#e9f8f0;border:1px solid #bde8d0;color:#176444}.error{background:#fff0f0;border:1px solid #f1c5c8;color:#9a1019}.info{background:#eef5ff;border:1px solid #cfe0f7;color:#24558a}.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#fff8f8;border:1px solid var(--line);border-radius:13px;padding:12px}.count{font-size:10px;color:var(--muted);font-weight:800}.candidate-list{display:grid;gap:9px;margin-top:13px}.candidate{display:grid;grid-template-columns:minmax(0,1fr) 145px auto;align-items:center;gap:10px;padding:12px;border:1px solid #ece8ec;border-radius:12px;background:#fff}.candidate strong{display:block;font-size:12px;color:var(--navy)}.candidate small{display:block;font-size:10px;color:var(--muted);line-height:1.5;margin-top:4px;overflow-wrap:anywhere}.candidate select{height:38px;font-size:11px}.candidate .btn{white-space:nowrap}.empty{text-align:center;padding:28px 16px;color:var(--muted);font-size:11px;line-height:1.6}.table-wrap{overflow:auto;width:100%}table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:11px 10px;text-align:left;border-bottom:1px solid #f0edf0;font-size:10px;vertical-align:middle}th{background:#fff8f8;color:#7b2630;font-size:9px;letter-spacing:.35px;text-transform:uppercase}td{color:#465166}.pill{display:inline-block;border-radius:20px;padding:5px 9px;font-size:9px;font-weight:900}.on{background:#ddf7eb;color:#08734f}.off{background:#f1f2f5;color:#687386}.small-btn{border:1px solid #e6bfc2;background:#fff;color:var(--red);border-radius:8px;padding:7px 9px;font-size:9px;font-weight:850;cursor:pointer}.footer{text-align:center;padding:14px;background:#f1eef5;color:#6b7280;font-size:10px}.footer b{color:var(--red);font-style:italic}.selected-task{padding:11px 13px;background:#fff8e9;border:1px solid #f4dfb5;color:#77551b;border-radius:10px;font-size:10px;line-height:1.6;margin-top:10px}
+@media(max-width:650px){.topbar{min-height:60px;padding:10px 12px}.mark{width:34px;height:34px}.brand b{font-size:12px}.brand small{font-size:9px}.account{gap:6px}.account .btn{padding:8px 10px;font-size:9px}main{padding:15px 12px 22px}.heading{margin-bottom:14px}.intro{font-size:11px}.panel-head{padding:13px}.panel-body{padding:13px}.task-grid{grid-template-columns:1fr}.task-grid>.btn{width:100%}.search-row{grid-template-columns:1fr}.search-row>.btn{width:100%}.candidate{grid-template-columns:minmax(0,1fr) 112px;gap:8px}.candidate .btn{grid-column:1/-1;width:100%}.candidate select{font-size:10px}.toolbar input{max-width:none;flex:1;min-width:100%}}
+@media(max-width:380px){.candidate{grid-template-columns:1fr}.candidate select{width:100%}}
+.task-tabs{display:flex;gap:8px;overflow-x:auto;padding:0 0 12px;margin:0 0 18px;border-bottom:1px solid #eadde0}.task-tabs a{white-space:nowrap;border:1px solid #efdadd;background:#fff;color:#596579;border-radius:11px;padding:11px 15px;font-size:10px;font-weight:850;text-decoration:none}.task-tabs a.active{background:#c9000b;border-color:#c9000b;color:#fff}@media(max-width:650px){.task-tabs{gap:6px;margin-bottom:13px}.task-tabs a{padding:10px 11px;font-size:9px}}</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar"><div class="brand"><div class="mark">WT</div><div><b>WAINI-TERSUS</b><small>Wadah Informasi Internal · Terminal Khusus</small></div></div><div class="account"><div><strong id="accountName">Memeriksa akun…</strong><small>Super Admin</small></div><button class="btn light" id="logoutBtn" type="button">KELUAR</button></div></header>
+<main>
+<div class="heading"><div><div class="eyebrow">Menu Super Admin / Manajemen Tugas</div><h1>Memberi Tugas</h1><p class="intro">Tetapkan master tugas kepada akun Admin atau Petugas yang aktif. Pencarian dilakukan berdasarkan nama atau NIK.</p></div><button class="btn outline" id="backBtn" type="button">← Dashboard</button></div>
+<nav class="task-tabs" aria-label="Tab Manajemen Tugas"><a href="membuat_tugas.html" class="ACTIVE1">1. MEMBUAT TUGAS</a><a href="memberi_tugas.html" class="active">2. MEMBERI TUGAS</a><a href="riwayat_tugas.html" class="ACTIVE3">3. RIWAYAT TUGAS</a></nav><div id="message" class="message" role="status" aria-live="polite"></div>
+<section class="panel"><div class="panel-head"><h2>1. Pilih Master Tugas</h2><p>Hanya master tugas dengan status Aktif yang dapat ditugaskan.</p></div><div class="panel-body"><div class="task-grid"><div class="field"><label for="taskSelect">MASTER TUGAS</label><select id="taskSelect"><option value="">Memuat master tugas…</option></select></div><button class="btn outline" id="refreshTasksBtn" type="button">MUAT ULANG TUGAS</button></div><div class="selected-task" id="taskInfo">Pilih master tugas untuk melihat penjelasannya.</div></div></section>
+<section class="panel"><div class="panel-head"><h2>2. Cari Penerima Tugas</h2><p>Hasil pencarian hanya menampilkan karyawan aktif yang memiliki akun aktif dengan peran Admin atau Petugas.</p></div><div class="panel-body"><div class="search-row"><div class="field"><label for="employeeSearch">NAMA KARYAWAN ATAU NIK</label><input id="employeeSearch" type="search" maxlength="100" placeholder="Ketik nama atau NIK, lalu tekan Cari"></div><button class="btn red" id="searchBtn" type="button">CARI KARYAWAN</button></div><p class="help">Pencarian nama menggunakan awalan nama. Pencarian NIK dapat menggunakan NIK lengkap atau awalan NIK. Maksimal 30 hasil ditampilkan setiap pencarian.</p>
+<div id="scopePanel" class="selected-task" hidden>
+ <b>LINGKUP PEMERIKSAAN CUTI</b>
+ <p class="help">Khusus master tugas Pemeriksaan Cuti. Petugas hanya dapat memeriksa karyawan dalam lingkup yang ditetapkan di sini.</p>
+ <div class="field" style="margin-top:9px"><label for="scopeType">JENIS LINGKUP</label><select id="scopeType"><option value="perorangan">Per Orang</option><option value="departemen">Per Departemen</option><option value="shift">Per Shift</option></select></div>
+ <div class="field" id="scopeDeptWrap" style="display:none;margin-top:9px"><label for="scopeDept">NAMA DEPARTEMEN</label><input id="scopeDept" maxlength="100" placeholder="Isi sesuai Data Karyawan"></div>
+ <div class="field" id="scopeShiftWrap" style="display:none;margin-top:9px"><label for="scopeShift">NAMA SHIFT</label><input id="scopeShift" maxlength="60" placeholder="Isi sesuai Data Karyawan"></div>
+ <div class="field" id="scopeNikWrap" style="margin-top:9px"><label for="scopeNikList">DAFTAR NIK KARYAWAN</label><textarea id="scopeNikList" rows="3" maxlength="5000" placeholder="Masukkan NIK, pisahkan dengan koma atau baris baru"></textarea><p class="help">Masukkan semua NIK yang boleh diperiksa. Contoh: 28B0001, 28B0002, 28B0003.</p></div>
+</div><div class="toolbar" style="margin-top:12px"><span class="count" id="candidateCount">Belum ada pencarian.</span></div><div id="candidateList" class="candidate-list"><div class="empty">Pilih master tugas, kemudian cari nama atau NIK karyawan.</div></div></div></section>
+<section class="panel"><div class="panel-head"><h2>3. Daftar Penugasan</h2><p>Daftar penugasan untuk master tugas yang sedang dipilih. Penugasan dicabut tetap tersimpan sebagai riwayat.</p></div><div class="panel-body"><div class="toolbar"><input id="assignmentSearch" type="search" placeholder="Cari nama atau NIK penerima…" aria-label="Cari penugasan"><button class="btn outline" id="refreshAssignmentsBtn" type="button">MUAT ULANG</button><span class="count" id="assignmentCount">Pilih master tugas.</span></div></div><div class="table-wrap"><table><thead><tr><th>Aksi</th><th>NIK</th><th>Nama Karyawan</th><th>Peran Tugas</th><th>Master Tugas</th><th>Status</th></tr></thead><tbody id="assignmentRows"><tr><td colspan="6" class="empty">Pilih master tugas untuk menampilkan penugasannya.</td></tr></tbody></table></div></section>
+</main><footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,collection,getDocs,query,where,orderBy,startAt,endAt,limit,documentId,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let tasks=[],selectedTask=null,assignments=[],currentNik="";
+const roleLabels={admin:"Admin",petugas:"Petugas"};
+function esc(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function showMessage(msg,type="success"){const el=$("message");el.textContent=msg;el.className="message show "+type;el.scrollIntoView({behavior:"smooth",block:"nearest"})}
+function clearMessage(){$("message").className="message"}
+function roleOptions(roles,active){return roles.map(r=>'<option value="'+esc(r)+'" '+(r===active?"selected":"")+'>'+esc(roleLabels[r])+'</option>').join("")}
+function renderCandidates(rows){
+ $("candidateCount").textContent=rows.length+" penerima memenuhi syarat";
+ if(!rows.length){$("candidateList").innerHTML='<div class="empty">Tidak ditemukan karyawan aktif dengan akun aktif berperan Admin atau Petugas yang cocok dengan pencarian.</div>';return}
+ $("candidateList").innerHTML=rows.map(x=>'<div class="candidate" data-nik="'+esc(x.nik)+'"><div><strong>'+esc(x.nama||"Tanpa nama")+'</strong><small>NIK: '+esc(x.nik)+' · '+esc(x.departemen||"Departemen belum diisi")+' · '+esc(x.jabatan||"Jabatan belum diisi")+'</small></div><select class="role-choice" aria-label="Pilih peran tugas untuk '+esc(x.nama)+'">'+roleOptions(x.eligibleRoles,x.defaultRole)+'</select><button class="btn red assign-btn" type="button" data-nik="'+esc(x.nik)+'">BERI TUGAS</button></div>').join("");
+ $("candidateList").querySelectorAll(".assign-btn").forEach(b=>b.addEventListener("click",()=>assignToEmployee(b.dataset.nik,b.closest(".candidate").querySelector(".role-choice").value,b)));
+}
+async function loadTasks(){
+ $("taskSelect").innerHTML='<option value="">Memuat master tugas…</option>';
+ try{
+  const snap=await getDocs(collection(db,"menu_tugas"));
+  tasks=snap.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.aktif===true).sort((a,b)=>(a.nama_tugas||"").localeCompare(b.nama_tugas||"","id"));
+  const old=selectedTask?.id||$("taskSelect").value;
+  $("taskSelect").innerHTML='<option value="">Pilih master tugas aktif</option>'+tasks.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.nama_tugas)+'</option>').join("");
+  if(tasks.some(t=>t.id===old))$("taskSelect").value=old;
+  selectedTask=tasks.find(t=>t.id===$("taskSelect").value)||null;
+  renderTaskInfo();renderScopePanel();await loadAssignments();
+ }catch(error){
+  tasks=[];selectedTask=null;$("taskSelect").innerHTML='<option value="">Gagal memuat master tugas</option>';
+  $("taskInfo").textContent="Gagal membaca menu_tugas. Kode: "+(error.code||"error")+".";
+  showMessage("Master tugas tidak dapat dibaca. Pastikan akun Super Admin aktif dan Rules menu_tugas sudah dipublikasikan.","error");
+ }
+}
+
+function isCutiTask(){return !!selectedTask&&((selectedTask.halaman_tujuan||"").toLowerCase()==="pemeriksaan_cuti.html"||(selectedTask.nama_tugas||"").trim().toLocaleLowerCase("id")==="pemeriksaan cuti")}
+function renderScopePanel(){const p=$("scopePanel");if(!p)return;p.hidden=!isCutiTask();if(!isCutiTask())return;const t=$("scopeType").value;$("scopeDeptWrap").style.display=t==="departemen"?"block":"none";$("scopeShiftWrap").style.display=t==="shift"?"block":"none";$("scopeNikWrap").style.display=t==="perorangan"?"block":"none"}
+function buildScopePayload(role){if(!isCutiTask())return{};if(role!=="petugas")throw Error("PEMERIKSAAN_HANYA_PETUGAS");const t=$("scopeType").value;if(t==="departemen"){const v=$("scopeDept").value.trim();if(!v)throw Error("LINGKUP_DEPARTEMEN_KOSONG");return{lingkup_tipe:t,lingkup_departemen:v,lingkup_shift:"",lingkup_nik:[]}}if(t==="shift"){const v=$("scopeShift").value.trim();if(!v)throw Error("LINGKUP_SHIFT_KOSONG");return{lingkup_tipe:t,lingkup_departemen:"",lingkup_shift:v,lingkup_nik:[]}}const n=Array.from(new Set($("scopeNikList").value.split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean)));if(!n.length)throw Error("LINGKUP_NIK_KOSONG");return{lingkup_tipe:"perorangan",lingkup_departemen:"",lingkup_shift:"",lingkup_nik:n}}
+function renderTaskInfo(){
+ $("taskInfo").textContent=selectedTask?("Tugas dipilih: "+selectedTask.nama_tugas+". "+(selectedTask.deskripsi||"Tidak ada deskripsi.")+(selectedTask.halaman_tujuan?" Halaman tujuan: "+selectedTask.halaman_tujuan:"")):"Pilih master tugas untuk melihat penjelasannya.";
+}
+async function searchEmployees(){
+ clearMessage();
+ if(!selectedTask){showMessage("Pilih master tugas terlebih dahulu.","error");return}
+ const term=$("employeeSearch").value.trim();
+ if(term.length<2){showMessage("Masukkan minimal 2 karakter nama atau NIK untuk mencari.","error");return}
+ const btn=$("searchBtn");btn.disabled=true;btn.textContent="MENCARI…";
+ $("candidateList").innerHTML='<div class="empty">Sedang mencari karyawan dan memeriksa hak akses akun…</div>';
+ try{
+  let employeeSnap;
+  if(/^\d+$/.test(term)){
+   employeeSnap=await getDocs(query(collection(db,"data_karyawan"),orderBy(documentId()),startAt(term),endAt(term+"\uf8ff"),limit(30)));
+  }else{
+   employeeSnap=await getDocs(query(collection(db,"data_karyawan"),orderBy("nama"),startAt(term),endAt(term+"\uf8ff"),limit(30)));
+  }
+  const checked=await Promise.all(employeeSnap.docs.map(async d=>{
+   const e=d.data();if((e.status_karyawan||"aktif")!=="aktif")return null;
+   const pSnap=await getDoc(doc(db,"pengguna",d.id));if(!pSnap.exists())return null;
+   const p=pSnap.data(),roles=Array.isArray(p.roles)?p.roles:[];
+   if(p.status!=="aktif")return null;
+   const eligibleRoles=["admin","petugas"].filter(r=>roles.includes(r));
+   if(!eligibleRoles.length)return null;
+   const defaultRole=eligibleRoles.includes(p.role_aktif)?p.role_aktif:eligibleRoles[0];
+   return {nik:d.id,nama:e.nama||e.nama_lengkap||p.nama||"",departemen:e.departemen||"",jabatan:e.jabatan||"",eligibleRoles,defaultRole};
+  }));
+  const rows=checked.filter(Boolean).filter(x=>/^\d+$/.test(term)?x.nik.startsWith(term):(x.nama||"").toLocaleLowerCase("id").startsWith(term.toLocaleLowerCase("id")));
+  renderCandidates(rows);
+ }catch(error){
+  $("candidateCount").textContent="Pencarian gagal";
+  $("candidateList").innerHTML='<div class="empty">Gagal mencari karyawan. Kode: '+esc(error.code||"error")+'. Periksa Rules data_karyawan dan pengguna. Jika pencarian nama gagal karena field nama belum konsisten, pastikan data karyawan menggunakan field nama.</div>';
+ }finally{btn.disabled=false;btn.textContent="CARI KARYAWAN"}
+}
+function renderAssignments(){
+ const q=$("assignmentSearch").value.trim().toLocaleLowerCase("id");
+ const rows=assignments.filter(a=>(a.nik||"").toLocaleLowerCase("id").includes(q)||(a.nama_karyawan||"").toLocaleLowerCase("id").includes(q));
+ $("assignmentCount").textContent=rows.length+" dari "+assignments.length+" penugasan";
+ $("assignmentRows").innerHTML=rows.length?rows.map(a=>'<tr><td>'+(a.aktif?'<button class="small-btn revoke-btn" type="button" data-id="'+esc(a.id)+'">CABUT TUGAS</button>':'<span class="pill off">TIDAK AKTIF</span>')+'</td><td><strong>'+esc(a.nik)+'</strong></td><td>'+esc(a.nama_karyawan||"—")+'</td><td>'+esc(roleLabels[a.role_tugas]||a.role_tugas||"—")+'</td><td>'+esc(a.nama_tugas||"—")+'</td><td><span class="pill '+(a.aktif?"on":"off")+'">'+(a.aktif?"AKTIF":"DICABUT")+'</span></td></tr>').join(""):'<tr><td colspan="6" class="empty">'+(assignments.length?"Tidak ada penugasan yang cocok dengan pencarian.":"Belum ada penugasan untuk master tugas ini.")+'</td></tr>';
+ $("assignmentRows").querySelectorAll(".revoke-btn").forEach(b=>b.addEventListener("click",()=>revokeAssignment(b.dataset.id,b)));
+}
+async function loadAssignments(){
+ assignments=[];
+ if(!selectedTask){$("assignmentCount").textContent="Pilih master tugas."; $("assignmentRows").innerHTML='<tr><td colspan="6" class="empty">Pilih master tugas untuk menampilkan penugasannya.</td></tr>';return}
+ $("assignmentRows").innerHTML='<tr><td colspan="6" class="empty">Memuat daftar penugasan…</td></tr>';
+ try{
+  const snap=await getDocs(query(collection(db,"penugasan_karyawan"),where("menu_id","==",selectedTask.id)));
+  assignments=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.nama_karyawan||"").localeCompare(b.nama_karyawan||"","id"));
+  renderAssignments();
+ }catch(error){
+  $("assignmentCount").textContent="Gagal memuat";
+  $("assignmentRows").innerHTML='<tr><td colspan="6" class="empty">Gagal membaca penugasan. Kode: '+esc(error.code||"error")+'. Pastikan Rules penugasan_karyawan sudah ditambahkan dan dipublikasikan.</td></tr>';
+ }
+}
+async function assignToEmployee(nik,role,button){
+ if(!selectedTask){showMessage("Pilih master tugas terlebih dahulu.","error");return}
+ if(!["admin","petugas"].includes(role)){showMessage("Peran tugas tidak valid.","error");return}
+ if(isCutiTask()&&role!=="petugas"){showMessage("Master Pemeriksaan Cuti hanya dapat diberikan kepada Petugas.","error");return}
+ const candidate=button.closest(".candidate"),name=candidate.querySelector("strong")?.textContent||nik;
+ if(!confirm("Berikan tugas “"+selectedTask.nama_tugas+"” kepada "+name+" (NIK "+nik+") sebagai "+roleLabels[role]+"?"))return;
+ button.disabled=true;button.textContent="MENYIMPAN…";
+ const assignmentId=selectedTask.id+"__"+nik,assignmentRef=doc(db,"penugasan_karyawan",assignmentId),historyRef=doc(collection(db,"riwayat_penugasan"));
+ try{
+  let scopePayload={},accessRef=null,accessPayload=null;
+  if(isCutiTask()){
+   scopePayload=buildScopePayload(role);
+   const employeeProfile=await getDoc(doc(db,"pengguna",nik));
+   if(!employeeProfile.exists()||!employeeProfile.data().uid_auth)throw Error("AKUN_PETUGAS_TIDAK_TERHUBUNG");
+   const uid=employeeProfile.data().uid_auth;
+   accessRef=doc(db,"akses_pemeriksaan_cuti",uid);
+   accessPayload={uid_auth:uid,nik,role_tugas:role,penugasan_id:assignmentId,menu_id:selectedTask.id,aktif:true,...scopePayload,updated_at:serverTimestamp(),diperbarui_oleh:currentNik};
+  }
+  await runTransaction(db,async tx=>{
+   const old=await tx.get(assignmentRef);
+   if(old.exists()&&old.data().aktif===true)throw new Error("TUGAS_SUDAH_AKTIF");
+   const payload={nik,nama_karyawan:name,role_tugas:role,menu_id:selectedTask.id,nama_tugas:selectedTask.nama_tugas,halaman_tujuan:selectedTask.halaman_tujuan||"",...scopePayload,aktif:true,assigned_by:currentNik,updated_at:serverTimestamp(),dicabut_at:null,dicabut_oleh:null};
+   if(old.exists())tx.update(assignmentRef,payload);else tx.set(assignmentRef,{...payload,created_at:serverTimestamp()});
+   tx.set(historyRef,{penugasan_id:assignmentId,nik,nama_karyawan:name,role_tugas:role,menu_id:selectedTask.id,nama_tugas:selectedTask.nama_tugas,lingkup_tipe:scopePayload.lingkup_tipe||"",lingkup_departemen:scopePayload.lingkup_departemen||"",lingkup_shift:scopePayload.lingkup_shift||"",lingkup_nik:scopePayload.lingkup_nik||[],aksi:"DIBERIKAN",oleh:currentNik,created_at:serverTimestamp()});
+   if(accessRef&&accessPayload)tx.set(accessRef,accessPayload);
+  });
+  showMessage("Berhasil. Tugas “"+selectedTask.nama_tugas+"” telah diberikan kepada "+name+" sebagai "+roleLabels[role]+".","success");
+  await loadAssignments();
+ }catch(error){
+  const messages={TUGAS_SUDAH_AKTIF:"Karyawan tersebut sudah memiliki penugasan aktif untuk master tugas ini.",AKUN_PETUGAS_TIDAK_TERHUBUNG:"Akun Petugas belum terhubung dengan profil pengguna. Periksa data akun terlebih dahulu.",LINGKUP_NIK_KOSONG:"Masukkan minimal satu NIK untuk lingkup Per Orang.",LINGKUP_DEPARTEMEN_KOSONG:"Isi nama departemen.",LINGKUP_SHIFT_KOSONG:"Isi nama shift."};
+  showMessage(messages[error.message]||("Gagal memberikan tugas. Kode: "+(error.code||error.message||"error")+". Periksa Rules penugasan dan akses pemeriksaan cuti."),"error");
+ }finally{button.disabled=false;button.textContent="BERI TUGAS"}
+}
+async function revokeAssignment(id,button){
+ const a=assignments.find(x=>x.id===id);if(!a||!a.aktif)return;
+ if(!confirm("Cabut tugas “"+a.nama_tugas+"” dari "+a.nama_karyawan+" (NIK "+a.nik+")? Riwayat tetap disimpan."))return;
+ button.disabled=true;button.textContent="MEMPROSES…";
+ const assignmentRef=doc(db,"penugasan_karyawan",id),historyRef=doc(collection(db,"riwayat_penugasan"));let accessRef=null;if(a.halaman_tujuan==="pemeriksaan_cuti.html"||(a.nama_tugas||"").toLocaleLowerCase("id")==="pemeriksaan cuti"){const p=await getDoc(doc(db,"pengguna",a.nik));if(p.exists()&&p.data().uid_auth)accessRef=doc(db,"akses_pemeriksaan_cuti",p.data().uid_auth)}
+ try{
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(assignmentRef);if(!snap.exists()||snap.data().aktif!==true)throw new Error("STATUS_BERUBAH");
+   tx.update(assignmentRef,{aktif:false,updated_at:serverTimestamp(),dicabut_at:serverTimestamp(),dicabut_oleh:currentNik});
+   tx.set(historyRef,{penugasan_id:id,nik:a.nik,nama_karyawan:a.nama_karyawan||"",role_tugas:a.role_tugas,menu_id:a.menu_id,nama_tugas:a.nama_tugas,lingkup_tipe:a.lingkup_tipe||"",lingkup_departemen:a.lingkup_departemen||"",lingkup_shift:a.lingkup_shift||"",lingkup_nik:a.lingkup_nik||[],aksi:"DICABUT",oleh:currentNik,created_at:serverTimestamp()});if(accessRef)tx.set(accessRef,{uid_auth:accessRef.id,nik:a.nik,role_tugas:a.role_tugas,penugasan_id:id,menu_id:a.menu_id,aktif:false,lingkup_tipe:a.lingkup_tipe||"",lingkup_departemen:a.lingkup_departemen||"",lingkup_shift:a.lingkup_shift||"",lingkup_nik:a.lingkup_nik||[],updated_at:serverTimestamp(),diperbarui_oleh:currentNik});
+  });
+  showMessage("Penugasan berhasil dicabut. Catatan riwayat tetap tersimpan.","success");await loadAssignments();
+ }catch(error){showMessage("Gagal mencabut tugas. Kode: "+(error.code||error.message||"error")+". Data tidak dihapus.","error")}
+ finally{button.disabled=false;button.textContent="CABUT TUGAS"}
+}
+$("taskSelect").addEventListener("change",async()=>{selectedTask=tasks.find(t=>t.id===$("taskSelect").value)||null;renderTaskInfo();renderScopePanel();await loadAssignments();$("candidateList").innerHTML='<div class="empty">Cari nama atau NIK untuk memilih penerima tugas.</div>';$("candidateCount").textContent="Belum ada pencarian.";clearMessage()});
+$("refreshTasksBtn").addEventListener("click",loadTasks);$("scopeType").addEventListener("change",renderScopePanel);
+$("searchBtn").addEventListener("click",searchEmployees);
+$("employeeSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchEmployees()}});
+$("assignmentSearch").addEventListener("input",renderAssignments);
+$("refreshAssignmentsBtn").addEventListener("click",loadAssignments);
+$("backBtn").addEventListener("click",()=>location.href="beranda.html");
+$("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
+onAuthStateChanged(auth,async user=>{
+ const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");
+ if(!user||!nik||!role){if(user)await signOut(auth).catch(()=>{});location.replace("index.html");return}
+ try{
+  const snap=await getDoc(doc(db,"pengguna",nik));if(!snap.exists())throw Error("Profil tidak ditemukan");
+  const p=snap.data(),roles=Array.isArray(p.roles)?p.roles:[];
+  if(p.uid_auth!==user.uid||p.status!=="aktif"||!roles.includes(role)||role!=="super_admin")throw Error("Akses khusus Super Admin");
+  currentNik=nik;$("accountName").textContent=p.nama||"Pengguna WAINI";document.body.style.visibility="visible";await loadTasks();
+ }catch(error){alert("Halaman Memberi Tugas hanya dapat dibuka oleh akun Super Admin aktif.");location.replace("beranda.html")}
+});
+</script>
+</body>
+</html>

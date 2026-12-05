@@ -124,15 +124,25 @@ onAuthStateChanged(auth,async(user)=>{
   const p=snap.data();
   if(p.uid_auth!==user.uid){showDiagnostic("PROFILE_UID_MISMATCH","UID akun Firebase tidak sama dengan uid_auth pada dokumen pengguna/"+nik+".");return;}
   if(p.status!=="aktif"){showDiagnostic("PROFILE_NOT_ACTIVE","Status profil pengguna/"+nik+" adalah: "+String(p.status||"kosong")+".");return;}
-  const roles=Array.isArray(p.roles)?p.roles:[];
+  const roles=Array.isArray(p.roles)?p.roles:(p.role?[p.role]:[]);
   document.getElementById("hello").textContent="Selamat datang, "+(p.nama||"Pengguna WAINI");
   rolesEl.innerHTML="";
-  const roleCatalogSnap=await getDocs(collection(db,"peran"));
-  const roleCatalog=roleCatalogSnap.docs
-   .map(d=>({kode:d.id,...d.data()}))
-   .filter(item=>item.status==="aktif")
-   .sort((a,b)=>(Number(a.urutan)||999)-(Number(b.urutan)||999));
+  // Dokumen peran dipakai bila tersedia. Katalog cadangan menjaga halaman
+  // tetap berfungsi bila koleksi peran belum dibuat/aturan baca belum dibuka.
+  const fallbackNames={super_admin:"Super Admin",leader:"Atasan",admin:"Admin",petugas:"Petugas",karyawan:"Karyawan"};
+  const fallbackOrder=["super_admin","leader","admin","petugas","karyawan"];
+  let roleCatalog=[];
+  try{
+   const roleCatalogSnap=await getDocs(collection(db,"peran"));
+   roleCatalog=roleCatalogSnap.docs.map(d=>({kode:d.id,...d.data()})).filter(item=>item.status==="aktif");
+  }catch(roleError){console.warn("Katalog peran tidak dapat dibaca; menggunakan katalog lokal.",roleError)}
   const assignedRoles=new Set(roles);
+  const catalogCodes=new Set(roleCatalog.map(item=>item.kode));
+  roles.forEach(role=>{if(!catalogCodes.has(role)&&fallbackNames[role])roleCatalog.push({kode:role,nama:fallbackNames[role],deskripsi:"Akses sesuai peran yang diberikan pada profil."})});
+  roleCatalog.sort((a,b)=>{
+   const ai=fallbackOrder.indexOf(a.kode),bi=fallbackOrder.indexOf(b.kode);
+   return (ai<0?999:ai)-(bi<0?999:bi)||(Number(a.urutan)||999)-(Number(b.urutan)||999);
+  });
   roleCatalog.forEach(item=>{
    const role=item.kode;
    if(!assignedRoles.has(role))return;
