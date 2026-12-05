@@ -164,29 +164,28 @@ function showSavedDiagnostic(){
   }
  }catch(e){message.textContent="Diagnosis tersimpan tidak dapat dibaca: "+String(e);message.className="form-message diagnostic";}
 }
-// Diagnosis lama tidak lagi mengambil alih tampilan login setelah pembaruan.
+showSavedDiagnostic();
 form.addEventListener("submit",async(event)=>{
  event.preventDefault();const nik=nikInput.value.trim(),password=passwordInput.value;
  if(!nik||!password){showMessage("NIK dan password wajib diisi.");return;}
  submitButton.disabled=true;submitButton.textContent="MEMERIKSA...";
- let tahap="menyiapkan autentikasi";
+ let tahap="pembacaan pemetaan NIK";
  try{
-  // Email Auth dibuat konsisten oleh halaman pendaftaran dari NIK.
-  // Dengan demikian login tidak perlu membaca nik_login sebelum autentikasi,
-  // yang sering ditolak Firestore Rules untuk pengguna yang belum login.
+  // Pastikan halaman login memulai pembacaan nik_login dalam keadaan logout.
   if(auth.currentUser) await signOut(auth);
   await setPersistence(auth,browserLocalPersistence);
-  const email=nik.toLowerCase()+"@akun.waini-tersus.firebaseapp.com";
-  tahap="autentikasi Firebase untuk NIK "+nik;
+  const mappingSnap=await getDoc(doc(db,"nik_login",nik));
+  if(!mappingSnap.exists())throw new Error("NIK belum terdaftar atau belum memiliki akses. Periksa kembali NIK atau hubungi administrator.");
+  const email=mappingSnap.data().email;
+  if(typeof email!=="string"||!email.includes("@"))throw new Error("Data identitas akun belum lengkap. Hubungi administrator.");
+  tahap="pembacaan profil pengguna";
   const credential=await signInWithEmailAndPassword(auth,email,password);
-  tahap="pembacaan profil pengguna/"+nik;
   const profileSnap=await getDoc(doc(db,"pengguna",nik));
   if(!profileSnap.exists()){await signOut(auth);throw new Error("Profil pengguna tidak ditemukan. Hubungi administrator.");}
   const profile=profileSnap.data();
   if(profile.uid_auth!==credential.user.uid){await signOut(auth);throw new Error("Identitas akun tidak cocok dengan profil pegawai. Hubungi administrator.");}
   if(profile.status!=="aktif"){await signOut(auth);throw new Error("Akun belum aktif. Silakan hubungi administrator.");}
-  const assignedRoles=Array.isArray(profile.roles)?profile.roles:(profile.role?[profile.role]:[]);
-  if(assignedRoles.length===0){await signOut(auth);throw new Error("Akun belum memiliki hak akses. Hubungi administrator.");}
+  if(!Array.isArray(profile.roles)||profile.roles.length===0){await signOut(auth);throw new Error("Akun belum memiliki hak akses. Hubungi administrator.");}
   sessionStorage.setItem("wt_nik",nik);
   sessionStorage.removeItem("wt_role");
   window.location.href="pilihan_masuk.html";
