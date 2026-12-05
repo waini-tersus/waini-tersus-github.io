@@ -435,18 +435,27 @@ document.body.style.visibility="visible";
 
 console.error("WAINI SALDO CUTI AUTH:",error);
 
-let message="Pemeriksaan akun gagal.";
+// Jangan mengakhiri sesi atau melempar pengguna ke index hanya karena
+// Firestore gagal dibaca. Tampilkan diagnosis agar masalah Rules/jaringan
+// dapat diperbaiki tanpa membuat pengguna login berulang kali.
+const message = error.code==="permission-denied"
+ ? "Firestore menolak pembacaan profil pengguna/"+(nik||"(NIK tidak tersedia)")+". Periksa Firebase Security Rules pada koleksi pengguna."
+ : (error.code==="unavailable" || error.code==="network-request-failed")
+ ? "Koneksi ke Firebase sedang tidak tersedia. Periksa jaringan lalu muat ulang halaman."
+ : (error.message || "Pemeriksaan akun gagal.");
 
-if(error.code==="permission-denied"){
-message=
-"Akses Firestore ditolak. Periksa Firebase Security Rules untuk dokumen pengguna/"+nik+".";
-}else{
-message=error.message;
+document.body.style.visibility="visible";
+const main=document.querySelector("main");
+if(main){
+ main.innerHTML=`
+  <section class="panel" style="max-width:720px;margin:35px auto;border-color:#e8b8bc">
+   <h2 style="color:#a90009">Akses Manajemen Saldo belum dapat diverifikasi</h2>
+   <p style="margin:10px 0 16px;line-height:1.6">${message}</p>
+   <p style="margin-bottom:16px">Sesi login tidak dihapus. Setelah koneksi atau izin Firestore diperbaiki, tekan Muat Ulang.</p>
+   <button class="btn" type="button" onclick="location.reload()">MUAT ULANG</button>
+   <button class="btn" type="button" onclick="location.href='beranda.html'">KEMBALI KE DASHBOARD</button>
+  </section>`;
 }
-
-alert("Manajemen Saldo Cuti:\n"+message);
-
-location.replace("index.html");
 
 }finally{
 checking=false;
