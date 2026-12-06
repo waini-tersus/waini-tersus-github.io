@@ -33,8 +33,9 @@
 <div class="toolbar" style="justify-content:space-between;margin-top:10px"><button class="btn outline" id="scopePrevBtn" type="button">← BACK</button><span class="count" id="scopePageInfo">Halaman 0</span><button class="btn outline" id="scopeNextBtn" type="button">NEXT →</button></div>
 <div class="toolbar" style="margin-top:10px"><button class="btn outline" id="addScopeBtn" type="button">TAMBAHKAN KE LINGKUP</button><span class="count" id="scopeSelectedCount">0 karyawan</span></div>
 <div class="selected-task" id="scopeSelectedSummary">Belum ada karyawan dipilih.</div>
+</div>
 <button class="btn red" id="giveTaskBtn" type="button" style="width:100%;margin-top:12px">MEMBERI TUGAS</button>
-</div></div>
+</div>
 <div class="panel-body"><div class="toolbar"><input id="assignmentSearch" type="search" placeholder="Cari nama atau NIK penerima…" aria-label="Cari penugasan"><button class="btn outline" id="refreshAssignmentsBtn" type="button">MUAT ULANG</button><span class="count" id="assignmentCount">Pilih master tugas.</span></div></div><div class="table-wrap"><table><thead><tr><th>Aksi</th><th>NIK</th><th>Nama Karyawan</th><th>Peran Tugas</th><th>Master Tugas</th><th>Status</th></tr></thead><tbody id="assignmentRows"><tr><td colspan="6" class="empty">Pilih master tugas untuk menampilkan penugasannya.</td></tr></tbody></table></div></section>
 </main><footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer></div>
 <script type="module">
@@ -204,7 +205,7 @@ async function revokeAssignment(id,button){
  }catch(error){showMessage("Gagal mencabut tugas. Kode: "+(error.code||error.message||"error")+". Data tidak dihapus.","error")}
  finally{button.disabled=false;button.textContent="CABUT TUGAS"}
 }
-$("taskSelect").addEventListener("change",async()=>{selectedTask=tasks.find(t=>t.id===$("taskSelect").value)||null;renderTaskInfo();renderScopePanel();await loadAssignments();$("candidateList").innerHTML='<div class="empty">Cari nama atau NIK untuk memilih penerima tugas.</div>';$("candidateCount").textContent="Belum ada pencarian.";clearMessage()});
+$("taskSelect").addEventListener("change",async()=>{selectedTask=tasks.find(t=>t.id===$("taskSelect").value)||null;renderTaskInfo();selectedRecipient=null;scopeNiks.clear();$("selectedRecipientInfo").textContent="Belum ada Petugas/Admin yang dipilih. Pilih penerima pada bagian 2.";$("scopeBuilder").hidden=true;await loadAssignments();$("candidateList").innerHTML='<div class="empty">Cari nama atau NIK untuk memilih penerima tugas.</div>';$("candidateCount").textContent="Belum ada pencarian.";clearMessage()});
 $("refreshTasksBtn").addEventListener("click",loadTasks);
 $("scopeType").addEventListener("change",renderScopeControls);$("scopeDept").addEventListener("change",renderScopeControls);$("scopeShift").addEventListener("change",renderScopeControls);$("scopeNikSearch").addEventListener("input",renderScopeControls);$("loadScopeBtn").addEventListener("click",renderScopeControls);
 $("scopePrevBtn").addEventListener("click",()=>{if(scopePage>0){scopePage--;renderScopePage()}});$("scopeNextBtn").addEventListener("click",()=>{if((scopePage+1)*7<scopeResults.length){scopePage++;renderScopePage()}});
