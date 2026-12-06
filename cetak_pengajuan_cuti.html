@@ -76,7 +76,25 @@ async function load(){
  const contact=r.kontak_selama_cuti||{};put("leaveStart",fmt(r.tanggal_mulai));put("leaveEnd",fmt(r.tanggal_selesai));put("taskOwner",r.penanggung_jawab_tugas);put("destination",r.kota_tujuan);put("contactName",contact.nama);put("contactAddress",contact.alamat);put("contactPhone",contact.telepon);
  put("requestedDays",r.jumlah_hari);
  let previous=0,current=0,expiry="";
- if(tmk){const period=currentPeriod(tmk,requested);if(period){expiry=fmt(addDays(period.next,-1));const bs=await getDocs(query(collection(db,"saldo_cuti"),where("nik","==",e.nik)));bs.docs.forEach(d=>{const x=d.data(),type=x.jenis_cuti;if(!["lokal","roster","masa_kerja","pp"].includes(type))return;if(!["aktif","active"].includes(String(x.status||"aktif").toLowerCase()))return;const left=balanceLeft(x);if(left<=0)return;const exp=parseDate(x.tanggal_kedaluwarsa);if(exp&&exp<requested)return;const begun=parseDate(x.tanggal_mulai)||tmk;if(x.sumber==="migrasi_manual"||begun<period.start)previous+=left;else current+=left})}}
+ const requestedType=String(r.jenis_cuti||"").trim().toLowerCase();
+ const period=tmk?currentPeriod(tmk,requested):null;
+ if(requestedType&&["lokal","roster","masa_kerja","pp"].includes(requestedType)){
+  const bs=await getDocs(query(collection(db,"saldo_cuti"),where("nik","==",e.nik)));
+  const matchingBalances=[];
+  bs.docs.forEach(d=>{
+   const x=d.data(),type=String(x.jenis_cuti||"").trim().toLowerCase();
+   if(type!==requestedType)return;
+   if(!["aktif","active"].includes(String(x.status||"aktif").toLowerCase()))return;
+   const left=balanceLeft(x);if(left<=0)return;
+   const exp=parseDate(x.tanggal_kedaluwarsa);if(exp&&exp<requested)return;
+   matchingBalances.push({x,left,exp});
+   const begun=parseDate(x.tanggal_mulai)||tmk;
+   if(x.sumber==="migrasi_manual"||(period&&begun&&begun<period.start))previous+=left;
+   else current+=left;
+  });
+  const expiries=matchingBalances.map(x=>x.exp).filter(Boolean).sort((a,b)=>a-b);
+  if(expiries.length)expiry=fmt(expiries[0]);
+ }
  const total=previous+current;put("expiryDate",expiry);put("previousBalance",previous);put("currentBalance",current);put("totalEntitlement",total);put("currentEntitlement",current);put("simulatedBalance",Number((total-Number(r.jumlah_hari||0)).toFixed(2)));
  const travelRaw=r.kebijakan_hari_perjalanan;const hasTravel=travelRaw!==undefined&&travelRaw!==null&&travelRaw!=="";const travel=hasTravel?Number(travelRaw):0;put("travelPolicy",hasTravel?travel:"");put("workStart",r.tanggal_mulai_bekerja?fmt(r.tanggal_mulai_bekerja):(end&&hasTravel?fmt(addDays(end,travel)):""));
  const approvals=r.persetujuan||{},keys=["karyawan","atasan_langsung","pimpinan_divisi","hr","atasan_pimpinan_divisi","pimpinan_perusahaan"];keys.forEach((key,i)=>{const a=approvals[key]||{};put("sign"+i,a.nama||"");put("date"+i,a.tanggal?"Tanggal: "+fmt(a.tanggal):"Tanggal")});
