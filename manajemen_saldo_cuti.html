@@ -70,7 +70,7 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
     <div id="migrationEmployee" class="empty">Pilih karyawan pada tab Lihat Saldo terlebih dahulu.</div>
     <div class="formgrid">
      <div class="field"><label for="migrationType">Jenis cuti</label><select id="migrationType"><option value="lokal">Cuti Lokal</option><option value="roster">Cuti Roster</option><option value="masa_kerja">Cuti Masa Kerja</option><option value="pp">Cuti PP</option></select><small>Lokal/Roster mengikuti sistem_cuti. Masa Kerja mengikuti TMK. Cuti PP diatur Super Admin.</small></div>
-     <div class="field"><label for="migrationDate">Tanggal migrasi</label><input id="migrationDate" type="date" readonly><small>Tanggal saat migrasi disimpan menjadi batas agar siklus sebelumnya tidak dihitung ulang.</small></div>
+     <div class="field"><label for="migrationDate">Tanggal migrasi</label><input id="migrationDate" type="date" required><small>Admin dapat memilih tanggal migrasi sesuai tanggal pencatatan atau tanggal efektif. Tanggal ini menjadi batas perhitungan siklus.</small></div>
      <div class="field"><label for="migrationAmount">Saldo akumulasi saat migrasi (hari)</label><input id="migrationAmount" type="number" step="0.5" placeholder="Contoh: 12"><small>Masukkan saldo yang masih tersedia, termasuk akumulasi siklus sebelumnya. Saldo minus juga dapat dicatat.</small></div>
      <div class="field" id="ppExpiryField" style="display:none"><label for="ppExpiry">Tanggal kedaluwarsa Cuti PP</label><input id="ppExpiry" type="date"><small>Tanggal kedaluwarsa ditentukan dan diinput oleh Super Admin.</small></div>
      <div class="field full"><label for="migrationNote">Catatan migrasi (opsional)</label><textarea id="migrationNote" rows="2" placeholder="Keterangan sumber atau dasar saldo migrasi"></textarea></div>
@@ -91,7 +91,7 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
      <div class="field"><label for="adjustmentType">Jenis cuti</label><select id="adjustmentType"><option value="lokal">Cuti Lokal</option><option value="roster">Cuti Roster</option><option value="masa_kerja">Cuti Masa Kerja</option><option value="pp">Cuti PP</option></select><small>Pilih satu jenis cuti. Penyesuaian tidak memengaruhi jenis cuti lainnya.</small></div>
      <div class="field"><label for="adjustmentAction">Tindakan</label><select id="adjustmentAction"><option value="tambah">Tambah saldo</option><option value="kurang">Kurangi saldo</option></select><small>Pengurangan memakai saldo aktif dengan tanggal kedaluwarsa terdekat terlebih dahulu (FIFO).</small></div>
      <div class="field"><label for="adjustmentAmount">Jumlah penyesuaian (hari)</label><input id="adjustmentAmount" type="number" min="0.5" max="365" step="0.5" placeholder="Contoh: 2"><small>Masukkan jumlah lebih dari 0 dan maksimal 365 hari.</small></div>
-     <div class="field"><label for="adjustmentDate">Tanggal berlaku</label><input id="adjustmentDate" type="date"><small>Tanggal penambahan atau pengurangan mulai berlaku.</small></div>
+     <div class="field"><label for="adjustmentDate">Tanggal berlaku</label><input id="adjustmentDate" type="date" required><small>Admin dapat memilih sendiri tanggal efektif penambahan atau pengurangan saldo.</small></div>
      <div class="field full" id="adjustmentExpiryField"><label for="adjustmentExpiry">Tanggal kedaluwarsa saldo tambahan</label><input id="adjustmentExpiry" type="date"><small>Wajib diisi untuk penambahan saldo. Untuk Lokal, Roster, dan Masa Kerja, sistem memberi saran berdasarkan periode TMK; Super Admin dapat menyesuaikannya.</small></div>
      <div class="field full"><label for="adjustmentNote">Alasan / dasar penyesuaian</label><textarea id="adjustmentNote" rows="2" placeholder="Wajib diisi. Tuliskan alasan dan dasar persetujuan penyesuaian."></textarea></div>
     </div>
@@ -109,7 +109,7 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
     <div id="ppEmployee" class="empty">Pilih karyawan pada tab Lihat Saldo terlebih dahulu.</div>
     <div class="formgrid">
      <div class="field"><label for="ppAmount">Jumlah saldo Cuti PP (hari)</label><input id="ppAmount" type="number" min="0.5" max="365" step="0.5" placeholder="Contoh: 3"><small>Masukkan jumlah hari yang diberikan.</small></div>
-     <div class="field"><label for="ppGrantDate">Tanggal pemberian</label><input id="ppGrantDate" type="date"><small>Tanggal saldo Cuti PP mulai berlaku.</small></div>
+     <div class="field"><label for="ppGrantDate">Tanggal pemberian</label><input id="ppGrantDate" type="date" required><small>Admin dapat memilih sendiri tanggal pemberian saldo Cuti PP.</small></div>
      <div class="field"><label for="ppGrantExpiry">Tanggal kedaluwarsa</label><input id="ppGrantExpiry" type="date"><small>Wajib ditentukan oleh Super Admin. Saldo tidak otomatis diperpanjang.</small></div>
      <div class="field full"><label for="ppGrantReason">Alasan / dasar pemberian</label><textarea id="ppGrantReason" rows="2" placeholder="Contoh: Cuti pernikahan berdasarkan ketentuan perusahaan. Wajib diisi."></textarea><small>Catatan menjadi dasar audit pemberian saldo.</small></div>
     </div>
@@ -260,7 +260,8 @@ function updatePPGrantPreview(){
 async function savePPGrant(){
  if(!selectedEmployee){setPPGrantMessage("Pilih karyawan terlebih dahulu pada tab Lihat Saldo.","error");return}
  const amountRaw=$("ppAmount").value,amount=Number(amountRaw);
- const dateStr=$("ppGrantDate").value||localISODate(),date=parseLocalDate(dateStr);
+ const dateStr=$("ppGrantDate").value,date=parseLocalDate(dateStr);
+ if(!dateStr||!date){setPPGrantMessage("Pilih tanggal pemberian saldo Cuti PP terlebih dahulu.","error");return}
  const expiry=parseLocalDate($("ppGrantExpiry").value),reason=$("ppGrantReason").value.trim();
  if(amountRaw.trim()===""||!Number.isFinite(amount)||amount<=0||amount>365){setPPGrantMessage("Jumlah saldo wajib lebih dari 0 dan maksimal 365 hari.","error");return}
  if(!date){setPPGrantMessage("Tanggal pemberian wajib diisi.","error");return}
@@ -328,7 +329,8 @@ async function saveAdjustment(){
  if(!selectedEmployee){setAdjustmentMessage("Pilih karyawan terlebih dahulu pada tab Lihat Saldo.","error");return}
  const type=$("adjustmentType").value,action=$("adjustmentAction").value;
  const amountRaw=$("adjustmentAmount").value,amount=Number(amountRaw);
- const dateStr=$("adjustmentDate").value||localISODate(),effectiveDate=parseLocalDate(dateStr);
+ const dateStr=$("adjustmentDate").value,effectiveDate=parseLocalDate(dateStr);
+ if(!dateStr||!effectiveDate){setAdjustmentMessage("Pilih tanggal berlaku penyesuaian terlebih dahulu.","error");return}
  const note=$("adjustmentNote").value.trim();
  if(!migrationTypeAllowed(selectedEmployee,type)){setAdjustmentMessage("Jenis cuti tidak sesuai dengan data sistem cuti atau TMK karyawan.","error");return}
  if(amountRaw.trim()===""||!Number.isFinite(amount)||amount<=0||amount>365){setAdjustmentMessage("Jumlah penyesuaian wajib lebih dari 0 dan maksimal 365 hari.","error");return}
@@ -419,7 +421,8 @@ function switchManagementTab(tab){
 }
 async function saveMigration(){
  if(!selectedEmployee){setMigrationMessage("Pilih karyawan terlebih dahulu pada tab Lihat Saldo.","error");return}
- const type=$("migrationType").value,amountRaw=$("migrationAmount").value,amount=Number(amountRaw),dateStr=$("migrationDate").value||localISODate(),date=parseLocalDate(dateStr);
+ const type=$("migrationType").value,amountRaw=$("migrationAmount").value,amount=Number(amountRaw),dateStr=$("migrationDate").value,date=parseLocalDate(dateStr);
+ if(!dateStr||!date){setMigrationMessage("Pilih tanggal migrasi terlebih dahulu.","error");return}
  if(amountRaw.trim()===""||!Number.isFinite(amount)){setMigrationMessage("Masukkan saldo migrasi berupa angka yang valid.","error");return}
  if(!migrationTypeAllowed(selectedEmployee,type)&&type!=="pp"){setMigrationMessage("Jenis cuti tidak sesuai dengan kolom sistem cuti atau TMK pada data karyawan.","error");return}
  const info=currentCycleInfo(selectedEmployee,type,date);
