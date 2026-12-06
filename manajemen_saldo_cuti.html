@@ -70,9 +70,9 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
     <div id="migrationEmployee" class="empty">Pilih karyawan pada tab Lihat Saldo terlebih dahulu.</div>
     <div class="formgrid">
      <div class="field"><label for="migrationType">Jenis cuti</label><select id="migrationType"><option value="lokal">Cuti Lokal</option><option value="roster">Cuti Roster</option><option value="masa_kerja">Cuti Masa Kerja</option><option value="pp">Cuti PP</option></select><small>Lokal/Roster mengikuti sistem_cuti. Masa Kerja mengikuti TMK. Cuti PP diatur Super Admin.</small></div>
-     <div class="field"><label for="migrationDate">Tanggal migrasi</label><input id="migrationDate" type="date" required><small>Admin dapat memilih tanggal migrasi sesuai tanggal pencatatan atau tanggal efektif. Tanggal ini menjadi batas perhitungan siklus.</small></div>
+     <div class="field"><label for="migrationDate">Tanggal migrasi</label><input id="migrationDate" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy" required><small>Admin dapat memilih tanggal migrasi sesuai tanggal pencatatan atau tanggal efektif. Tanggal ini menjadi batas perhitungan siklus.</small></div>
      <div class="field"><label for="migrationAmount">Saldo akumulasi saat migrasi (hari)</label><input id="migrationAmount" type="number" step="0.5" placeholder="Contoh: 12"><small>Masukkan saldo yang masih tersedia, termasuk akumulasi siklus sebelumnya. Saldo minus juga dapat dicatat.</small></div>
-     <div class="field" id="ppExpiryField" style="display:none"><label for="ppExpiry">Tanggal kedaluwarsa Cuti PP</label><input id="ppExpiry" type="date"><small>Tanggal kedaluwarsa ditentukan dan diinput oleh Super Admin.</small></div>
+     <div class="field" id="ppExpiryField" style="display:none"><label for="ppExpiry">Tanggal kedaluwarsa Cuti PP</label><input id="ppExpiry" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy"><small>Tanggal kedaluwarsa ditentukan dan diinput oleh Super Admin.</small></div>
      <div class="field full"><label for="migrationNote">Catatan migrasi (opsional)</label><textarea id="migrationNote" rows="2" placeholder="Keterangan sumber atau dasar saldo migrasi"></textarea></div>
     </div>
     <div id="cyclePreview" class="preview">Pilih karyawan untuk melihat perhitungan siklus.</div>
@@ -91,8 +91,8 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
      <div class="field"><label for="adjustmentType">Jenis cuti</label><select id="adjustmentType"><option value="lokal">Cuti Lokal</option><option value="roster">Cuti Roster</option><option value="masa_kerja">Cuti Masa Kerja</option><option value="pp">Cuti PP</option></select><small>Pilih satu jenis cuti. Penyesuaian tidak memengaruhi jenis cuti lainnya.</small></div>
      <div class="field"><label for="adjustmentAction">Tindakan</label><select id="adjustmentAction"><option value="tambah">Tambah saldo</option><option value="kurang">Kurangi saldo</option></select><small>Pengurangan memakai saldo aktif dengan tanggal kedaluwarsa terdekat terlebih dahulu (FIFO).</small></div>
      <div class="field"><label for="adjustmentAmount">Jumlah penyesuaian (hari)</label><input id="adjustmentAmount" type="number" min="0.5" max="365" step="0.5" placeholder="Contoh: 2"><small>Masukkan jumlah lebih dari 0 dan maksimal 365 hari.</small></div>
-     <div class="field"><label for="adjustmentDate">Tanggal berlaku</label><input id="adjustmentDate" type="date" required><small>Admin dapat memilih sendiri tanggal efektif penambahan atau pengurangan saldo.</small></div>
-     <div class="field full" id="adjustmentExpiryField"><label for="adjustmentExpiry">Tanggal kedaluwarsa saldo tambahan</label><input id="adjustmentExpiry" type="date"><small>Wajib diisi untuk penambahan saldo. Untuk Lokal, Roster, dan Masa Kerja, sistem memberi saran berdasarkan periode TMK; Super Admin dapat menyesuaikannya.</small></div>
+     <div class="field"><label for="adjustmentDate">Tanggal berlaku</label><input id="adjustmentDate" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy" required><small>Admin dapat memilih sendiri tanggal efektif penambahan atau pengurangan saldo.</small></div>
+     <div class="field full" id="adjustmentExpiryField"><label for="adjustmentExpiry">Tanggal kedaluwarsa saldo tambahan</label><input id="adjustmentExpiry" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy"><small>Wajib diisi untuk penambahan saldo. Untuk Lokal, Roster, dan Masa Kerja, sistem memberi saran berdasarkan periode TMK; Super Admin dapat menyesuaikannya.</small></div>
      <div class="field full"><label for="adjustmentNote">Alasan / dasar penyesuaian</label><textarea id="adjustmentNote" rows="2" placeholder="Wajib diisi. Tuliskan alasan dan dasar persetujuan penyesuaian."></textarea></div>
     </div>
     <div id="adjustmentPreview" class="preview">Pilih karyawan untuk melihat saldo yang dapat disesuaikan.</div>
@@ -109,8 +109,8 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
     <div id="ppEmployee" class="empty">Pilih karyawan pada tab Lihat Saldo terlebih dahulu.</div>
     <div class="formgrid">
      <div class="field"><label for="ppAmount">Jumlah saldo Cuti PP (hari)</label><input id="ppAmount" type="number" min="0.5" max="365" step="0.5" placeholder="Contoh: 3"><small>Masukkan jumlah hari yang diberikan.</small></div>
-     <div class="field"><label for="ppGrantDate">Tanggal pemberian</label><input id="ppGrantDate" type="date" required><small>Admin dapat memilih sendiri tanggal pemberian saldo Cuti PP.</small></div>
-     <div class="field"><label for="ppGrantExpiry">Tanggal kedaluwarsa</label><input id="ppGrantExpiry" type="date"><small>Wajib ditentukan oleh Super Admin. Saldo tidak otomatis diperpanjang.</small></div>
+     <div class="field"><label for="ppGrantDate">Tanggal pemberian</label><input id="ppGrantDate" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy" required><small>Admin dapat memilih sendiri tanggal pemberian saldo Cuti PP.</small></div>
+     <div class="field"><label for="ppGrantExpiry">Tanggal kedaluwarsa</label><input id="ppGrantExpiry" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy"><small>Wajib ditentukan oleh Super Admin. Saldo tidak otomatis diperpanjang.</small></div>
      <div class="field full"><label for="ppGrantReason">Alasan / dasar pemberian</label><textarea id="ppGrantReason" rows="2" placeholder="Contoh: Cuti pernikahan berdasarkan ketentuan perusahaan. Wajib diisi."></textarea><small>Catatan menjadi dasar audit pemberian saldo.</small></div>
     </div>
     <div id="ppGrantPreview" class="preview">Pilih karyawan untuk melihat ringkasan pemberian Cuti PP.</div>
@@ -129,7 +129,7 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,getDoc,collection,getDocs,query,orderBy,startAt,endAt,limit,documentId,where,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,doc,getDoc,collection,getDocs,query,orderBy,startAt,endAt,limit,documentId,where,runTransaction,serverTimestamp,Timestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
@@ -138,7 +138,7 @@ const roleNames={super_admin:"Super Admin",leader:"Leader",admin:"Admin",petugas
 const leaveNames={lokal:"Cuti Lokal",roster:"Cuti Roster",masa_kerja:"Cuti Masa Kerja",pp:"Cuti PP"};
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function showMessage(message,type="info"){$("message").textContent=message;$("message").className="message show "+type}
-function dateText(value){if(!value)return"—";if(value&&typeof value.toDate==="function")value=value.toDate();const d=typeof value==="string"?new Date(value.length===10?value+"T00:00:00":value):new Date(value);if(Number.isNaN(d.getTime()))return"—";return new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"short",year:"numeric"}).format(d)}
+function dateText(value){const d=parseLocalDate(value);return d?String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear():"—"}
 function numberValue(value){const n=Number(value);return Number.isFinite(n)?n:0}
 function renderBalances(rows){
  $("balanceSummary").textContent="Ditemukan "+rows.length+" catatan saldo cuti.";
@@ -210,7 +210,11 @@ async function searchEmployees(){
 }
 
 function localISODate(date=new Date()){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return y+"-"+m+"-"+d}
-function parseLocalDate(value){if(!value)return null;if(value&&typeof value.toDate==="function")value=value.toDate();if(value instanceof Date)return new Date(value.getFullYear(),value.getMonth(),value.getDate(),12,0,0,0);const p=String(value).slice(0,10).split("-").map(Number);if(p.length!==3||!p[0]||!p[1]||!p[2])return null;return new Date(p[0],p[1]-1,p[2],12,0,0,0)}
+function parseLocalDate(value){if(!value)return null;if(value&&typeof value.toDate==="function")value=value.toDate();if(value instanceof Date)return new Date(value.getFullYear(),value.getMonth(),value.getDate(),12,0,0,0);const s=String(value).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3],12,0,0,0);m=s.match(/^(\d{2})-(\d{2})-(\d{4})$/);if(m)return new Date(+m[3],+m[2]-1,+m[1],12,0,0,0);return null}
+function dateTimestamp(date){return date?Timestamp.fromDate(new Date(date.getFullYear(),date.getMonth(),date.getDate(),12,0,0,0)):null}
+function displayDateInput(date){return date?String(date.getDate()).padStart(2,"0")+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+date.getFullYear():""}
+function attachDateInput(id){const input=$(id);input.addEventListener("input",()=>{const digits=input.value.replace(/\\D/g,"").slice(0,8);input.value=digits.length>4?digits.slice(0,2)+"-"+digits.slice(2,4)+"-"+digits.slice(4):digits.length>2?digits.slice(0,2)+"-"+digits.slice(2):digits})}
+["migrationDate","ppExpiry","adjustmentDate","adjustmentExpiry","ppGrantDate","ppGrantExpiry"].forEach(attachDateInput);
 function addDays(date,n){const d=new Date(date);d.setDate(d.getDate()+n);return d}
 function addYears(date,n){const d=new Date(date);const month=d.getMonth(),day=d.getDate();d.setFullYear(d.getFullYear()+n);if(d.getMonth()!==month)d.setDate(0);return d}
 function dayNumberInclusive(start,end){return Math.floor((new Date(end.getFullYear(),end.getMonth(),end.getDate())-new Date(start.getFullYear(),start.getMonth(),start.getDate()))/86400000)+1}
@@ -286,13 +290,13 @@ async function savePPGrant(){
  if(!reason){setPPGrantMessage("Alasan atau dasar pemberian wajib diisi.","error");return}
  const btn=$("savePPGrant");btn.disabled=true;btn.textContent="MENYIMPAN...";
  const id="PP_"+selectedEmployee.nik+"_"+Date.now();
- const event={id,nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:"pp",tindakan:"pemberian",jumlah:amount,tanggal_berlaku:dateStr,tanggal_kedaluwarsa:localISODate(expiry),alasan:reason,dibuat_oleh:sessionStorage.getItem("wt_nik")||"",dibuat_oleh_nama:currentProfile?.nama||$("accountName").textContent,waktu_iso:new Date().toISOString()};
+ const event={id,nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:"pp",tindakan:"pemberian",jumlah:amount,tanggal_berlaku:dateTimestamp(date),tanggal_kedaluwarsa:dateTimestamp(expiry),alasan:reason,dibuat_oleh:sessionStorage.getItem("wt_nik")||"",dibuat_oleh_nama:currentProfile?.nama||$("accountName").textContent,waktu_iso:new Date().toISOString()};
  try{
   const ref=doc(db,"saldo_cuti",id);
   await runTransaction(db,async tx=>{
    const existing=await tx.get(ref);
    if(existing.exists())throw new Error("PP_GRANT_EXISTS");
-   tx.set(ref,{nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:"pp",sumber:"pemberian_pp_manual",jenis_transaksi:"pemberian",tanggal_mulai:dateStr,tanggal_kedaluwarsa:localISODate(expiry),hak_awal:amount,jumlah_terpakai:0,saldo_sisa:amount,status:"aktif",referensi:"Pemberian Cuti PP manual",catatan:reason,dibuat_oleh:event.dibuat_oleh,dibuat_oleh_nama:event.dibuat_oleh_nama,created_at:serverTimestamp(),updated_at:serverTimestamp(),riwayat_penyesuaian:[event]});
+   tx.set(ref,{nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:"pp",sumber:"pemberian_pp_manual",jenis_transaksi:"pemberian",tanggal_mulai:dateTimestamp(date),tanggal_kedaluwarsa:dateTimestamp(expiry),hak_awal:amount,jumlah_terpakai:0,saldo_sisa:amount,status:"aktif",referensi:"Pemberian Cuti PP manual",catatan:reason,dibuat_oleh:event.dibuat_oleh,dibuat_oleh_nama:event.dibuat_oleh_nama,created_at:serverTimestamp(),updated_at:serverTimestamp(),riwayat_penyesuaian:[event]});
   });
   setPPGrantMessage("Saldo Cuti PP sebesar "+amount+" hari berhasil diberikan kepada "+selectedEmployee.nama+". Alokasi tersimpan terpisah dan tidak mengubah jenis cuti lain.","info");
   $("ppAmount").value="";$("ppGrantReason").value="";
@@ -364,14 +368,14 @@ async function saveAdjustment(){
  try{
   const adjustmentId="ADJ_"+selectedEmployee.nik+"_"+type+"_"+Date.now();
   const adjustmentRef=doc(db,"saldo_cuti",adjustmentId);
-  const eventBase={id:adjustmentId,nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:type,tindakan:action,jumlah:amount,tanggal_berlaku:dateStr,alasan:note,dibuat_oleh:sessionStorage.getItem("wt_nik")||"",dibuat_oleh_nama:currentProfile?.nama||$("accountName").textContent,waktu_iso:new Date().toISOString()};
+  const eventBase={id:adjustmentId,nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:type,tindakan:action,jumlah:amount,tanggal_berlaku:dateTimestamp(effectiveDate),alasan:note,dibuat_oleh:sessionStorage.getItem("wt_nik")||"",dibuat_oleh_nama:currentProfile?.nama||$("accountName").textContent,waktu_iso:new Date().toISOString()};
   const candidateSnapshot=action==="kurang"?await getDocs(query(collection(db,"saldo_cuti"),where("nik","==",selectedEmployee.nik))):null;
   const candidateRefs=candidateSnapshot?candidateSnapshot.docs.map(d=>({id:d.id,ref:d.ref})):[]; 
   await runTransaction(db,async tx=>{
    const existing=await tx.get(adjustmentRef);
    if(existing.exists())throw new Error("ADJUSTMENT_EXISTS");
    if(action==="tambah"){
-    const payload={nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:type,sumber:"penyesuaian_manual",jenis_transaksi:"penambahan",tanggal_mulai:dateStr,tanggal_kedaluwarsa:localISODate(expiry),hak_awal:amount,jumlah_terpakai:0,saldo_sisa:amount,status:"aktif",referensi:"Penyesuaian manual · penambahan",catatan:note,dibuat_oleh:eventBase.dibuat_oleh,dibuat_oleh_nama:eventBase.dibuat_oleh_nama,created_at:serverTimestamp(),updated_at:serverTimestamp(),riwayat_penyesuaian:[eventBase]};
+    const payload={nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:type,sumber:"penyesuaian_manual",jenis_transaksi:"penambahan",tanggal_mulai:dateTimestamp(effectiveDate),tanggal_kedaluwarsa:dateTimestamp(expiry),hak_awal:amount,jumlah_terpakai:0,saldo_sisa:amount,status:"aktif",referensi:"Penyesuaian manual · penambahan",catatan:note,dibuat_oleh:eventBase.dibuat_oleh,dibuat_oleh_nama:eventBase.dibuat_oleh_nama,created_at:serverTimestamp(),updated_at:serverTimestamp(),riwayat_penyesuaian:[eventBase]};
     tx.set(adjustmentRef,payload);return;
    }
    const freshSnapshots=await Promise.all(candidateRefs.map(item=>tx.get(item.ref)));
@@ -449,7 +453,7 @@ async function saveMigration(){
  const id="MIG_"+selectedEmployee.nik+"_"+type+"_"+periodKey.replace(/[^0-9A-Za-z_-]/g,"_");
  const tmk=selectedEmployee.tmk||selectedEmployee.TMK||selectedEmployee.tanggal_tmk||selectedEmployee.tgl_tmk||selectedEmployee.tanggal_masuk||selectedEmployee.tanggal_mulai_kerja||selectedEmployee.tgl_masuk||null;
  const periode=type==="pp"?"PP":(info.periodStart?localISODate(info.periodStart)+" s.d. "+localISODate(info.expiry):String(info.tahun||info.cycle||""));
-  const payload={nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:type,sumber:"migrasi_manual",tanggal_mulai:dateStr,tanggal_kedaluwarsa:localISODate(expiry),hak_awal:Math.max(0,amount),jumlah_terpakai:0,saldo_sisa:amount,status:"aktif",referensi:"Migrasi manual · "+periode,catatan:$("migrationNote").value.trim(),dibuat_oleh:"28B03150560",dibuat_oleh_nama:"Super Admin",created_at:serverTimestamp(),updated_at:serverTimestamp()};
+  const payload={nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:type,sumber:"migrasi_manual",tanggal_mulai:dateTimestamp(date),tanggal_kedaluwarsa:dateTimestamp(expiry),hak_awal:Math.max(0,amount),jumlah_terpakai:0,saldo_sisa:amount,status:"aktif",referensi:"Migrasi manual · "+periode,catatan:$("migrationNote").value.trim(),dibuat_oleh:"28B03150560",dibuat_oleh_nama:"Super Admin",created_at:serverTimestamp(),updated_at:serverTimestamp()};
  const btn=$("saveMigration");btn.disabled=true;btn.textContent="MENYIMPAN...";
  try{
   const ref=doc(db,"saldo_cuti",id);
@@ -473,7 +477,7 @@ $("refreshPreview").addEventListener("click",updateMigrationPreview);
 $("saveMigration").addEventListener("click",saveMigration);
 $("adjustmentType").addEventListener("change",()=>{const info=selectedEmployee?currentCycleInfo(selectedEmployee,$("adjustmentType").value,parseLocalDate($("adjustmentDate").value)||new Date()):null;if($("adjustmentAction").value==="tambah"&&info?.expiry)$("adjustmentExpiry").value=localISODate(info.expiry);updateAdjustmentPreview()});
 $("adjustmentAction").addEventListener("change",updateAdjustmentPreview);
-$("adjustmentDate").addEventListener("change",()=>{if(selectedEmployee&&$("adjustmentAction").value==="tambah"&&$("adjustmentType").value!=="pp"){const info=currentCycleInfo(selectedEmployee,$("adjustmentType").value,parseLocalDate($("adjustmentDate").value)||new Date());if(info?.expiry)$("adjustmentExpiry").value=localISODate(info.expiry)}updateAdjustmentPreview()});
+$("adjustmentDate").addEventListener("change",()=>{if(selectedEmployee&&$("adjustmentAction").value==="tambah"&&$("adjustmentType").value!=="pp"){const info=currentCycleInfo(selectedEmployee,$("adjustmentType").value,parseLocalDate($("adjustmentDate").value)||new Date());if(info?.expiry)$("adjustmentExpiry").value=displayDateInput(info.expiry)}updateAdjustmentPreview()});
 $("adjustmentExpiry").addEventListener("change",updateAdjustmentPreview);
 $("adjustmentAmount").addEventListener("input",updateAdjustmentPreview);
 $("refreshAdjustment").addEventListener("click",()=>selectedEmployee?loadBalances(selectedEmployee.nik):updateAdjustmentPreview());
@@ -482,10 +486,10 @@ $("ppAmount").addEventListener("input",updatePPGrantPreview);
 $("ppGrantDate").addEventListener("change",updatePPGrantPreview);
 $("ppGrantExpiry").addEventListener("change",updatePPGrantPreview);
 $("savePPGrant").addEventListener("click",savePPGrant);
-$("resetPPGrant").addEventListener("click",()=>{$("ppAmount").value="";$("ppGrantDate").value=localISODate();$("ppGrantExpiry").value="";$("ppGrantReason").value="";setPPGrantMessage("Form input saldo PP dikosongkan.");updatePPGrantPreview()});
-$("migrationDate").value=localISODate();
-$("adjustmentDate").value=localISODate();
-$("ppGrantDate").value=localISODate();
+$("resetPPGrant").addEventListener("click",()=>{$("ppAmount").value="";$("ppGrantDate").value=displayDateInput(new Date());$("ppGrantExpiry").value="";$("ppGrantReason").value="";setPPGrantMessage("Form input saldo PP dikosongkan.");updatePPGrantPreview()});
+$("migrationDate").value=displayDateInput(new Date());
+$("adjustmentDate").value=displayDateInput(new Date());
+$("ppGrantDate").value=displayDateInput(new Date());
 $("searchBtn").addEventListener("click",searchEmployees);
 $("employeeSearch").addEventListener("keydown",event=>{if(event.key==="Enter")searchEmployees()});
 $("backBtn").addEventListener("click",()=>location.href="beranda.html");
