@@ -96,16 +96,6 @@ async function loadTasks(){
 }
 
 function isCutiTask(){return !!selectedTask&&((selectedTask.halaman_tujuan||"").toLowerCase()==="pemeriksaan_cuti.html"||(selectedTask.nama_tugas||"").trim().toLocaleLowerCase("id")==="pemeriksaan cuti")}
-async function verifyTaskDestination(task){
- const filename=String(task?.halaman_tujuan||"").trim();
- if(!filename)throw Error("HALAMAN_TUJUAN_KOSONG");
- if(!/^[a-zA-Z0-9_-]+\.html$/.test(filename))throw Error("HALAMAN_TUJUAN_TIDAK_VALID");
- const response=await fetch(filename,{method:"HEAD",cache:"no-store",credentials:"same-origin"});
- if(!response.ok)throw Error("HALAMAN_TUJUAN_TIDAK_DITEMUKAN:"+filename);
- const contentType=(response.headers.get("content-type")||"").toLowerCase();
- if(contentType&&!contentType.includes("text/html"))throw Error("HALAMAN_TUJUAN_BUKAN_HTML:"+filename);
- return filename;
-}
 async function loadScopeEmployees(){
  if(scopeEmployees.length)return;
  $("scopeRows").innerHTML='<tr><td colspan="5" class="empty">Memuat data karyawan…</td></tr>';
@@ -143,11 +133,6 @@ async function assignToEmployees(button){
  if(!selectedTask)return showMessage("Pilih master tugas terlebih dahulu.","error");
  const recipients=[...selectedRecipients.values()];if(!recipients.length)return showMessage("Pilih minimal satu Admin/Petugas.","error");
  if(isCutiTask()){const missing=recipients.filter(x=>x.role!=="petugas"||!x.scopeNiks.size);if(missing.length){showMessage("Lengkapi lingkup Pemeriksaan Cuti untuk: "+missing.map(x=>x.nama).join(", ")+". Tekan Atur lingkup pada setiap penerima.","error");return}}
- try{await verifyTaskDestination(selectedTask)}catch(error){
-  const code=String(error.message||"");
-  const reason=code==="HALAMAN_TUJUAN_KOSONG"?"halaman tujuan belum diisi":code==="HALAMAN_TUJUAN_TIDAK_VALID"?"nama file halaman tidak valid":code.startsWith("HALAMAN_TUJUAN_TIDAK_DITEMUKAN:")?"file "+code.split(":").slice(1).join(":")+" tidak ditemukan di hosting":code.startsWith("HALAMAN_TUJUAN_BUKAN_HTML:")?"file tujuan bukan halaman HTML":"halaman tujuan tidak dapat diperiksa";
-  showMessage("TUGAS BELUM DIBERIKAN. "+reason+". Pastikan halaman pelaksanaan sudah tersedia di Hosting WAINI-TERSUS, lalu perbarui Halaman Tujuan pada Master Tugas.","error");return;
- }
  const taskName=selectedTask.nama_tugas||"Tugas",summary=recipients.map(x=>x.nama+" ("+x.nik+")"+(isCutiTask()?" — "+x.scopeNiks.size+" NIK":"")).join("\n");
  if(!confirm("Berikan tugas \""+taskName+"\" kepada "+recipients.length+" penerima berikut?\n\n"+summary))return;
  button.disabled=true;const oldLabel=button.textContent;button.textContent="MENYIMPAN…";clearMessage();
