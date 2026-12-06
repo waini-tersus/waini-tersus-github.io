@@ -46,5 +46,28 @@ async function loadBalances(nik){$("balanceRows").innerHTML='<tr><td colspan="7"
 async function searchEmployees(){const term=$("employeeSearch").value.trim();if(term.length<2){$("employeeResults").innerHTML='<div class="empty">Masukkan minimal 2 karakter nama atau NIK.</div>';return}if(busy)return;busy=true;$("searchBtn").disabled=true;$("employeeResults").innerHTML='<div class="empty">Mencari karyawan...</div>';try{const numeric=/^\d+$/.test(term);const q=numeric?query(collection(db,"data_karyawan"),orderBy(documentId()),startAt(term),endAt(term+"\uf8ff"),limit(40)):query(collection(db,"data_karyawan"),orderBy("nama"),startAt(term),endAt(term+"\uf8ff"),limit(40));const snap=await getDocs(q);const rows=snap.docs.map(d=>({nik:d.id,nama:d.data().nama||d.data().nama_lengkap||"",departemen:d.data().departemen||"",jabatan:d.data().jabatan||"",sistem_cuti:d.data().sistem_cuti||"",status_karyawan:d.data().status_karyawan||"aktif"})).filter(e=>e.status_karyawan==="aktif"&&(numeric?e.nik.startsWith(term):e.nama.toLocaleLowerCase("id").startsWith(term.toLocaleLowerCase("id"))));$("employeeResults").innerHTML=rows.length?rows.map(e=>'<button class="employee" type="button" data-nik="'+esc(e.nik)+'"><span><b>'+esc(e.nama)+'</b><small>NIK '+esc(e.nik)+' · '+esc(e.departemen||"—")+' · '+esc(e.jabatan||"—")+'</small></span><b>PILIH →</b></button>').join(""):'<div class="empty">Tidak ditemukan karyawan aktif.</div>';$("employeeResults").querySelectorAll("[data-nik]").forEach(b=>b.addEventListener("click",()=>selectEmployee(rows.find(e=>e.nik===b.dataset.nik))))}catch(e){$("employeeResults").innerHTML='<div class="empty">Pencarian gagal. Kode: '+esc(e.code||e.message||"error")+'. Periksa Firestore Rules koleksi data_karyawan.</div>'}finally{busy=false;$("searchBtn").disabled=false}}
 async function selectEmployee(e){selected=e;$("pickedEmployee").innerHTML="<b>"+esc(e.nama)+"</b> · NIK "+esc(e.nik)+" · "+esc(e.departemen||"Departemen belum diisi")+" · Sistem cuti: "+esc(e.sistem_cuti||"belum diisi");$("pickedEmployee").classList.add("show");$("employeeResults").querySelectorAll("[data-nik]").forEach(b=>b.classList.toggle("active",b.dataset.nik===e.nik));await loadBalances(e.nik)}
 $("searchBtn").addEventListener("click",searchEmployees);$("employeeSearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchEmployees()});$("backBtn").addEventListener("click",()=>location.href="beranda.html");$("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth);sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}catch(e){msg("Gagal keluar: "+(e.code||e.message),"error")}});
-onAuthStateChanged(auth,async user=>{const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");if(!user||!nik||role!=="super_admin"){location.replace("index.html");return}try{const snap=await getDoc(doc(db,"pengguna",nik));if(!snap.exists())throw Error("PROFILE_MISSING");const p=snap.data(),roles=Array.isArray(p.roles)?p.roles:[];if(p.uid_auth!==user.uid||p.status!=="aktif"||(!roles.includes("super_admin")&&p.role!=="super_admin"))throw Error("ACCESS_DENIED");$("accountName").textContent=p.nama||"Super Admin";document.body.style.visibility="visible"}catch(e){document.body.style.visibility="visible";msg(e.code==="permission-denied"?"Firestore menolak pembacaan profil pengguna. Periksa Rules koleksi pengguna.":"Verifikasi akun gagal. Kode: "+(e.code||e.message||"error"),"error")}});
+onAuthStateChanged(auth,async user=>{
+ const nik=sessionStorage.getItem("wt_nik"),savedRole=sessionStorage.getItem("wt_role");
+ // Jangan langsung melempar pengguna ke login. Tampilkan penyebab sesi tidak terbaca.
+ if(!user){document.body.style.visibility="visible";msg("Sesi Firebase belum terbaca pada halaman ini. Kembali ke Dashboard, pastikan login masih aktif, lalu buka kembali menu ini. (AUTH_USER_MISSING)","error");return}
+ if(!nik){document.body.style.visibility="visible";msg("Identitas NIK tidak ditemukan pada sesi halaman ini. Silakan kembali ke Dashboard dan buka menu Manajemen Saldo Cuti dari sana. (WT_NIK_MISSING)","error");return}
+ try{
+  const snap=await getDoc(doc(db,"pengguna",nik));
+  if(!snap.exists())throw Error("PROFILE_MISSING");
+  const p=snap.data(),roles=Array.isArray(p.roles)?p.roles:[];
+  const isSuperAdmin=roles.includes("super_admin")||p.role==="super_admin"||p.role_aktif==="super_admin";
+  if(p.uid_auth!==user.uid)throw Error("UID_MISMATCH");
+  if(p.status!=="aktif")throw Error("ACCOUNT_NOT_ACTIVE");
+  if(!isSuperAdmin)throw Error("SUPER_ADMIN_ROLE_MISSING");
+  if(savedRole&&savedRole!=="super_admin")throw Error("ACTIVE_ROLE_NOT_SUPER_ADMIN");
+  // Pulihkan role sesi jika belum tersimpan, berdasarkan profil yang sudah diverifikasi.
+  if(!savedRole)sessionStorage.setItem("wt_role","super_admin");
+  $("accountName").textContent=p.nama||"Super Admin";
+  document.body.style.visibility="visible";
+ }catch(e){
+  document.body.style.visibility="visible";
+  const detail=e.code==="permission-denied"?"Firestore menolak pembacaan profil pengguna. Periksa Rules koleksi pengguna.":("Verifikasi akun gagal. Kode: "+(e.message||e.code||"error")+".");
+  msg(detail,"error");
+ }
+});
 </script></body></html>
