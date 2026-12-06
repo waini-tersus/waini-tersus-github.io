@@ -118,7 +118,7 @@ async function revokeAssignment(id){
   if(isCutiAssignment(x)&&!profileSnap.data().uid_auth)throw Error("AKUN_PETUGAS_TIDAK_TERHUBUNG");
   const accessRef=profileSnap.data().uid_auth?doc(db,"akses_pemeriksaan_cuti",profileSnap.data().uid_auth):null,assignmentRef=doc(db,"penugasan_karyawan",x.id),historyRef=doc(collection(db,"riwayat_penugasan"));
   await runTransaction(db,async tx=>{
-   const [a,ac]=await Promise.all([tx.get(assignmentRef),tx.get(accessRef)]);
+   const [a,ac]=await Promise.all([tx.get(assignmentRef),accessRef?tx.get(accessRef):Promise.resolve(null)]);
    if(!a.exists()||a.data().aktif!==true)throw Error("PENUGASAN_TIDAK_AKTIF");
    tx.update(assignmentRef,{aktif:false,dicabut_at:serverTimestamp(),dicabut_oleh:currentNik,updated_at:serverTimestamp()});
    if(ac&&ac.exists()&&ac.data().penugasan_id===x.id)tx.update(accessRef,{aktif:false,updated_at:serverTimestamp(),diperbarui_oleh:currentNik});
