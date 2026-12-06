@@ -146,7 +146,7 @@ async function searchEmployees(){
 }
 
 function localISODate(date=new Date()){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return y+"-"+m+"-"+d}
-function parseLocalDate(value){if(!value)return null;const p=String(value).slice(0,10).split("-").map(Number);if(p.length!==3||!p[0]||!p[1]||!p[2])return null;return new Date(p[0],p[1]-1,p[2],12,0,0,0)}
+function parseLocalDate(value){if(!value)return null;if(value&&typeof value.toDate==="function")value=value.toDate();if(value instanceof Date)return new Date(value.getFullYear(),value.getMonth(),value.getDate(),12,0,0,0);const p=String(value).slice(0,10).split("-").map(Number);if(p.length!==3||!p[0]||!p[1]||!p[2])return null;return new Date(p[0],p[1]-1,p[2],12,0,0,0)}
 function addDays(date,n){const d=new Date(date);d.setDate(d.getDate()+n);return d}
 function addYears(date,n){const d=new Date(date);const month=d.getMonth(),day=d.getDate();d.setFullYear(d.getFullYear()+n);if(d.getMonth()!==month)d.setDate(0);return d}
 function dayNumberInclusive(start,end){return Math.floor((new Date(end.getFullYear(),end.getMonth(),end.getDate())-new Date(start.getFullYear(),start.getMonth(),start.getDate()))/86400000)+1}
@@ -180,7 +180,7 @@ function currentCycleInfo(employee,type,asOf){
  return{eligible:false,detail:"Jenis cuti tidak dikenali."};
 }
 function migrationTypeAllowed(employee,type){
- const sc=String(employee?.sistem_cuti||"").toLowerCase().replace(/\s/g,"");
+ const sc=String(employee?.sistem_cuti||employee?.["sistem cuti"]||"").toLowerCase().replace(/\s/g,"");
  if(type==="lokal")return sc.startsWith("lokal/")||sc==="lokal";
  if(type==="roster")return sc==="roster";
  if(type==="masa_kerja")return !!(employee?.tmk||employee?.TMK||employee?.tanggal_tmk||employee?.tgl_tmk||employee?.tanggal_masuk||employee?.tanggal_mulai_kerja||employee?.tgl_masuk);
