@@ -452,6 +452,7 @@ $("tabMigration").addEventListener("click",()=>switchManagementTab("migration"))
 $("tabAdjustment").addEventListener("click",()=>switchManagementTab("adjustment"));
 $("tabPP").addEventListener("click",()=>switchManagementTab("pp"));
 $("migrationType").addEventListener("change",updateMigrationPreview);
+$("migrationDate").addEventListener("change",updateMigrationPreview);
 $("refreshPreview").addEventListener("click",updateMigrationPreview);
 $("saveMigration").addEventListener("click",saveMigration);
 $("adjustmentType").addEventListener("change",()=>{const info=selectedEmployee?currentCycleInfo(selectedEmployee,$("adjustmentType").value,parseLocalDate($("adjustmentDate").value)||new Date()):null;if($("adjustmentAction").value==="tambah"&&info?.expiry)$("adjustmentExpiry").value=localISODate(info.expiry);updateAdjustmentPreview()});
