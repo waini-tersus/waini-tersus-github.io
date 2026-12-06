@@ -49,7 +49,7 @@ async function saveEditScope(){
   const uid=profile.data().uid_auth,accessRef=doc(db,"akses_pemeriksaan_cuti",uid),assignmentRef=doc(db,"penugasan_karyawan",editAssignment.id),historyRef=doc(collection(db,"riwayat_penugasan"));
   const newNiks=[...editSelected],oldNiks=Array.isArray(editAssignment.lingkup_nik)?editAssignment.lingkup_nik:[];
   await runTransaction(db,async tx=>{
-   const [a,ac]=await Promise.all([tx.get(assignmentRef),tx.get(accessRef)]);
+   const [a,ac]=await Promise.all([tx.get(assignmentRef),accessRef?tx.get(accessRef):Promise.resolve(null)]);
    if(!a.exists()||a.data().aktif!==true)throw Error("PENUGASAN_TIDAK_AKTIF");
    if(!ac.exists()||ac.data().penugasan_id!==editAssignment.id)throw Error("AKSES_TIDAK_SESUAI");
    const scope={lingkup_tipe:"perorangan",lingkup_departemen:"",lingkup_shift:"",lingkup_nik:newNiks};
@@ -83,19 +83,20 @@ async function replaceAssignee(){
   if(!empSnap.exists()||(empSnap.data().status_karyawan||"aktif")!=="aktif")throw Error("PETUGAS_PENGGANTI_TIDAK_AKTIF");
   if(!newProfileSnap.exists())throw Error("AKUN_PETUGAS_PENGGANTI_TIDAK_ADA");
   const np=newProfileSnap.data(),roles=Array.isArray(np.roles)?np.roles:[];
-  if(np.status!=="aktif"||!roles.includes("petugas")||!np.uid_auth)throw Error("AKUN_PETUGAS_PENGGANTI_TIDAK_VALID");
-  if(!oldProfileSnap.exists()||!oldProfileSnap.data().uid_auth)throw Error("AKUN_PETUGAS_LAMA_TIDAK_TERHUBUNG");
-  const oldUid=oldProfileSnap.data().uid_auth,newUid=np.uid_auth;
+  if(np.status!=="aktif"||!roles.includes("petugas")||(isCutiAssignment(replaceAssignment)&&!np.uid_auth))throw Error("AKUN_PETUGAS_PENGGANTI_TIDAK_VALID");
+  if(!oldProfileSnap.exists())throw Error("AKUN_PETUGAS_LAMA_TIDAK_TERHUBUNG");
+  if(isCutiAssignment(replaceAssignment)&&(!oldProfileSnap.data().uid_auth||!np.uid_auth))throw Error("AKUN_PETUGAS_LAMA_TIDAK_TERHUBUNG");
+  const oldUid=oldProfileSnap.data().uid_auth||"",newUid=np.uid_auth||"";
   const oldRef=doc(db,"penugasan_karyawan",replaceAssignment.id),newId=(replaceAssignment.menu_id||"")+"__"+newNik,newRef=doc(db,"penugasan_karyawan",newId);
-  const oldAccessRef=doc(db,"akses_pemeriksaan_cuti",oldUid),newAccessRef=doc(db,"akses_pemeriksaan_cuti",newUid),historyRef=doc(collection(db,"riwayat_penugasan"));
+  const oldAccessRef=oldUid?doc(db,"akses_pemeriksaan_cuti",oldUid):null,newAccessRef=newUid?doc(db,"akses_pemeriksaan_cuti",newUid):null,historyRef=doc(collection(db,"riwayat_penugasan"));
   const scope={lingkup_tipe:replaceAssignment.lingkup_tipe||"",lingkup_departemen:replaceAssignment.lingkup_departemen||"",lingkup_shift:replaceAssignment.lingkup_shift||"",lingkup_nik:Array.isArray(replaceAssignment.lingkup_nik)?replaceAssignment.lingkup_nik:[]};
   await runTransaction(db,async tx=>{
-   const [oldSnap,newSnap,oldAccessSnap,newAccessSnap]=await Promise.all([tx.get(oldRef),tx.get(newRef),tx.get(oldAccessRef),tx.get(newAccessRef)]);
+   const [oldSnap,newSnap,oldAccessSnap,newAccessSnap]=await Promise.all([tx.get(oldRef),tx.get(newRef),oldAccessRef?tx.get(oldAccessRef):Promise.resolve(null),newAccessRef?tx.get(newAccessRef):Promise.resolve(null)]);
    if(!oldSnap.exists()||oldSnap.data().aktif!==true)throw Error("PENUGASAN_LAMA_TIDAK_AKTIF");
    if(newSnap.exists()&&newSnap.data().aktif===true)throw Error("PETUGAS_PENGGANTI_SUDAH_DITUGASKAN");
    if(isCutiAssignment(replaceAssignment)&&(!oldAccessSnap.exists()||oldAccessSnap.data().penugasan_id!==replaceAssignment.id))throw Error("AKSES_PETUGAS_LAMA_TIDAK_SESUAI");
    tx.update(oldRef,{aktif:false,dicabut_at:serverTimestamp(),dicabut_oleh:currentNik,updated_at:serverTimestamp()});
-   if(oldAccessSnap.exists()&&oldAccessSnap.data().penugasan_id===replaceAssignment.id)tx.update(oldAccessRef,{aktif:false,updated_at:serverTimestamp(),diperbarui_oleh:currentNik});
+   if(oldAccessSnap&&oldAccessSnap.exists()&&oldAccessSnap.data().penugasan_id===replaceAssignment.id)tx.update(oldAccessRef,{aktif:false,updated_at:serverTimestamp(),diperbarui_oleh:currentNik});
    const payload={nik:newNik,nama_karyawan:empSnap.data().nama||empSnap.data().nama_lengkap||np.nama||newNik,role_tugas:"petugas",menu_id:replaceAssignment.menu_id,nama_tugas:replaceAssignment.nama_tugas,halaman_tujuan:replaceAssignment.halaman_tujuan||"",...scope,aktif:true,assigned_by:currentNik,updated_at:serverTimestamp(),dicabut_at:null,dicabut_oleh:null};
    if(newSnap.exists())tx.update(newRef,payload);else tx.set(newRef,{...payload,created_at:serverTimestamp()});
    if(isCutiAssignment(replaceAssignment))tx.set(newAccessRef,{uid_auth:newUid,nik:newNik,role_tugas:"petugas",penugasan_id:newId,menu_id:replaceAssignment.menu_id,aktif:true,...scope,updated_at:serverTimestamp(),diperbarui_oleh:currentNik});
@@ -113,13 +114,14 @@ async function revokeAssignment(id){
  if(!confirm("Cabut tugas \""+(x.nama_tugas||"Tugas")+"\" dari "+(x.nama_karyawan||x.nik)+"? Petugas tidak lagi dapat mengakses tugas ini."))return;
  try{
   const profileSnap=await getDoc(doc(db,"pengguna",x.nik));
-  if(!profileSnap.exists()||!profileSnap.data().uid_auth)throw Error("AKUN_PETUGAS_TIDAK_TERHUBUNG");
-  const accessRef=doc(db,"akses_pemeriksaan_cuti",profileSnap.data().uid_auth),assignmentRef=doc(db,"penugasan_karyawan",x.id),historyRef=doc(collection(db,"riwayat_penugasan"));
+  if(!profileSnap.exists())throw Error("AKUN_PETUGAS_TIDAK_TERHUBUNG");
+  if(isCutiAssignment(x)&&!profileSnap.data().uid_auth)throw Error("AKUN_PETUGAS_TIDAK_TERHUBUNG");
+  const accessRef=profileSnap.data().uid_auth?doc(db,"akses_pemeriksaan_cuti",profileSnap.data().uid_auth):null,assignmentRef=doc(db,"penugasan_karyawan",x.id),historyRef=doc(collection(db,"riwayat_penugasan"));
   await runTransaction(db,async tx=>{
    const [a,ac]=await Promise.all([tx.get(assignmentRef),tx.get(accessRef)]);
    if(!a.exists()||a.data().aktif!==true)throw Error("PENUGASAN_TIDAK_AKTIF");
    tx.update(assignmentRef,{aktif:false,dicabut_at:serverTimestamp(),dicabut_oleh:currentNik,updated_at:serverTimestamp()});
-   if(ac.exists()&&ac.data().penugasan_id===x.id)tx.update(accessRef,{aktif:false,updated_at:serverTimestamp(),diperbarui_oleh:currentNik});
+   if(ac&&ac.exists()&&ac.data().penugasan_id===x.id)tx.update(accessRef,{aktif:false,updated_at:serverTimestamp(),diperbarui_oleh:currentNik});
    tx.set(historyRef,{penugasan_id:x.id,nik:x.nik,nama_karyawan:x.nama_karyawan||"",role_tugas:x.role_tugas||"",menu_id:x.menu_id||"",nama_tugas:x.nama_tugas||"",aksi:"DICABUT",oleh:currentNik,created_at:serverTimestamp()});
   });
   showMessage("Penugasan berhasil dicabut dan dicatat di riwayat.","success");await load();
