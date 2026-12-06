@@ -47,7 +47,7 @@ main{max-width:1250px;margin:auto;padding:clamp(13px,3vw,28px)}.heading{display:
 <div class="realization-fields">
 <div><label for="actualStartDate">TANGGAL MULAI AKTUAL · dd-mm-yyyy</label><input id="actualStartDate" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy"></div>
 <div><label for="actualEndDate">TANGGAL SELESAI AKTUAL · dd-mm-yyyy</label><input id="actualEndDate" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy"></div>
-<div><label for="actualDays">JUMLAH HARI BENAR-BENAR TERPAKAI</label><input id="actualDays" type="number" min="0.5" max="365" step="0.5" placeholder="Contoh: 5"></div>
+<div><label for="actualDays">JUMLAH HARI BENAR-BENAR TERPAKAI</label><input id="actualDays" type="number" min="1" max="365" step="1" placeholder="Contoh: 5"></div>
 <div><label for="actualNote">CATATAN REALISASI</label><textarea id="actualNote" maxlength="1200" placeholder="Catatan pelaksanaan cuti, bila ada…"></textarea></div>
 </div>
 <label class="realization-check"><input id="finalRealization" type="checkbox" checked><span>Tandai sebagai realisasi terakhir. Centang jika karyawan sudah selesai menjalankan cuti untuk pengajuan ini. Jika belum, realisasi dapat dicatat lagi kemudian.</span></label>
@@ -172,9 +172,9 @@ async function saveRealization(){
  const startText=$("actualStartDate").value.trim(),endText=$("actualEndDate").value.trim(),start=parseDateValue(startText),end=parseDateValue(endText),daysRaw=$("actualDays").value.trim(),days=Number(daysRaw),note=$("actualNote").value.trim(),isFinal=$("finalRealization").checked;
  if(!start||!end||startText.length!==10||endText.length!==10){showMessage("Tanggal mulai dan selesai aktual wajib diisi dengan format dd-mm-yyyy.","error");return}
  if(start>end){showMessage("Tanggal mulai aktual tidak boleh melewati tanggal selesai aktual.","error");return}
- const today=new Date();today.setHours(0,0,0,0);
+ const today=new Date();today.setHours(12,0,0,0);
  if(end>today){showMessage("Realisasi hanya dapat dicatat setelah tanggal cuti benar-benar selesai. Tanggal selesai aktual tidak boleh di masa depan.","error");return}
- if(!Number.isFinite(days)||days<=0||days>365){showMessage("Jumlah hari terealisasi wajib lebih dari 0 dan maksimal 365 hari.","error");return}
+ if(!Number.isInteger(days)||days<=0||days>365){showMessage("Jumlah hari terealisasi wajib lebih dari 0 dan maksimal 365 hari.","error");return}
  const approved=Number(r.jumlah_hari)||0,already=Number(r.jumlah_hari_terealisasi)||0,remaining=approved-already;
  if(days>remaining+0.000001){showMessage("Jumlah hari melebihi sisa pengajuan yang disetujui ("+remaining+" hari).","error");return}
  if(!note&&days<remaining&&!isFinal){showMessage("Isi catatan jika realisasi dicatat bertahap.","error");return}
@@ -197,7 +197,7 @@ async function saveRealization(){
    if(latest.status_realisasi==="selesai")throw new Error("ALREADY_FINALIZED");
    const latestApproved=Number(latest.jumlah_hari)||0,latestUsed=Number(latest.jumlah_hari_terealisasi)||0,latestRemaining=latestApproved-latestUsed;
    if(days>latestRemaining+0.000001)throw new Error("REALIZATION_EXCEEDS_APPROVAL");
-   const snapshots=await Promise.all(balanceRefs.map(x=>tx.get(x.ref)));
+   allocations.length=0;const snapshots=await Promise.all(balanceRefs.map(x=>tx.get(x.ref)));
    let candidates=snapshots.map((snap,i)=>snap.exists()?{id:balanceRefs[i].id,ref:balanceRefs[i].ref,...snap.data()}:null).filter(Boolean);
    candidates=candidates.filter(row=>{
     if(selectedType&&row.jenis_cuti!==selectedType)return false;
@@ -246,7 +246,7 @@ async function saveRealization(){
  }finally{btn.disabled=false;btn.textContent="SIMPAN REALISASI & POTONG SALDO"}
 }
 
-async function loadRequests(){ $("requestRows").innerHTML='<tr><td colspan="6" class="empty">Memuat pengajuan sesuai lingkup…</td></tr>';try{const scope=await loadScope();requests=await fetchScoped(scope);requests.sort((a,b)=>{const aa=a.created_at?.toMillis?a.created_at.toMillis():0,bb=b.created_at?.toMillis?b.created_at.toMillis():0;return bb-aa});render();renderRealizationList()}catch(error){requests=[];$("recordCount").textContent="Gagal memuat";$("requestRows").innerHTML='<tr><td colspan="6" class="empty">Gagal membaca pengajuan. Kode: '+esc(error.code||"error")+'. Jika akun Petugas, pastikan query dan Firestore Rules sesuai dengan lingkup penugasan.</td></tr>'}}
+async function loadRequests(){ $("requestRows").innerHTML='<tr><td colspan="6" class="empty">Memuat pengajuan sesuai lingkup…</td></tr>';try{const scope=await loadScope();requests=await fetchScoped(scope);requests.sort((a,b)=>{const aa=a.created_at?.toMillis?a.created_at.toMillis():0,bb=b.created_at?.toMillis?b.created_at.toMillis():0;return bb-aa});render();renderRealizationList()}catch(error){requests=[];renderRealizationList();$("recordCount").textContent="Gagal memuat";$("requestRows").innerHTML='<tr><td colspan="6" class="empty">Gagal membaca pengajuan. Kode: '+esc(error.code||"error")+'. Jika akun Petugas, pastikan query dan Firestore Rules sesuai dengan lingkup penugasan.</td></tr>'}}
 
 $("examTabBtn").addEventListener("click",()=>switchMainTab("exam"));
 $("realizationTabBtn").addEventListener("click",()=>switchMainTab("realization"));
