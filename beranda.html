@@ -346,7 +346,7 @@ function loadDailyTasks(nik,role){
    const title=escapeHtml(t.nama_tugas||"Tugas tanpa nama");
    const desc=escapeHtml(t.deskripsi||"Tugas diberikan oleh Super Admin.");
    const destination=String(t.halaman_tujuan||"").trim();
-   const safeDestination=/^[a-zA-Z0-9_-]+\\.html$/.test(destination)?destination:"";
+   const safeDestination=/^[a-zA-Z0-9_-]+\.html$/.test(destination)?destination:"";
    const penerima=role==="super_admin"
     ? '<small>Petugas: '+escapeHtml(t.nama_karyawan||t.nik||"—")+'</small>'
     : '<small>Peran tugas: '+escapeHtml(roleNames[t.role_tugas]||t.role_tugas||"—")+'</small>';
