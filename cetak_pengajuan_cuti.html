@@ -44,7 +44,7 @@
 <table class="address-lines"><tr><td style="width:6%">a.</td><td style="width:14%">Nama 姓名</td><td class="line" id="contactName"></td></tr><tr><td>b.</td><td>Alamat lengkap 详细地址</td><td class="line" id="contactAddress"></td></tr><tr><td>c.</td><td>No Telp 电话号码</td><td class="line" id="contactPhone"></td></tr></table></div>
 <table class="approval"><tr><th style="width:16%">Diajukan 申请</th><th colspan="2" style="width:32%">Diketahui 悉知</th><th style="width:16%">Diverifikasi 审核</th><th colspan="2" style="width:36%">Disetujui 批准</th></tr>
 <tr class="sign"><td id="sign0"></td><td id="sign1"></td><td id="sign2"></td><td id="sign3"></td><td id="sign4"></td><td id="sign5"></td></tr>
-<tr class="role"><td>Karyawan<br>员工</td><td>Atasan Langsung<br>直接领导</td><td>Pimpinan Divisi/Dept<br>部门领导</td><td>HR<br>人力资源</td><td>Atasan Pimpinan Divisi/Dept.<br>分管公司领导</td><td>Pimpinan Perusahaan<br>公司领导</td></tr>
+<tr class="role"><td>Nama Karyawan<br>员工姓名</td><td>Atasan Langsung<br>直接领导</td><td>Pimpinan Divisi/Dept<br>部门领导</td><td>HR<br>人力资源</td><td>Atasan Pimpinan Divisi/Dept.<br>分管公司领导</td><td>Pimpinan Perusahaan<br>公司领导</td></tr>
 <tr class="date"><td id="date0">Tanggal</td><td id="date1">Tanggal</td><td id="date2">Tanggal</td><td id="date3">Tanggal</td><td id="date4">Tanggal</td><td id="date5">Tanggal</td></tr></table>
 </main>
 <script type="module">
@@ -97,7 +97,7 @@ async function load(){
  }
  const total=previous+current;put("expiryDate",expiry);put("previousBalance",previous);put("currentBalance",current);put("totalEntitlement",total);put("currentEntitlement",current);put("simulatedBalance",Number((total-Number(r.jumlah_hari||0)).toFixed(2)));
  const travelRaw=r.kebijakan_hari_perjalanan;const hasTravel=travelRaw!==undefined&&travelRaw!==null&&travelRaw!=="";const travel=hasTravel?Number(travelRaw):0;put("travelPolicy",hasTravel?travel:"");put("workStart",r.tanggal_mulai_bekerja?fmt(r.tanggal_mulai_bekerja):(end&&hasTravel?fmt(addDays(end,travel)):""));
- const approvals=r.persetujuan||{},keys=["karyawan","atasan_langsung","pimpinan_divisi","hr","atasan_pimpinan_divisi","pimpinan_perusahaan"];keys.forEach((key,i)=>{const a=approvals[key]||{};put("sign"+i,a.nama||"");put("date"+i,a.tanggal?"Tanggal: "+fmt(a.tanggal):"Tanggal")});
+ const approvals=r.persetujuan||{},keys=["karyawan","atasan_langsung","pimpinan_divisi","hr","atasan_pimpinan_divisi","pimpinan_perusahaan"];keys.forEach((key,i)=>{const a=approvals[key]||{};put("sign"+i,i===0?(master.nama||master.nama_lengkap||e.nama||e.nama_lengkap||""):(a.nama||""));put("date"+i,i===0?(r.tanggal_pengajuan?"Tanggal: "+fmt(r.tanggal_pengajuan):"Tanggal"):(a.tanggal?"Tanggal: "+fmt(a.tanggal):"Tanggal"))});
 }
 $("printButton").addEventListener("click",()=>window.print());
 onAuthStateChanged(auth,async user=>{try{if(!user)throw Error("SESI_LOGIN_TIDAK_ADA");await load();document.title="Formulir "+(document.getElementById("docNumber").textContent||"Cuti")+" | WAINI-TERSUS"}catch(error){document.body.innerHTML='<div style="max-width:620px;margin:40px auto;padding:20px;font:14px Arial;background:#fff;border:1px solid #ddd;border-radius:12px"><b>Formulir belum dapat dibuka.</b><p>'+String(error.code||error.message||"error")+'</p><p>Kembali ke Dashboard, pastikan sesi login WAINI masih aktif, lalu buka ulang formulir.</p><button onclick="location.href=\'beranda.html\'">Kembali</button></div>'}});
