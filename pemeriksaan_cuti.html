@@ -36,7 +36,7 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$
 let currentNik="",currentRole="",profile={},requests=[],selected=null,scopeAssignments=[];
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function showMessage(t,type="success"){$("message").textContent=t;$("message").className="message show "+type}
-function parseDateValue(v){if(!v)return null;if(v&&typeof v.toDate==="function")v=v.toDate();if(v instanceof Date)return new Date(v.getFullYear(),v.getMonth(),v.getDate(),12);const s=String(v).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3],12);m=s.match(/^(\d{2})-(\d{2})-(\d{4})$/);if(m)return new Date(+m[3],+m[2]-1,+m[1],12);return null}
+function parseDateValue(v){if(!v)return null;if(v&&typeof v.toDate==="function")v=v.toDate();if(v instanceof Date)return new Date(v.getFullYear(),v.getMonth(),v.getDate(),12);const s=String(v).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/),y,mo,d;if(m){y=+m[1];mo=+m[2];d=+m[3]}else{m=s.match(/^(\d{2})-(\d{2})-(\d{4})$/);if(!m)return null;d=+m[1];mo=+m[2];y=+m[3]}const out=new Date(y,mo-1,d,12);return out.getFullYear()===y&&out.getMonth()===mo-1&&out.getDate()===d?out:null}
 function dateText(v){const d=parseDateValue(v);return d?String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear():"—"}
 function dateInputValue(v){const d=parseDateValue(v);return d?String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear():""}
 function dateTimestamp(v){const d=parseDateValue(v);return d?Timestamp.fromDate(d):null}
