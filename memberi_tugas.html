@@ -141,13 +141,13 @@ function buildScopePayload(recipient){
 }
 async function assignToEmployees(button){
  if(!selectedTask)return showMessage("Pilih master tugas terlebih dahulu.","error");
+ const recipients=[...selectedRecipients.values()];if(!recipients.length)return showMessage("Pilih minimal satu Admin/Petugas.","error");
+ if(isCutiTask()){const missing=recipients.filter(x=>x.role!=="petugas"||!x.scopeNiks.size);if(missing.length){showMessage("Lengkapi lingkup Pemeriksaan Cuti untuk: "+missing.map(x=>x.nama).join(", ")+". Tekan Atur lingkup pada setiap penerima.","error");return}}
  try{await verifyTaskDestination(selectedTask)}catch(error){
   const code=String(error.message||"");
   const reason=code==="HALAMAN_TUJUAN_KOSONG"?"halaman tujuan belum diisi":code==="HALAMAN_TUJUAN_TIDAK_VALID"?"nama file halaman tidak valid":code.startsWith("HALAMAN_TUJUAN_TIDAK_DITEMUKAN:")?"file "+code.split(":").slice(1).join(":")+" tidak ditemukan di hosting":code.startsWith("HALAMAN_TUJUAN_BUKAN_HTML:")?"file tujuan bukan halaman HTML":"halaman tujuan tidak dapat diperiksa";
   showMessage("TUGAS BELUM DIBERIKAN. "+reason+". Pastikan halaman pelaksanaan sudah tersedia di Hosting WAINI-TERSUS, lalu perbarui Halaman Tujuan pada Master Tugas.","error");return;
  }
- const recipients=[...selectedRecipients.values()];if(!recipients.length)return showMessage("Pilih minimal satu Admin/Petugas.","error");
- if(isCutiTask()){const missing=recipients.filter(x=>x.role!=="petugas"||!x.scopeNiks.size);if(missing.length){showMessage("Lengkapi lingkup Pemeriksaan Cuti untuk: "+missing.map(x=>x.nama).join(", ")+". Tekan Atur lingkup pada setiap penerima.","error");return}}
  const taskName=selectedTask.nama_tugas||"Tugas",summary=recipients.map(x=>x.nama+" ("+x.nik+")"+(isCutiTask()?" — "+x.scopeNiks.size+" NIK":"")).join("\n");
  if(!confirm("Berikan tugas \""+taskName+"\" kepada "+recipients.length+" penerima berikut?\n\n"+summary))return;
  button.disabled=true;const oldLabel=button.textContent;button.textContent="MENYIMPAN…";clearMessage();
