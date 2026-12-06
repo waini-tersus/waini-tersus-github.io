@@ -302,7 +302,7 @@ async function saveAdjustment(){
     tx.set(adjustmentRef,payload);return;
    }
    const freshSnapshots=await Promise.all(candidateRefs.map(item=>tx.get(item.ref)));
-   const rows=freshSnapshots.filter(s=>s.exists()).map((s,i)=>({id:candidateRefs[i].id,ref:candidateRefs[i].ref,...s.data()}));
+   const rows=freshSnapshots.map((s,i)=>s.exists()?({id:candidateRefs[i].id,ref:candidateRefs[i].ref,...s.data()}):null).filter(Boolean);
    const candidates=rows.filter(row=>{
     if(row.jenis_cuti!==type||!["aktif","active"].includes(String(row.status||"aktif").toLowerCase()))return false;
     const exp=parseLocalDate(row.tanggal_kedaluwarsa);if(exp&&exp<effectiveDate)return false;
