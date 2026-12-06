@@ -260,6 +260,7 @@ function updateAdjustmentPreview(){
  if(action==="tambah"){
   const info=currentCycleInfo(selectedEmployee,type,date);
   const suggested=type==="pp"?null:info.expiry;
+  if(!parseLocalDate($("adjustmentExpiry").value)&&suggested)$("adjustmentExpiry").value=localISODate(suggested);
   const expiry=parseLocalDate($("adjustmentExpiry").value);
   preview.innerHTML="<b>Penambahan "+escapeHtml(leaveNames[type])+"</b><br>Saldo saat ini untuk jenis cuti ini: <b>"+adjustmentEligibleRows(type,date).reduce((sum,row)=>sum+balanceRemaining(row),0)+" hari</b>.<br>"+(suggested?"Saran kedaluwarsa periode berjalan: "+escapeHtml(fmtDate(suggested))+". ":"")+(type==="pp"?"Cuti PP tidak memiliki siklus otomatis; tanggal kedaluwarsa ditentukan manual. ":"")+"Tanggal kedaluwarsa yang dipilih: <b>"+(expiry?escapeHtml(fmtDate(expiry)):"belum diisi")+"</b>.";
  }else{
@@ -318,7 +319,7 @@ async function saveAdjustment(){
     const used=numberValue(row.jumlah_terpakai??row.terpakai??row.saldo_terpakai)+take;
     const event={...eventBase,jumlah_diambil:take,saldo_sebelum:before,saldo_sesudah:after,alokasi_id:row.id};
     const history=Array.isArray(row.riwayat_penyesuaian)?row.riwayat_penyesuaian:[];
-    tx.update(row.ref,{saldo_sisa:after,jumlah_terpakai:used,status:after<=0.000001?"habis":"aktif",riwayat_penyesuaian:[...history,event],updated_at:serverTimestamp()});
+    tx.update(row.ref,{saldo_sisa:after,sisa_saldo:after,saldo_tersisa:after,jumlah_terpakai:used,terpakai:used,saldo_terpakai:used,status:after<=0.000001?"habis":"aktif",riwayat_penyesuaian:[...history,event],updated_at:serverTimestamp()});
     left=Number((left-take).toFixed(4));
    }
   });
