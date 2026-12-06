@@ -51,7 +51,14 @@ $("searchBtn").addEventListener("click",searchEmployees);$("employeeSearch").add
 onAuthStateChanged(auth,async user=>{
  const nik=sessionStorage.getItem("wt_nik"),savedRole=sessionStorage.getItem("wt_role");
  // Jangan langsung melempar pengguna ke login. Tampilkan penyebab sesi tidak terbaca.
- if(!user){document.body.style.visibility="visible";msg("Sesi Firebase belum terbaca pada halaman ini. Kembali ke Dashboard, pastikan login masih aktif, lalu buka kembali menu ini. (AUTH_USER_MISSING)","error");return}
+ if(!user){
+  let authStorage="tidak dapat diperiksa";
+  try{authStorage=localStorage.getItem("firebase:authUser:"+cfg.apiKey+":[DEFAULT]")!==null?"ADA":"TIDAK ADA"}catch(e){authStorage="AKSES DITOLAK"}
+  const origin=location.origin,referrer=document.referrer||"tidak tersedia";
+  document.body.style.visibility="visible";
+  msg("Sesi Firebase tidak ditemukan (AUTH_USER_MISSING). Diagnosis: Domain halaman: "+origin+" · Halaman sebelumnya: "+referrer+" · Data sesi Firebase di penyimpanan browser: "+authStorage+". Kirimkan teks diagnosis ini agar penyebab perpindahan sesi dapat dipastikan.","error");
+  return
+ }
  if(!nik){document.body.style.visibility="visible";msg("Identitas NIK tidak ditemukan pada sesi halaman ini. Silakan kembali ke Dashboard dan buka menu Manajemen Saldo Cuti dari sana. (WT_NIK_MISSING)","error");return}
  try{
   const snap=await getDoc(doc(db,"pengguna",nik));
