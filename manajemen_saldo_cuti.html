@@ -103,7 +103,22 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
   </section>
  </div>
  <div id="managementPPPane" class="tabpane">
-  <section class="panel"><div class="panel-head"><b>Saldo Cuti PP</b><p>Fitur input saldo Cuti PP akan dibuat pada tahap berikutnya.</p></div><div class="panel-body"><div class="empty">Menu ini disiapkan untuk pemberian saldo Cuti PP dan pengaturan tanggal kedaluwarsa oleh Super Admin.</div></div></section>
+  <section class="panel">
+   <div class="panel-head"><b>Input Saldo Cuti PP</b><p>Pemberian saldo Cuti PP dilakukan manual oleh Super Admin. Setiap pemberian menjadi alokasi tersendiri dengan tanggal kedaluwarsa yang ditentukan.</p></div>
+   <div class="panel-body">
+    <div id="ppEmployee" class="empty">Pilih karyawan pada tab Lihat Saldo terlebih dahulu.</div>
+    <div class="formgrid">
+     <div class="field"><label for="ppAmount">Jumlah saldo Cuti PP (hari)</label><input id="ppAmount" type="number" min="0.5" max="365" step="0.5" placeholder="Contoh: 3"><small>Masukkan jumlah hari yang diberikan.</small></div>
+     <div class="field"><label for="ppGrantDate">Tanggal pemberian</label><input id="ppGrantDate" type="date"><small>Tanggal saldo Cuti PP mulai berlaku.</small></div>
+     <div class="field"><label for="ppGrantExpiry">Tanggal kedaluwarsa</label><input id="ppGrantExpiry" type="date"><small>Wajib ditentukan oleh Super Admin. Saldo tidak otomatis diperpanjang.</small></div>
+     <div class="field full"><label for="ppGrantReason">Alasan / dasar pemberian</label><textarea id="ppGrantReason" rows="2" placeholder="Contoh: Cuti pernikahan berdasarkan ketentuan perusahaan. Wajib diisi."></textarea><small>Catatan menjadi dasar audit pemberian saldo.</small></div>
+    </div>
+    <div id="ppGrantPreview" class="preview">Pilih karyawan untuk melihat ringkasan pemberian Cuti PP.</div>
+    <div class="warning">Pemberian Cuti PP tidak mengubah saldo jenis cuti lain dan tidak mengikuti penambahan otomatis. Setiap pemberian disimpan sebagai alokasi baru. Saldo yang telah kedaluwarsa tidak dapat digunakan.</div>
+    <div id="ppGrantMessage" class="message" role="status" aria-live="polite"></div>
+    <div class="form-actions"><button class="btn" id="resetPPGrant" type="button">KOSONGKAN FORM</button><button class="btn red" id="savePPGrant" type="button">SIMPAN SALDO PP</button></div>
+   </div>
+  </section>
  </div>
  </div>
  <div id="historyPane" class="tabpane">
@@ -150,7 +165,8 @@ async function selectEmployee(employee){
  selectedEmployee=employee;selectedBalanceRows=[];
  $("migrationEmployee").textContent=employee.nama+" · NIK "+employee.nik+" · Sistem cuti: "+(employee.sistem_cuti||"belum diisi")+" · TMK: "+(employee.tmk||"belum diisi");
  $("adjustmentEmployee").textContent=employee.nama+" · NIK "+employee.nik+" · Sistem cuti: "+(employee.sistem_cuti||"belum diisi");
- updateMigrationPreview();updateAdjustmentPreview();
+ $("ppEmployee").textContent=employee.nama+" · NIK "+employee.nik;
+ updateMigrationPreview();updateAdjustmentPreview();updatePPGrantPreview();
  $("pickedEmployee").innerHTML="<b>"+escapeHtml(employee.nama)+"</b> · NIK "+escapeHtml(employee.nik)+" · "+escapeHtml(employee.departemen||"Departemen belum diisi")+" · Sistem cuti: "+escapeHtml(employee.sistem_cuti||"belum diisi");
  $("pickedEmployee").classList.add("show");
  $("employeeResults").querySelectorAll("[data-nik]").forEach(button=>button.classList.toggle("active",button.dataset.nik===employee.nik));
@@ -231,6 +247,45 @@ function updateMigrationPreview(){
 }
 function setMigrationMessage(message,type="info"){$("migrationMessage").textContent=message;$("migrationMessage").className="message show "+type}
 function setAdjustmentMessage(message,type="info"){$("adjustmentMessage").textContent=message;$("adjustmentMessage").className="message show "+type}
+function setPPGrantMessage(message,type="info"){$("ppGrantMessage").textContent=message;$("ppGrantMessage").className="message show "+type}
+function updatePPGrantPreview(){
+ const preview=$("ppGrantPreview");if(!preview)return;
+ if(!selectedEmployee){preview.textContent="Pilih karyawan pada tab Lihat Saldo terlebih dahulu.";return}
+ const amount=Number($("ppAmount").value),date=parseLocalDate($("ppGrantDate").value),expiry=parseLocalDate($("ppGrantExpiry").value);
+ const existing=selectedBalanceRows.filter(row=>row.jenis_cuti==="pp");
+ const active=existing.filter(row=>String(row.status||"aktif").toLowerCase()==="aktif"&&(!parseLocalDate(row.tanggal_kedaluwarsa)||parseLocalDate(row.tanggal_kedaluwarsa)>=parseLocalDate(localISODate())));
+ const total=active.reduce((sum,row)=>sum+balanceRemaining(row),0);
+ preview.innerHTML="<b>Ringkasan pemberian Cuti PP</b><br>Karyawan: "+escapeHtml(selectedEmployee.nama)+" · NIK "+escapeHtml(selectedEmployee.nik)+"<br>Saldo PP aktif saat ini: <b>"+total+" hari</b><br>Saldo yang akan diberikan: <b>"+(Number.isFinite(amount)&&amount>0?amount+" hari":"belum diisi")+"</b><br>Tanggal berlaku: "+(date?escapeHtml(fmtDate(date)):"belum diisi")+"<br>Tanggal kedaluwarsa: "+(expiry?escapeHtml(fmtDate(expiry)):"belum diisi")+"<br><span class='muted'>Total saldo PP setelah pemberian: "+(Number.isFinite(amount)&&amount>0?total+amount+" hari":"menunggu jumlah saldo")+"</span>";
+}
+async function savePPGrant(){
+ if(!selectedEmployee){setPPGrantMessage("Pilih karyawan terlebih dahulu pada tab Lihat Saldo.","error");return}
+ const amountRaw=$("ppAmount").value,amount=Number(amountRaw);
+ const dateStr=$("ppGrantDate").value||localISODate(),date=parseLocalDate(dateStr);
+ const expiry=parseLocalDate($("ppGrantExpiry").value),reason=$("ppGrantReason").value.trim();
+ if(amountRaw.trim()===""||!Number.isFinite(amount)||amount<=0||amount>365){setPPGrantMessage("Jumlah saldo wajib lebih dari 0 dan maksimal 365 hari.","error");return}
+ if(!date){setPPGrantMessage("Tanggal pemberian wajib diisi.","error");return}
+ if(!expiry){setPPGrantMessage("Tanggal kedaluwarsa wajib diisi.","error");return}
+ if(expiry<date){setPPGrantMessage("Tanggal kedaluwarsa tidak boleh sebelum tanggal pemberian.","error");return}
+ if(!reason){setPPGrantMessage("Alasan atau dasar pemberian wajib diisi.","error");return}
+ const btn=$("savePPGrant");btn.disabled=true;btn.textContent="MENYIMPAN...";
+ const id="PP_"+selectedEmployee.nik+"_"+Date.now();
+ const event={id,nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:"pp",tindakan:"pemberian",jumlah:amount,tanggal_berlaku:dateStr,tanggal_kedaluwarsa:localISODate(expiry),alasan:reason,dibuat_oleh:sessionStorage.getItem("wt_nik")||"",dibuat_oleh_nama:currentProfile?.nama||$("accountName").textContent,waktu_iso:new Date().toISOString()};
+ try{
+  const ref=doc(db,"saldo_cuti",id);
+  await runTransaction(db,async tx=>{
+   const existing=await tx.get(ref);
+   if(existing.exists())throw new Error("PP_GRANT_EXISTS");
+   tx.set(ref,{nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:"pp",sumber:"pemberian_pp_manual",jenis_transaksi:"pemberian",tanggal_mulai:dateStr,tanggal_kedaluwarsa:localISODate(expiry),hak_awal:amount,jumlah_terpakai:0,saldo_sisa:amount,status:"aktif",referensi:"Pemberian Cuti PP manual",catatan:reason,dibuat_oleh:event.dibuat_oleh,dibuat_oleh_nama:event.dibuat_oleh_nama,created_at:serverTimestamp(),updated_at:serverTimestamp(),riwayat_penyesuaian:[event]});
+  });
+  setPPGrantMessage("Saldo Cuti PP sebesar "+amount+" hari berhasil diberikan kepada "+selectedEmployee.nama+". Alokasi tersimpan terpisah dan tidak mengubah jenis cuti lain.","info");
+  $("ppAmount").value="";$("ppGrantReason").value="";
+  await loadBalances(selectedEmployee.nik);
+  updatePPGrantPreview();
+ }catch(error){
+  const msg=error.message==="PP_GRANT_EXISTS"?"Catatan pemberian dengan ID yang sama sudah ada.":error.code==="permission-denied"?"Firestore menolak penyimpanan (permission-denied). Periksa izin tulis Super Admin pada koleksi saldo_cuti.":"Pemberian saldo PP gagal disimpan: "+(error.code||error.message||"error");
+  setPPGrantMessage(msg,"error");
+ }finally{btn.disabled=false;btn.textContent="SIMPAN SALDO PP"}
+}
 function balanceRemaining(row){
  const raw=row.saldo_sisa??row.sisa_saldo??row.saldo_tersisa??row.saldo??row.saldo_akhir;
  if(raw!==undefined&&raw!==null&&raw!=="")return numberValue(raw);
@@ -357,6 +412,10 @@ function switchManagementTab(tab){
   $("adjustmentEmployee").textContent=selectedEmployee?selectedEmployee.nama+" · NIK "+selectedEmployee.nik+" · Sistem cuti: "+(selectedEmployee.sistem_cuti||"belum diisi"):"Pilih karyawan pada tab Lihat Saldo terlebih dahulu.";
   updateAdjustmentPreview();
  }
+ if(tab==="pp"){
+  $("ppEmployee").textContent=selectedEmployee?selectedEmployee.nama+" · NIK "+selectedEmployee.nik:"Pilih karyawan pada tab Lihat Saldo terlebih dahulu.";
+  updatePPGrantPreview();
+ }
 }
 async function saveMigration(){
  if(!selectedEmployee){setMigrationMessage("Pilih karyawan terlebih dahulu pada tab Lihat Saldo.","error");return}
@@ -399,8 +458,14 @@ $("adjustmentExpiry").addEventListener("change",updateAdjustmentPreview);
 $("adjustmentAmount").addEventListener("input",updateAdjustmentPreview);
 $("refreshAdjustment").addEventListener("click",()=>selectedEmployee?loadBalances(selectedEmployee.nik):updateAdjustmentPreview());
 $("saveAdjustment").addEventListener("click",saveAdjustment);
+$("ppAmount").addEventListener("input",updatePPGrantPreview);
+$("ppGrantDate").addEventListener("change",updatePPGrantPreview);
+$("ppGrantExpiry").addEventListener("change",updatePPGrantPreview);
+$("savePPGrant").addEventListener("click",savePPGrant);
+$("resetPPGrant").addEventListener("click",()=>{$("ppAmount").value="";$("ppGrantDate").value=localISODate();$("ppGrantExpiry").value="";$("ppGrantReason").value="";setPPGrantMessage("Form input saldo PP dikosongkan.");updatePPGrantPreview()});
 $("migrationDate").value=localISODate();
 $("adjustmentDate").value=localISODate();
+$("ppGrantDate").value=localISODate();
 $("searchBtn").addEventListener("click",searchEmployees);
 $("employeeSearch").addEventListener("keydown",event=>{if(event.key==="Enter")searchEmployees()});
 $("backBtn").addEventListener("click",()=>location.href="beranda.html");
