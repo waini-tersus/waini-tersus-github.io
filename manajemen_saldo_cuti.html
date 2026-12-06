@@ -1,468 +1,50 @@
-
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#c9000b">
-<title>WAINI-TERSUS | Manajemen Saldo Cuti</title>
-
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c9000b"><title>Manajemen Saldo Cuti | WAINI-TERSUS</title>
 <style>
-:root{
---red:#c9000b;
---navy:#17213b;
---muted:#687386;
---line:#f0dfe1;
---bg:#f8f7fa
-}
-*{box-sizing:border-box}
-body{
-margin:0;
-background:var(--bg);
-color:var(--navy);
-font-family:Inter,"Segoe UI",Arial,sans-serif;
-visibility:hidden
-}
-.topbar{
-min-height:68px;
-background:var(--red);
-color:#fff;
-display:flex;
-align-items:center;
-justify-content:space-between;
-gap:12px;
-padding:12px clamp(14px,3vw,34px)
-}
-.account{
-display:flex;
-align-items:center;
-gap:10px;
-text-align:right;
-font-size:11px
-}
-.account strong,.account small{display:block}
-.account small{color:#ffe5e7;margin-top:3px}
-.brand{display:flex;align-items:center;gap:11px}
-.mark{
-width:39px;height:39px;
-border:1px solid #ffffff80;
-border-radius:12px;
-display:grid;
-place-items:center;
-font-weight:900
-}
-.brand b{font-size:14px}
-.brand small{
-display:block;
-font-size:10px;
-color:#ffe5e7;
-margin-top:3px
-}
-.actions{display:flex;gap:8px}
-.btn{
-border:1px solid #ffffffa8;
-background:#fff;
-color:#a90009;
-border-radius:10px;
-padding:9px 13px;
-font-size:10px;
-font-weight:850;
-cursor:pointer
-}
-.btn:disabled{opacity:.6;cursor:wait}
-main{
-max-width:1150px;
-margin:auto;
-padding:clamp(14px,2.5vw,30px);
-min-height:calc(100vh - 120px)
-}
-.eyebrow{
-font-size:10px;
-font-weight:900;
-letter-spacing:1.1px;
-color:var(--red);
-text-transform:uppercase
-}
-h1{
-font-size:clamp(23px,3vw,32px);
-margin:5px 0;
-color:var(--navy)
-}
-.intro{
-font-size:12px;
-color:var(--muted);
-line-height:1.5;
-margin:0 0 18px
-}
-.tabs{
-display:flex;
-gap:8px;
-overflow-x:auto;
-padding:0 0 12px;
-margin-bottom:18px;
-border-bottom:1px solid #eadde0
-}
-.tab{
-white-space:nowrap;
-border:1px solid var(--line);
-background:#fff;
-color:#596579;
-border-radius:11px;
-padding:12px 16px;
-font-size:11px;
-font-weight:850;
-text-decoration:none
-}
-.tab.active{
-background:var(--red);
-border-color:var(--red);
-color:#fff;
-box-shadow:0 4px 10px #c9000b25
-}
-.panel{
-background:#fff;
-border:1px solid var(--line);
-border-radius:16px;
-padding:22px;
-box-shadow:0 5px 18px #17233d0d
-}
-.panel h2{font-size:15px;margin:0 0 8px}
-.panel p{
-font-size:12px;
-color:var(--muted);
-line-height:1.6;
-margin:0
-}
-.quick{
-display:grid;
-grid-template-columns:repeat(3,minmax(0,1fr));
-gap:12px;
-margin-top:17px
-}
-.quick a{
-display:block;
-padding:16px;
-border:1px solid var(--line);
-border-radius:12px;
-text-decoration:none;
-color:var(--navy);
-font-size:12px;
-font-weight:850;
-background:#fff
-}
-.quick small{
-display:block;
-font-size:10px;
-font-weight:500;
-color:var(--muted);
-margin-top:6px;
-line-height:1.5
-}
-.history{
-display:inline-flex;
-margin-top:16px;
-padding:11px 15px;
-background:#fff;
-border:1px solid #e8c7ca;
-border-radius:10px;
-color:var(--red);
-text-decoration:none;
-font-size:11px;
-font-weight:850
-}
-.footer{
-text-align:center;
-padding:14px;
-background:#f1eef5;
-color:#6b7280;
-font-size:10px
-}
-.footer b{color:var(--red)}
-
-@media(max-width:650px){
-.topbar{
-min-height:60px;
-padding:10px 12px;
-flex-wrap:wrap
-}
-.brand b{font-size:12px}
-.brand small{font-size:9px}
-.mark{width:34px;height:34px}
-.account{
-gap:7px;
-font-size:10px
-}
-.btn{padding:8px 10px;font-size:9px}
-main{padding:15px 12px 22px}
-.tabs{gap:6px;margin-bottom:13px}
-.tab{padding:10px 12px;font-size:10px}
-.quick{grid-template-columns:1fr}
-.panel{padding:16px}
-}
+:root{--red:#c9000b;--navy:#17213b;--muted:#687386;--line:#f0dfe1;--bg:#f7f7fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font-family:Inter,"Segoe UI",Arial,sans-serif;visibility:hidden}
+.top{background:var(--red);color:#fff;padding:13px clamp(13px,3vw,30px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}.mark{width:38px;height:38px;border:1px solid #ffffff90;border-radius:11px;display:grid;place-items:center;font-weight:900}.brand b{font-size:14px}.brand small{display:block;color:#ffe5e7;font-size:10px;margin-top:3px}
+.account{display:flex;align-items:center;gap:9px;text-align:right;font-size:11px}.account strong,.account small{display:block}.account small{color:#ffe5e7;margin-top:3px}
+button{font:inherit;cursor:pointer}.btn{border:1px solid #ffffffa8;background:#fff;color:#a90009;border-radius:10px;padding:9px 12px;font-size:10px;font-weight:850}.btn:disabled{opacity:.55;cursor:wait}
+main{width:min(100% - 28px,1120px);margin:24px auto 35px}.eyebrow{font-size:10px;letter-spacing:1px;font-weight:900;color:var(--red)}h1{font-size:clamp(24px,4vw,34px);margin:6px 0;color:var(--navy)}.intro{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 18px #17233d0b;margin-top:14px;overflow:hidden}.cardhead{padding:17px 19px;border-bottom:1px solid #f1eaeb}.cardhead b{font-size:13px}.cardhead p{font-size:11px;color:var(--muted);margin:5px 0 0;line-height:1.5}.body{padding:17px 19px}
+.searchrow{display:flex;gap:9px}.searchrow input{min-width:0;flex:1;height:43px;border:1px solid #dfe3e9;border-radius:10px;padding:0 12px;font-size:13px;outline:none}.searchrow input:focus{border-color:var(--red);box-shadow:0 0 0 3px #c9000b12}.btn.red{background:var(--red);color:#fff;border-color:var(--red);padding:0 20px}
+.results{display:grid;gap:7px;margin-top:12px}.employee{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px;border:1px solid #eee5e6;background:#fff;border-radius:10px;color:var(--navy)}.employee:hover,.employee.active{border-color:#d98b90;background:#fff9f9}.employee b{font-size:11px}.employee small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.empty{padding:18px;text-align:center;color:var(--muted);font-size:11px;line-height:1.5}
+.picked{display:none;background:#f0fbf5;border:1px solid #ccebd9;border-radius:10px;padding:12px;margin-top:12px;font-size:11px;color:#176444}.picked.show{display:block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:14px}.stat{border:1px solid #eee5e6;border-radius:11px;padding:12px}.stat small{display:block;color:var(--muted);font-size:9px}.stat b{display:block;font-size:20px;margin-top:5px;color:var(--navy)}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #f0edf0;font-size:10px}th{background:#fff8f8;color:#7b2630;font-size:9px;text-transform:uppercase}td strong{display:block;font-size:10px}td small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.message{display:none;margin-top:12px;padding:11px 13px;border-radius:10px;font-size:11px;line-height:1.5}.message.show{display:block}.message.error{background:#fff0f0;color:#9a1019;border:1px solid #f1c5c8}.message.info{background:#f0f5ff;color:#284b83;border:1px solid #d5e1f5}
+.footer{text-align:center;padding:15px;background:#f0edf3;color:#6b7280;font-size:10px}.footer b{color:var(--red)}
+@media(max-width:650px){.top{padding:10px 12px}.brand b{font-size:12px}.brand small{font-size:9px}.mark{width:34px;height:34px}.account{font-size:10px}.btn{padding:8px 9px;font-size:9px}main{width:calc(100% - 22px);margin:16px auto 25px}.body{padding:13px}.cardhead{padding:14px}.searchrow{flex-direction:column}.searchrow .btn{height:40px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat b{font-size:18px}}
 </style>
 </head>
-
 <body>
-<div class="app">
-
-<header class="topbar">
-<div class="brand">
-<div class="mark">WT</div>
-<div>
-<b>WAINI-TERSUS</b>
-<small>Wadah Informasi Internal · Terminal Khusus</small>
-</div>
-</div>
-
-<div class="account">
-<div>
-<strong id="accountName">Memeriksa akun...</strong>
-<small id="accountRole">Super Admin</small>
-</div>
-<button class="btn" id="backBtn" type="button">
-← DASHBOARD
-</button>
-<button class="btn" id="logoutBtn" type="button">
-KELUAR
-</button>
-</div>
-</header>
-
+<header class="top"><div class="brand"><div class="mark">WT</div><div><b>WAINI-TERSUS</b><small>Wadah Informasi Internal · Terminal Khusus</small></div></div><div class="account"><div><strong id="accountName">Memeriksa akun...</strong><small>Super Admin</small></div><button class="btn" id="backBtn">← DASHBOARD</button><button class="btn" id="logoutBtn">KELUAR</button></div></header>
 <main>
-<div class="eyebrow">MENU SUPER ADMIN</div>
-
-<h1>Manajemen Saldo Cuti</h1>
-
-<p class="intro">
-Kelola tiga kelompok saldo cuti karyawan dan pantau
-seluruh transaksi melalui riwayat tersendiri.
-</p>
-
-<nav class="tabs" aria-label="Tab Manajemen Saldo Cuti">
-
-<a class="tab" href="migrasi_saldo_cuti.html">
-1. MIGRASI SALDO
-</a>
-
-<a class="tab" href="penyesuaian_saldo_cuti.html">
-2. PENYESUAIAN SALDO
-</a>
-
-<a class="tab" href="saldo_cuti_pp.html">
-3. SALDO CUTI PP
-</a>
-
-</nav>
-
-<section class="panel">
-
-<h2>Pusat Pengelolaan Saldo Cuti</h2>
-
-<p>
-Pilih tab untuk membuka halaman pengelolaan terkait.
-Setiap halaman berdiri sendiri, menggunakan pencarian
-karyawan berdasarkan nama/NIK, dan terhubung langsung
-dengan data saldo serta riwayat transaksi.
-</p>
-
-<div class="quick">
-
-<a href="migrasi_saldo_cuti.html">
-Migrasi Saldo
-<small>
-Memasukkan saldo awal karyawan sebelum penggunaan sistem.
-</small>
-</a>
-
-<a href="penyesuaian_saldo_cuti.html">
-Penyesuaian Saldo
-<small>
-Menambah atau mengurangi saldo dengan alasan
-dan audit transaksi.
-</small>
-</a>
-
-<a href="saldo_cuti_pp.html">
-Saldo Cuti PP
-<small>
-Menetapkan hak PP, tanggal mulai,
-dan tanggal kedaluwarsa.
-</small>
-</a>
-
-</div>
-
-<a class="history" href="riwayat_saldo_cuti.html">
-↗ BUKA RIWAYAT TRANSAKSI SALDO CUTI
-</a>
-
-</section>
-</main>
-
-<footer class="footer">
-© WAINI-TERSUS · Created by Buheti ·
-<b>TOGETHER STRONGER</b>
-</footer>
-
-</div>
-
+<div class="eyebrow">MENU SUPER ADMIN / PENGELOLAAN CUTI</div><h1>Manajemen Saldo Cuti</h1><p class="intro">Pusat untuk mencari karyawan dan melihat rincian saldo cuti yang tercatat di sistem. Tahap ini hanya menampilkan data; fungsi migrasi dan penyesuaian akan dibuat terpisah setelah halaman dasar berjalan baik.</p>
+<section class="card"><div class="cardhead"><b>1. Cari Karyawan</b><p>Masukkan minimal 2 karakter nama atau NIK karyawan aktif.</p></div><div class="body"><div class="searchrow"><input id="employeeSearch" type="search" placeholder="Ketik nama atau NIK..." autocomplete="off"><button class="btn red" id="searchBtn">CARI KARYAWAN</button></div><div id="employeeResults" class="results"><div class="empty">Masukkan nama atau NIK untuk memulai pencarian.</div></div><div id="pickedEmployee" class="picked"></div><div id="message" class="message"></div></div></section>
+<section class="card"><div class="cardhead"><b>2. Rincian Saldo Cuti</b><p>Saldo ditampilkan berdasarkan data pada koleksi saldo_cuti. Belum ada perubahan data yang dilakukan dari halaman ini.</p></div><div class="body"><div id="balanceSummary" class="empty">Pilih karyawan untuk melihat saldo cutinya.</div><div class="tablewrap"><table><thead><tr><th>Jenis Cuti</th><th>Periode</th><th>Hak Awal</th><th>Terpakai</th><th>Sisa Saldo</th><th>Kedaluwarsa</th><th>Status</th></tr></thead><tbody id="balanceRows"><tr><td colspan="7" class="empty">Belum ada karyawan dipilih.</td></tr></tbody></table></div></div></section>
+</main><footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer>
 <script type="module">
-
-import {
-initializeApp,
-getApps
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {
-getAuth,
-onAuthStateChanged,
-signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-import {
-getFirestore,
-doc,
-getDoc
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const $ = id => document.getElementById(id);
-
-const cfg = {
-apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrl-O-54zWU",
-authDomain:"waini-tersus.firebaseapp.com",
-projectId:"waini-tersus",
-storageBucket:"waini-tersus.firebasestorage.app",
-messagingSenderId:"622989686247",
-appId:"1:622989686247:web:3419221bbf3bbccef2b942"
-};
-
-// Gunakan instance Firebase yang sudah ada.
-const app = getApps().length
-? getApps()[0]
-: initializeApp(cfg);
-
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-let checking = false;
-let leaving = false;
-
-// Navigasi dashboard
-$("backBtn").addEventListener("click",()=>{
-location.href="beranda.html";
-});
-
-// Keluar
-$("logoutBtn").addEventListener("click",async()=>{
-if(leaving)return;
-
-leaving=true;
-$("logoutBtn").disabled=true;
-
-try{
-await signOut(auth);
-sessionStorage.removeItem("wt_nik");
-sessionStorage.removeItem("wt_role");
-location.replace("index.html");
-}catch(error){
-leaving=false;
-$("logoutBtn").disabled=false;
-alert("Gagal keluar: "+error.message);
-}
-});
-
-// Pemeriksaan akun dan hak akses
-onAuthStateChanged(auth,async user=>{
-
-if(checking || leaving)return;
-checking=true;
-
-const nik=sessionStorage.getItem("wt_nik");
-const role=sessionStorage.getItem("wt_role");
-
-try{
-
-// Pemeriksaan sesi
-if(!user || !nik || role!=="super_admin"){
-if(user){
-await signOut(auth).catch(()=>{});
-}
-location.replace("index.html");
-return;
-}
-
-// Ambil profil Firestore
-const profileRef=doc(db,"pengguna",nik);
-const snap=await getDoc(profileRef);
-
-if(!snap.exists()){
-throw new Error("Profil pengguna tidak ditemukan.");
-}
-
-const p=snap.data();
-
-const roles=Array.isArray(p.roles)
-?p.roles:[];
-
-// Verifikasi identitas dan status
-if(p.uid_auth!==user.uid){
-throw new Error("UID akun tidak sesuai dengan profil.");
-}
-
-if(p.status!=="aktif"){
-throw new Error("Status akun tidak aktif.");
-}
-
-// Verifikasi hak akses Super Admin
-const isSuperAdmin=
-roles.includes("super_admin") ||
-p.role==="super_admin";
-
-if(!isSuperAdmin || role!=="super_admin"){
-throw new Error("Akses khusus Super Admin.");
-}
-
-// Tampilkan identitas
-$("accountName").textContent=
-p.nama || "Pengguna WAINI";
-
-$("accountRole").textContent="Super Admin";
-
-// Tampilkan halaman setelah seluruh pemeriksaan berhasil
-document.body.style.visibility="visible";
-
-}catch(error){
-
-console.error("WAINI SALDO CUTI AUTH:",error);
-
-// Jangan mengakhiri sesi atau melempar pengguna ke index hanya karena
-// Firestore gagal dibaca. Tampilkan diagnosis agar masalah Rules/jaringan
-// dapat diperbaiki tanpa membuat pengguna login berulang kali.
-const message = error.code==="permission-denied"
- ? "Firestore menolak pembacaan profil pengguna/"+(nik||"(NIK tidak tersedia)")+". Periksa Firebase Security Rules pada koleksi pengguna."
- : (error.code==="unavailable" || error.code==="network-request-failed")
- ? "Koneksi ke Firebase sedang tidak tersedia. Periksa jaringan lalu muat ulang halaman."
- : (error.message || "Pemeriksaan akun gagal.");
-
-document.body.style.visibility="visible";
-const main=document.querySelector("main");
-if(main){
- main.innerHTML=`
-  <section class="panel" style="max-width:720px;margin:35px auto;border-color:#e8b8bc">
-   <h2 style="color:#a90009">Akses Manajemen Saldo belum dapat diverifikasi</h2>
-   <p style="margin:10px 0 16px;line-height:1.6">${message}</p>
-   <p style="margin-bottom:16px">Sesi login tidak dihapus. Setelah koneksi atau izin Firestore diperbaiki, tekan Muat Ulang.</p>
-   <button class="btn" type="button" onclick="location.reload()">MUAT ULANG</button>
-   <button class="btn" type="button" onclick="location.href='beranda.html'">KEMBALI KE DASHBOARD</button>
-  </section>`;
-}
-
-}finally{
-checking=false;
-}
-
-});
-
-</script>
-</body>
-</html>
+import{initializeApp,getApps}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,getDoc,collection,getDocs,query,orderBy,startAt,endAt,limit,documentId,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrl-O-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
+const app=getApps().length?getApps()[0]:initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let selected=null,busy=false;
+const labels={lokal:"Cuti Lokal",roster:"Cuti Roster",masa_kerja:"Cuti Masa Kerja",pp:"Cuti PP"};
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function msg(t,type="info"){$("message").textContent=t;$("message").className="message show "+type}
+function date(v){if(!v)return"—";if(v?.toDate)v=v.toDate();const d=typeof v==="string"?new Date(v+"T00:00:00"):new Date(v);return Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"short",year:"numeric"}).format(d)}
+function num(v){const n=Number(v);return Number.isFinite(n)?n:0}
+function renderBalances(rows){$("balanceRows").innerHTML=rows.length?rows.map(x=>{const initial=num(x.saldo_awal??x.hak_awal??x.jumlah_awal),used=num(x.terpakai??x.saldo_terpakai),remaining=num(x.sisa_saldo??x.saldo??x.saldo_akhir??x.saldo_tersisa);return'<tr><td><strong>'+esc(labels[x.jenis_cuti]||x.jenis_cuti||"—")+'</strong><small>'+esc(x.id||"")+'</small></td><td>'+esc(x.periode||x.tahun||"—")+'</td><td>'+initial+'</td><td>'+used+'</td><td><strong>'+remaining+'</strong></td><td>'+esc(date(x.tanggal_kedaluwarsa))+'</td><td>'+esc(x.status||"Aktif")+'</td></tr>'}).join(""):'<tr><td colspan="7" class="empty">Belum ada data saldo untuk karyawan ini.</td></tr>';$("balanceSummary").textContent="Ditemukan "+rows.length+" catatan saldo cuti."}
+async function loadBalances(nik){$("balanceRows").innerHTML='<tr><td colspan="7" class="empty">Memuat saldo...</td></tr>';try{const snap=await getDocs(query(collection(db,"saldo_cuti"),where("nik","==",nik)));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.tanggal_kedaluwarsa||"").localeCompare(String(b.tanggal_kedaluwarsa||"")));renderBalances(rows)}catch(e){$("balanceSummary").textContent="Saldo tidak dapat dimuat.";$("balanceRows").innerHTML='<tr><td colspan="7" class="empty">Pembacaan saldo gagal. Kode: '+esc(e.code||e.message||"error")+'. Periksa Firestore Rules koleksi saldo_cuti.</td></tr>'}}
+async function searchEmployees(){const term=$("employeeSearch").value.trim();if(term.length<2){$("employeeResults").innerHTML='<div class="empty">Masukkan minimal 2 karakter nama atau NIK.</div>';return}if(busy)return;busy=true;$("searchBtn").disabled=true;$("employeeResults").innerHTML='<div class="empty">Mencari karyawan...</div>';try{const numeric=/^\d+$/.test(term);const q=numeric?query(collection(db,"data_karyawan"),orderBy(documentId()),startAt(term),endAt(term+"\uf8ff"),limit(40)):query(collection(db,"data_karyawan"),orderBy("nama"),startAt(term),endAt(term+"\uf8ff"),limit(40));const snap=await getDocs(q);const rows=snap.docs.map(d=>({nik:d.id,nama:d.data().nama||d.data().nama_lengkap||"",departemen:d.data().departemen||"",jabatan:d.data().jabatan||"",sistem_cuti:d.data().sistem_cuti||"",status_karyawan:d.data().status_karyawan||"aktif"})).filter(e=>e.status_karyawan==="aktif"&&(numeric?e.nik.startsWith(term):e.nama.toLocaleLowerCase("id").startsWith(term.toLocaleLowerCase("id"))));$("employeeResults").innerHTML=rows.length?rows.map(e=>'<button class="employee" type="button" data-nik="'+esc(e.nik)+'"><span><b>'+esc(e.nama)+'</b><small>NIK '+esc(e.nik)+' · '+esc(e.departemen||"—")+' · '+esc(e.jabatan||"—")+'</small></span><b>PILIH →</b></button>').join(""):'<div class="empty">Tidak ditemukan karyawan aktif.</div>';$("employeeResults").querySelectorAll("[data-nik]").forEach(b=>b.addEventListener("click",()=>selectEmployee(rows.find(e=>e.nik===b.dataset.nik))))}catch(e){$("employeeResults").innerHTML='<div class="empty">Pencarian gagal. Kode: '+esc(e.code||e.message||"error")+'. Periksa Firestore Rules koleksi data_karyawan.</div>'}finally{busy=false;$("searchBtn").disabled=false}}
+async function selectEmployee(e){selected=e;$("pickedEmployee").innerHTML="<b>"+esc(e.nama)+"</b> · NIK "+esc(e.nik)+" · "+esc(e.departemen||"Departemen belum diisi")+" · Sistem cuti: "+esc(e.sistem_cuti||"belum diisi");$("pickedEmployee").classList.add("show");$("employeeResults").querySelectorAll("[data-nik]").forEach(b=>b.classList.toggle("active",b.dataset.nik===e.nik));await loadBalances(e.nik)}
+$("searchBtn").addEventListener("click",searchEmployees);$("employeeSearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchEmployees()});$("backBtn").addEventListener("click",()=>location.href="beranda.html");$("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth);sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}catch(e){msg("Gagal keluar: "+(e.code||e.message),"error")}});
+onAuthStateChanged(auth,async user=>{const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");if(!user||!nik||role!=="super_admin"){location.replace("index.html");return}try{const snap=await getDoc(doc(db,"pengguna",nik));if(!snap.exists())throw Error("PROFILE_MISSING");const p=snap.data(),roles=Array.isArray(p.roles)?p.roles:[];if(p.uid_auth!==user.uid||p.status!=="aktif"||(!roles.includes("super_admin")&&p.role!=="super_admin"))throw Error("ACCESS_DENIED");$("accountName").textContent=p.nama||"Super Admin";document.body.style.visibility="visible"}catch(e){document.body.style.visibility="visible";msg(e.code==="permission-denied"?"Firestore menolak pembacaan profil pengguna. Periksa Rules koleksi pengguna.":"Verifikasi akun gagal. Kode: "+(e.code||e.message||"error"),"error")}});
+</script></body></html>
