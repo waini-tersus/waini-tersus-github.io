@@ -37,9 +37,9 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
  <div class="eyebrow">Menu Super Admin / Pengelolaan Cuti</div>
  <h1>Manajemen Saldo Cuti</h1>
  <p class="intro">Cari karyawan berdasarkan nama atau NIK, lihat saldo, dan lakukan migrasi saldo manual per jenis cuti.</p>
- <div class="tabs" role="tablist" aria-label="Menu saldo cuti">
+ <div class="tabs" role="tablist" aria-label="Menu utama saldo cuti">
   <button class="tab active" id="tabView" type="button" role="tab" aria-selected="true">LIHAT SALDO</button>
-  <button class="tab" id="tabMigration" type="button" role="tab" aria-selected="false">MIGRASI SALDO</button>
+  <button class="tab" id="tabHistory" type="button" role="tab" aria-selected="false">RIWAYAT</button>
  </div>
  <div id="viewPane" class="tabpane active">
  <section class="panel">
@@ -58,8 +58,12 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
    <div class="tablewrap"><table><thead><tr><th>Jenis Cuti</th><th>Periode</th><th>Hak Awal</th><th>Terpakai</th><th>Sisa Saldo</th><th>Kedaluwarsa</th><th>Status</th></tr></thead><tbody id="balanceRows"><tr><td colspan="7" class="empty">Belum ada karyawan dipilih.</td></tr></tbody></table></div>
   </div>
  </section>
+ <div class="tabs subtabs" role="tablist" aria-label="Pengelolaan saldo cuti">
+  <button class="tab active" id="tabMigration" type="button" role="tab" aria-selected="true">MIGRASI SALDO</button>
+  <button class="tab" id="tabAdjustment" type="button" role="tab" aria-selected="false">PENYESUAIAN SALDO</button>
+  <button class="tab" id="tabPP" type="button" role="tab" aria-selected="false">INPUT SALDO CUTI PP</button>
  </div>
- <div id="migrationPane" class="tabpane">
+ <div id="managementMigrationPane" class="tabpane active">
   <section class="panel">
    <div class="panel-head"><b>Migrasi Saldo Manual per Jenis Cuti</b><p>Pilih karyawan terlebih dahulu. Sistem membaca TMK dan sistem cuti dari data_karyawan, lalu menghitung siklus sampai tanggal migrasi.</p></div>
    <div class="panel-body">
@@ -77,6 +81,16 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
     <div class="form-actions"><button class="btn" id="refreshPreview" type="button">HITUNG ULANG</button><button class="btn red" id="saveMigration" type="button">SIMPAN MIGRASI</button></div>
    </div>
   </section>
+ </div>
+ <div id="managementAdjustmentPane" class="tabpane">
+  <section class="panel"><div class="panel-head"><b>Penyesuaian Saldo</b><p>Fitur penyesuaian saldo akan dibuat pada tahap berikutnya.</p></div><div class="panel-body"><div class="empty">Menu ini disiapkan untuk pencatatan koreksi atau penyesuaian saldo oleh Super Admin.</div></div></section>
+ </div>
+ <div id="managementPPPane" class="tabpane">
+  <section class="panel"><div class="panel-head"><b>Input Saldo Cuti PP</b><p>Fitur input saldo Cuti PP akan dibuat pada tahap berikutnya.</p></div><div class="panel-body"><div class="empty">Menu ini disiapkan untuk pemberian saldo Cuti PP dan pengaturan tanggal kedaluwarsa oleh Super Admin.</div></div></section>
+ </div>
+ </div>
+ <div id="historyPane" class="tabpane">
+  <section class="panel"><div class="panel-head"><b>Riwayat Saldo Cuti</b><p>Riwayat migrasi, penyesuaian, pemberian saldo PP, dan perubahan saldo akan ditampilkan di sini.</p></div><div class="panel-body"><div class="empty">Tab Riwayat disiapkan. Pencatatan dan tampilan riwayat akan dibuat setelah struktur pengelolaan saldo selesai.</div></div></section>
  </div>
 </main>
 <footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer>
@@ -199,7 +213,25 @@ function updateMigrationPreview(){
 }
 function setMigrationMessage(message,type="info"){$("migrationMessage").textContent=message;$("migrationMessage").className="message show "+type}
 function switchTab(tab){
- const view=tab==="view";$("tabView").classList.toggle("active",view);$("tabMigration").classList.toggle("active",!view);$("viewPane").classList.toggle("active",view);$("migrationPane").classList.toggle("active",!view);$("tabView").setAttribute("aria-selected",String(view));$("tabMigration").setAttribute("aria-selected",String(!view));if(!view){$("migrationEmployee").textContent=selectedEmployee?selectedEmployee.nama+" · NIK "+selectedEmployee.nik:"Pilih karyawan pada tab Lihat Saldo terlebih dahulu.";updateMigrationPreview()}
+ const view=tab==="view";
+ $("tabView").classList.toggle("active",view);$("tabHistory").classList.toggle("active",!view);
+ $("viewPane").classList.toggle("active",view);$("historyPane").classList.toggle("active",!view);
+ $("tabView").setAttribute("aria-selected",String(view));$("tabHistory").setAttribute("aria-selected",String(!view));
+ if(view){switchManagementTab("migration")}
+}
+function switchManagementTab(tab){
+ const items=[
+  ["migration","tabMigration","managementMigrationPane"],
+  ["adjustment","tabAdjustment","managementAdjustmentPane"],
+  ["pp","tabPP","managementPPPane"]
+ ];
+ for(const [key,buttonId,paneId] of items){
+  const active=key===tab;$(buttonId).classList.toggle("active",active);$(buttonId).setAttribute("aria-selected",String(active));$(paneId).classList.toggle("active",active);
+ }
+ if(tab==="migration"){
+  $("migrationEmployee").textContent=selectedEmployee?selectedEmployee.nama+" · NIK "+selectedEmployee.nik:"Pilih karyawan pada tab Lihat Saldo terlebih dahulu.";
+  updateMigrationPreview();
+ }
 }
 async function saveMigration(){
  if(!selectedEmployee){setMigrationMessage("Pilih karyawan terlebih dahulu pada tab Lihat Saldo.","error");return}
@@ -227,7 +259,10 @@ async function saveMigration(){
  }finally{btn.disabled=false;btn.textContent="SIMPAN MIGRASI"}
 }
 $("tabView").addEventListener("click",()=>switchTab("view"));
-$("tabMigration").addEventListener("click",()=>switchTab("migration"));
+$("tabHistory").addEventListener("click",()=>switchTab("history"));
+$("tabMigration").addEventListener("click",()=>switchManagementTab("migration"));
+$("tabAdjustment").addEventListener("click",()=>switchManagementTab("adjustment"));
+$("tabPP").addEventListener("click",()=>switchManagementTab("pp"));
 $("migrationType").addEventListener("change",updateMigrationPreview);
 $("refreshPreview").addEventListener("click",updateMigrationPreview);
 $("saveMigration").addEventListener("click",saveMigration);
