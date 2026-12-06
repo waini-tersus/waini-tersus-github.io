@@ -232,7 +232,7 @@ $("migrationType").addEventListener("change",updateMigrationPreview);
 $("refreshPreview").addEventListener("click",updateMigrationPreview);
 $("saveMigration").addEventListener("click",saveMigration);
 $("migrationDate").value=localISODate();
-\n$("searchBtn").addEventListener("click",searchEmployees);
+$("searchBtn").addEventListener("click",searchEmployees);
 $("employeeSearch").addEventListener("keydown",event=>{if(event.key==="Enter")searchEmployees()});
 $("backBtn").addEventListener("click",()=>location.href="beranda.html");
 $("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
