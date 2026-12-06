@@ -120,6 +120,56 @@ function buildScopePayload(role){
  const n=[...scopeNiks.keys()];if(!n.length)throw Error("LINGKUP_NIK_KOSONG");
  return{lingkup_tipe:"perorangan",lingkup_departemen:"",lingkup_shift:"",lingkup_nik:n};
 }
+async function assignToEmployee(nik,role,button){
+ if(!selectedTask){showMessage("Pilih master tugas terlebih dahulu.","error");return}
+ if(!selectedRecipient){showMessage("Pilih Petugas/Admin terlebih dahulu.","error");return}
+ if(!["admin","petugas"].includes(role)){showMessage("Peran tugas tidak valid.","error");return}
+ if(isCutiTask()&&role!=="petugas"){showMessage("Pemeriksaan Cuti hanya dapat diberikan kepada Petugas.","error");return}
+ if(isCutiTask()&&!scopeNiks.size){showMessage("Tentukan lingkup dan pilih minimal satu karyawan terlebih dahulu.","error");return}
+ const name=selectedRecipient.nama||nik,taskName=selectedTask.nama_tugas||"Tugas";
+ const scopeCount=scopeNiks.size;
+ const confirmText=isCutiTask()
+  ?"Berikan tugas \""+taskName+"\" kepada "+name+" sebagai Petugas dengan lingkup "+scopeCount+" karyawan?"
+  :"Berikan tugas \""+taskName+"\" kepada "+name+" sebagai "+(roleLabels[role]||role)+"?";
+ if(!confirm(confirmText))return;
+ button.disabled=true;const oldLabel=button.textContent;button.textContent="MENYIMPAN…";clearMessage();
+ try{
+  let scopePayload={},accessRef=null,accessPayload=null;
+  const assignmentId=selectedTask.id+"__"+nik;
+  const assignmentRef=doc(db,"penugasan_karyawan",assignmentId);
+  const historyRef=doc(collection(db,"riwayat_penugasan"));
+  if(isCutiTask()){
+   scopePayload=buildScopePayload(role);
+   const employeeProfile=await getDoc(doc(db,"pengguna",nik));
+   if(!employeeProfile.exists()||!employeeProfile.data().uid_auth)throw Error("AKUN_PETUGAS_TIDAK_TERHUBUNG");
+   const uid=employeeProfile.data().uid_auth;
+   accessRef=doc(db,"akses_pemeriksaan_cuti",uid);
+   accessPayload={uid_auth:uid,nik,role_tugas:role,penugasan_id:assignmentId,menu_id:selectedTask.id,aktif:true,...scopePayload,updated_at:serverTimestamp(),diperbarui_oleh:currentNik};
+  }
+  await runTransaction(db,async tx=>{
+   const old=await tx.get(assignmentRef);
+   if(old.exists()&&old.data().aktif===true)throw Error("TUGAS_SUDAH_AKTIF");
+   const payload={nik,nama_karyawan:name,role_tugas:role,menu_id:selectedTask.id,nama_tugas:taskName,halaman_tujuan:selectedTask.halaman_tujuan||"",...scopePayload,aktif:true,assigned_by:currentNik,updated_at:serverTimestamp(),dicabut_at:null,dicabut_oleh:null};
+   if(old.exists())tx.update(assignmentRef,payload);else tx.set(assignmentRef,{...payload,created_at:serverTimestamp()});
+   tx.set(historyRef,{penugasan_id:assignmentId,nik,nama_karyawan:name,role_tugas:role,menu_id:selectedTask.id,nama_tugas:taskName,lingkup_tipe:scopePayload.lingkup_tipe||"",lingkup_departemen:scopePayload.lingkup_departemen||"",lingkup_shift:scopePayload.lingkup_shift||"",lingkup_nik:scopePayload.lingkup_nik||[],aksi:"DIBERIKAN",oleh:currentNik,created_at:serverTimestamp()});
+   if(accessRef&&accessPayload)tx.set(accessRef,accessPayload);
+  });
+  const detail=isCutiTask()?" dengan lingkup "+scopeCount+" karyawan (NIK unik)":"";
+  showMessage("BERHASIL. Tugas \""+taskName+"\" berhasil diberikan kepada "+name+" ("+nik+") sebagai "+(roleLabels[role]||role)+detail+". Riwayat tersimpan di Tab 3.","success");
+  selectedRecipient=null;scopeNiks.clear();
+  $("selectedRecipientInfo").textContent="Penugasan berhasil disimpan. Pilih Petugas/Admin berikutnya.";
+  $("scopeBuilder").hidden=true;$("scopeSelectedCount").textContent="0 karyawan dipilih";
+  $("scopeSelectedSummary").textContent="Belum ada karyawan dipilih.";
+ }catch(error){
+  const messages={
+   TUGAS_SUDAH_AKTIF:"Petugas tersebut sudah memiliki penugasan aktif untuk tugas ini. Tidak ada penugasan ganda yang dibuat.",
+   AKUN_PETUGAS_TIDAK_TERHUBUNG:"Akun Petugas belum terhubung dengan profil pengguna. Periksa uid_auth pada dokumen pengguna.",
+   PEMERIKSAAN_HANYA_PETUGAS:"Tugas Pemeriksaan Cuti hanya dapat diberikan kepada Petugas.",
+   LINGKUP_NIK_KOSONG:"Pilih minimal satu karyawan untuk lingkup Pemeriksaan Cuti."
+  };
+  showMessage("GAGAL MEMBERI TUGAS. "+(messages[error.message]||("Kode: "+(error.code||error.message||"tidak diketahui")+". Periksa izin Firestore untuk penugasan_karyawan, riwayat_penugasan, dan akses_pemeriksaan_cuti.")),"error");
+ }finally{button.disabled=false;button.textContent=oldLabel}
+}
 function renderTaskInfo(){
  $("taskInfo").textContent=selectedTask?("Tugas dipilih: "+selectedTask.nama_tugas+". "+(selectedTask.deskripsi||"Tidak ada deskripsi.")+(selectedTask.halaman_tujuan?" Halaman tujuan: "+selectedTask.halaman_tujuan:"")):"Pilih master tugas untuk melihat penjelasannya.";
 }
