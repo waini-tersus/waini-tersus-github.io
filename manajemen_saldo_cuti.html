@@ -146,7 +146,7 @@ function renderBalances(rows){
   const initial=numberValue(row.saldo_awal??row.hak_awal??row.jumlah_awal);
   const used=numberValue(row.terpakai??row.jumlah_terpakai??row.saldo_terpakai);
   const remaining=numberValue(row.sisa_saldo??row.saldo_sisa??row.saldo??row.saldo_akhir??row.saldo_tersisa);
-  return '<tr><td><strong>'+escapeHtml(leaveNames[row.jenis_cuti]||row.jenis_cuti||"—")+'</strong><small>'+escapeHtml(row.id||"")+"</small></td><td>"+escapeHtml(row.periode||row.tahun||row.referensi||dateText(row.tanggal_mulai))+"</td><td>"+initial+"</td><td>"+used+"</td><td><strong>"+remaining+"</strong></td><td>"+escapeHtml(dateText(row.tanggal_kedaluwarsa))+"</td><td>"+escapeHtml(row.status||"Aktif")+"</td></tr>";
+  return '<tr><td><strong>'+escapeHtml(leaveNames[row.jenis_cuti]||row.jenis_cuti||"—")+'</strong><small>'+escapeHtml(row.id||"")+"</small></td><td>"+escapeHtml(row.periode?displayPeriod(row.periode):row.tahun||row.referensi||dateText(row.tanggal_mulai))+"</td><td>"+initial+"</td><td>"+used+"</td><td><strong>"+remaining+"</strong></td><td>"+escapeHtml(dateText(row.tanggal_kedaluwarsa))+"</td><td>"+escapeHtml(row.status||"Aktif")+"</td></tr>";
  }).join(""):'<tr><td colspan="7" class="empty">Belum ada data saldo untuk karyawan ini.</td></tr>';
 }
 async function loadBalances(nik){
@@ -210,7 +210,7 @@ async function searchEmployees(){
 }
 
 function localISODate(date=new Date()){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return y+"-"+m+"-"+d}
-function parseLocalDate(value){if(!value)return null;if(value&&typeof value.toDate==="function")value=value.toDate();if(value instanceof Date)return new Date(value.getFullYear(),value.getMonth(),value.getDate(),12,0,0,0);const s=String(value).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3],12,0,0,0);m=s.match(/^(\d{2})-(\d{2})-(\d{4})$/);if(m)return new Date(+m[3],+m[2]-1,+m[1],12,0,0,0);return null}
+function parseLocalDate(value){if(!value)return null;if(value&&typeof value.toDate==="function")value=value.toDate();if(value instanceof Date)return new Date(value.getFullYear(),value.getMonth(),value.getDate(),12,0,0,0);const s=String(value).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/),y,mo,d;if(m){y=+m[1];mo=+m[2];d=+m[3]}else{m=s.match(/^(\d{2})-(\d{2})-(\d{4})$/);if(!m)return null;d=+m[1];mo=+m[2];y=+m[3]}const out=new Date(y,mo-1,d,12,0,0,0);return out.getFullYear()===y&&out.getMonth()===mo-1&&out.getDate()===d?out:null}
 function dateTimestamp(date){return date?Timestamp.fromDate(new Date(date.getFullYear(),date.getMonth(),date.getDate(),12,0,0,0)):null}
 function displayDateInput(date){return date?String(date.getDate()).padStart(2,"0")+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+date.getFullYear():""}
 function attachDateInput(id){const input=$(id);input.addEventListener("input",()=>{const digits=input.value.replace(/\D/g,"").slice(0,8);input.value=digits.length>4?digits.slice(0,2)+"-"+digits.slice(2,4)+"-"+digits.slice(4):digits.length>2?digits.slice(0,2)+"-"+digits.slice(2):digits})}
@@ -218,7 +218,8 @@ function attachDateInput(id){const input=$(id);input.addEventListener("input",()
 function addDays(date,n){const d=new Date(date);d.setDate(d.getDate()+n);return d}
 function addYears(date,n){const d=new Date(date);const month=d.getMonth(),day=d.getDate();d.setFullYear(d.getFullYear()+n);if(d.getMonth()!==month)d.setDate(0);return d}
 function dayNumberInclusive(start,end){return Math.floor((new Date(end.getFullYear(),end.getMonth(),end.getDate())-new Date(start.getFullYear(),start.getMonth(),start.getDate()))/86400000)+1}
-function fmtDate(d){return new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"long",year:"numeric"}).format(d)}
+function fmtDate(d){return displayDateInput(d)}
+function displayPeriod(value){if(!value)return"—";return String(value).replace(/(\d{4})-(\d{2})-(\d{2})/g,(_,y,m,d)=>d+"-"+m+"-"+y)}
 function currentCycleInfo(employee,type,asOf){
  const tmk=parseLocalDate(employee?.tmk||employee?.TMK||employee?.tanggal_tmk||employee?.tgl_tmk||employee?.tanggal_masuk||employee?.tanggal_mulai_kerja||employee?.tgl_masuk);
  if(type==="pp")return{eligible:true,detail:"Cuti PP tidak memakai siklus otomatis. Tanggal kedaluwarsa ditentukan Super Admin.",expiry:null};
@@ -452,7 +453,7 @@ async function saveMigration(){
  const periodKey=type==="pp"?"PP-"+dateStr+"-"+String(Date.now()):localISODate(info.periodStart||date);
  const id="MIG_"+selectedEmployee.nik+"_"+type+"_"+periodKey.replace(/[^0-9A-Za-z_-]/g,"_");
  const tmk=selectedEmployee.tmk||selectedEmployee.TMK||selectedEmployee.tanggal_tmk||selectedEmployee.tgl_tmk||selectedEmployee.tanggal_masuk||selectedEmployee.tanggal_mulai_kerja||selectedEmployee.tgl_masuk||null;
- const periode=type==="pp"?"PP":(info.periodStart?localISODate(info.periodStart)+" s.d. "+localISODate(info.expiry):String(info.tahun||info.cycle||""));
+ const periode=type==="pp"?"PP":(info.periodStart?displayDateInput(info.periodStart)+" s.d. "+displayDateInput(info.expiry):String(info.tahun||info.cycle||""));
   const payload={nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:type,sumber:"migrasi_manual",tanggal_mulai:dateTimestamp(date),tanggal_kedaluwarsa:dateTimestamp(expiry),hak_awal:Math.max(0,amount),jumlah_terpakai:0,saldo_sisa:amount,status:"aktif",referensi:"Migrasi manual · "+periode,catatan:$("migrationNote").value.trim(),dibuat_oleh:"28B03150560",dibuat_oleh_nama:"Super Admin",created_at:serverTimestamp(),updated_at:serverTimestamp()};
  const btn=$("saveMigration");btn.disabled=true;btn.textContent="MENYIMPAN...";
  try{
