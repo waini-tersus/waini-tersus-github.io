@@ -146,7 +146,7 @@ function renderBalances(rows){
   const initial=numberValue(row.saldo_awal??row.hak_awal??row.jumlah_awal);
   const used=numberValue(row.terpakai??row.jumlah_terpakai??row.saldo_terpakai);
   const remaining=numberValue(row.sisa_saldo??row.saldo_sisa??row.saldo??row.saldo_akhir??row.saldo_tersisa);
-  return '<tr><td><strong>'+escapeHtml(leaveNames[row.jenis_cuti]||row.jenis_cuti||"—")+'</strong><small>'+escapeHtml(row.id||"")+"</small></td><td>"+escapeHtml(row.periode||row.tahun||row.referensi||row.tanggal_mulai||"—")+"</td><td>"+initial+"</td><td>"+used+"</td><td><strong>"+remaining+"</strong></td><td>"+escapeHtml(dateText(row.tanggal_kedaluwarsa))+"</td><td>"+escapeHtml(row.status||"Aktif")+"</td></tr>";
+  return '<tr><td><strong>'+escapeHtml(leaveNames[row.jenis_cuti]||row.jenis_cuti||"—")+'</strong><small>'+escapeHtml(row.id||"")+"</small></td><td>"+escapeHtml(row.periode||row.tahun||row.referensi||dateText(row.tanggal_mulai))+"</td><td>"+initial+"</td><td>"+used+"</td><td><strong>"+remaining+"</strong></td><td>"+escapeHtml(dateText(row.tanggal_kedaluwarsa))+"</td><td>"+escapeHtml(row.status||"Aktif")+"</td></tr>";
  }).join(""):'<tr><td colspan="7" class="empty">Belum ada data saldo untuk karyawan ini.</td></tr>';
 }
 async function loadBalances(nik){
@@ -154,7 +154,7 @@ async function loadBalances(nik){
  $("balanceRows").innerHTML='<tr><td colspan="7" class="empty">Memuat saldo...</td></tr>';
  try{
   const snap=await getDocs(query(collection(db,"saldo_cuti"),where("nik","==",nik)));
-  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.tanggal_kedaluwarsa||"").localeCompare(String(b.tanggal_kedaluwarsa||"")));
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{const da=parseLocalDate(a.tanggal_kedaluwarsa),dbb=parseLocalDate(b.tanggal_kedaluwarsa);if(!da&&!dbb)return 0;if(!da)return 1;if(!dbb)return -1;return da-dbb});
   selectedBalanceRows=rows;renderBalances(rows);updateAdjustmentPreview();
  }catch(error){
   $("balanceSummary").textContent="Saldo tidak dapat dimuat.";
@@ -164,7 +164,7 @@ async function loadBalances(nik){
 async function selectEmployee(employee){
  selectedEmployee=employee;selectedBalanceRows=[];
  const incomplete=!employee.hasEmployeeData;
- $("migrationEmployee").textContent=employee.nama+" · NIK "+employee.nik+" · Sistem cuti: "+(employee.sistem_cuti||"belum diisi")+" · TMK: "+(employee.tmk||"belum diisi");
+ $("migrationEmployee").textContent=employee.nama+" · NIK "+employee.nik+" · Sistem cuti: "+(employee.sistem_cuti||"belum diisi")+" · TMK: "+(employee.tmk?dateText(employee.tmk):"belum diisi");
  $("adjustmentEmployee").textContent=employee.nama+" · NIK "+employee.nik+" · Sistem cuti: "+(employee.sistem_cuti||"belum diisi");
  $("ppEmployee").textContent=employee.nama+" · NIK "+employee.nik;
  updateMigrationPreview();updateAdjustmentPreview();updatePPGrantPreview();
