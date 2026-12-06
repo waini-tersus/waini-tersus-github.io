@@ -30,11 +30,11 @@ main{width:min(100% - 28px,1120px);margin:24px auto 35px}.eyebrow{font-size:10px
 <section class="card"><div class="cardhead"><b>2. Rincian Saldo Cuti</b><p>Saldo ditampilkan berdasarkan data pada koleksi saldo_cuti. Belum ada perubahan data yang dilakukan dari halaman ini.</p></div><div class="body"><div id="balanceSummary" class="empty">Pilih karyawan untuk melihat saldo cutinya.</div><div class="tablewrap"><table><thead><tr><th>Jenis Cuti</th><th>Periode</th><th>Hak Awal</th><th>Terpakai</th><th>Sisa Saldo</th><th>Kedaluwarsa</th><th>Status</th></tr></thead><tbody id="balanceRows"><tr><td colspan="7" class="empty">Belum ada karyawan dipilih.</td></tr></tbody></table></div></div></section>
 </main><footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer>
 <script type="module">
-import{initializeApp,getApps}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,doc,getDoc,collection,getDocs,query,orderBy,startAt,endAt,limit,documentId,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrl-O-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
-const app=getApps().length?getApps()[0]:initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 // Status autentikasi dipastikan melalui onAuthStateChanged di bawah.
 // Jangan mengubah persistence pada halaman tujuan; sesi telah diatur saat login.
 let selected=null,busy=false;
