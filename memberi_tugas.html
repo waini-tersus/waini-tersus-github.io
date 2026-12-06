@@ -36,6 +36,7 @@
 </div>
 <button class="btn red" id="giveTaskBtn" type="button" style="width:100%;margin-top:18px">SIMPAN SEMUA PENUGASAN</button>
 </div></section>
+<section class="panel"><div class="panel-head"><h2>Penugasan Aktif</h2><p>Pantau tugas yang sudah dibagikan. Gunakan tab Riwayat Tugas untuk mengubah petugas, mengatur lingkup, atau mencabut penugasan.</p></div><div class="panel-body"><div class="toolbar"><input id="activeTaskSearch" type="search" placeholder="Cari nama tugas, petugas, atau NIK…"><button class="btn outline" id="activeTaskRefresh" type="button">MUAT ULANG</button><span class="count" id="activeTaskCount">Memuat…</span></div></div><div class="table-wrap"><table style="min-width:720px"><thead><tr><th>Jenis Tugas</th><th>Petugas</th><th>NIK</th><th>Lingkup</th><th>Status</th><th>Pengelolaan</th></tr></thead><tbody id="activeTaskRows"><tr><td colspan="6" class="empty">Memuat penugasan aktif…</td></tr></tbody></table></div></section>
 </main><footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -151,6 +152,18 @@ async function assignToEmployees(button){
  }catch(error){const code=String(error.message||"");if(code.startsWith("TUGAS_SUDAH_AKTIF:"))showMessage("Tidak ada perubahan yang disimpan. "+code.split(":").slice(1).join(":")+" sudah memiliki penugasan aktif untuk tugas ini. Periksa daftar penerima dan coba kembali.","error");else if(code.startsWith("AKUN_PETUGAS_TIDAK_TERHUBUNG:"))showMessage("Tidak ada perubahan yang disimpan. Akun "+code.split(":").slice(1).join(":")+" belum terhubung dengan profil pengguna (uid_auth).","error");else if(code.startsWith("LINGKUP_NIK_KOSONG:"))showMessage("Lingkup NIK belum diisi untuk "+code.split(":").slice(1).join(":")+".","error");else showMessage("GAGAL MEMBERI TUGAS. Tidak ada penugasan yang disimpan. Kode: "+(error.code||error.message||"tidak diketahui")+". Periksa izin Firestore untuk penugasan_karyawan, riwayat_penugasan, pengguna, dan akses_pemeriksaan_cuti.","error")}
  finally{button.disabled=false;button.textContent=oldLabel}
 }
+let activeTaskRows=[];
+function renderActiveTasks(){
+ const q=$("activeTaskSearch").value.trim().toLocaleLowerCase("id");
+ const rows=activeTaskRows.filter(x=>[x.nama_tugas,x.nama_karyawan,x.nik].some(v=>String(v||"").toLocaleLowerCase("id").includes(q)));
+ $("activeTaskCount").textContent=rows.length+" dari "+activeTaskRows.length+" penugasan aktif";
+ $("activeTaskRows").innerHTML=rows.length?rows.map(x=>'<tr><td><strong>'+esc(x.nama_tugas||"—")+'</strong></td><td>'+esc(x.nama_karyawan||"—")+'</td><td>'+esc(x.nik||"—")+'</td><td>'+(String(x.halaman_tujuan||"").toLowerCase()==="pemeriksaan_cuti.html"?(Array.isArray(x.lingkup_nik)?x.lingkup_nik.length:0)+" NIK":"—")+'</td><td><span class="pill on">AKTIF</span></td><td><a class="small-btn" style="display:inline-block;text-decoration:none" href="riwayat_tugas.html">KELOLA</a></td></tr>').join(""):'<tr><td colspan="6" class="empty">Tidak ada penugasan aktif yang cocok.</td></tr>';
+}
+async function loadActiveTasks(){
+ $("activeTaskRows").innerHTML='<tr><td colspan="6" class="empty">Memuat penugasan aktif…</td></tr>';
+ try{const snap=await getDocs(collection(db,"penugasan_karyawan"));activeTaskRows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.aktif===true).sort((a,b)=>(a.nama_tugas||"").localeCompare(b.nama_tugas||"","id"));renderActiveTasks()}
+ catch(e){$("activeTaskCount").textContent="Gagal memuat";$("activeTaskRows").innerHTML='<tr><td colspan="6" class="empty">Tidak dapat membaca penugasan aktif. Kode: '+esc(e.code||"error")+'. Periksa Firestore Rules.</td></tr>'}
+}
 function renderTaskInfo(){
  $("taskInfo").textContent=selectedTask?("Tugas dipilih: "+selectedTask.nama_tugas+". "+(selectedTask.deskripsi||"Tidak ada deskripsi.")+(selectedTask.halaman_tujuan?" Halaman tujuan: "+selectedTask.halaman_tujuan:"")):"Pilih master tugas untuk melihat penjelasannya.";
 }
@@ -194,6 +207,7 @@ $("scopeRows").addEventListener("change",e=>{const c=e.target.closest(".scope-ch
 $("scopePrevBtn").addEventListener("click",()=>{if(scopePage>0){scopePage--;renderScopePage()}});
 $("scopeNextBtn").addEventListener("click",()=>{if((scopePage+1)*7<scopeResults.length){scopePage++;renderScopePage()}});
 $("giveTaskBtn").addEventListener("click",()=>assignToEmployees($("giveTaskBtn")));
+$("activeTaskSearch").addEventListener("input",renderActiveTasks);$("activeTaskRefresh").addEventListener("click",loadActiveTasks);
 let employeeSearchTimer=null;$("employeeSearch").addEventListener("input",()=>{clearTimeout(employeeSearchTimer);employeeSearchTimer=setTimeout(searchEmployees,450)});
 $("backBtn").addEventListener("click",()=>location.href="beranda.html");
 $("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
@@ -204,7 +218,7 @@ onAuthStateChanged(auth,async user=>{
   const snap=await getDoc(doc(db,"pengguna",nik));if(!snap.exists())throw Error("Profil tidak ditemukan");
   const p=snap.data(),roles=Array.isArray(p.roles)?p.roles:[];
   if(p.uid_auth!==user.uid||p.status!=="aktif"||!roles.includes(role)||role!=="super_admin")throw Error("Akses khusus Super Admin");
-  currentNik=nik;$("accountName").textContent=p.nama||"Pengguna WAINI";document.body.style.visibility="visible";await loadTasks();
+  currentNik=nik;$("accountName").textContent=p.nama||"Pengguna WAINI";document.body.style.visibility="visible";await loadTasks();await loadActiveTasks();
  }catch(error){alert("Halaman Memberi Tugas hanya dapat dibuka oleh akun Super Admin aktif.");location.replace("beranda.html")}
 });
 </script>
