@@ -177,7 +177,8 @@ async function searchEmployees(){
    const defaultRole=eligibleRoles.includes(p.role_aktif)?p.role_aktif:eligibleRoles[0];
    return {nik:d.id,nama:e.nama||e.nama_lengkap||p.nama||"",departemen:e.departemen||"",jabatan:e.jabatan||"",eligibleRoles,defaultRole};
   }));
-  const rows=checked.filter(Boolean).filter(x=>/^\d+$/.test(term)?x.nik.startsWith(term):(x.nama||"").toLocaleLowerCase("id").startsWith(term.toLocaleLowerCase("id")));
+  let rows=checked.filter(Boolean).filter(x=>/^\d+$/.test(term)?x.nik.startsWith(term):(x.nama||"").toLocaleLowerCase("id").startsWith(term.toLocaleLowerCase("id")));
+  if(isCutiTask())rows=rows.filter(x=>x.eligibleRoles.includes("petugas")).map(x=>({...x,eligibleRoles:["petugas"],defaultRole:"petugas"}));
   renderCandidates(rows);
  }catch(error){
   $("candidateCount").textContent="Pencarian gagal";
