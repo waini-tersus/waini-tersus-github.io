@@ -78,7 +78,7 @@ async function selectRecipient(nik,role,button){
  if(!selectedTask)return showMessage("Pilih master tugas terlebih dahulu.","error");
  if(isCutiTask()&&role!=="petugas")return showMessage("Pemeriksaan Cuti hanya dapat diberikan kepada Petugas.","error");
  const card=button.closest(".candidate"),nama=card.querySelector("strong")?.textContent||nik;
- selectedRecipient={nik,nama,role};$("selectedRecipientInfo").textContent="Penerima terpilih: "+nama+" · NIK "+nik+" · "+roleLabels[role];
+ if(selectedRecipient&&selectedRecipient.nik!==nik){scopeNiks.clear();$("scopeSelectedSummary").textContent="Belum ada karyawan dipilih.";$("scopeSelectedCount").textContent="0 karyawan"}selectedRecipient={nik,nama,role};$("selectedRecipientInfo").textContent="Penerima terpilih: "+nama+" · NIK "+nik+" · "+roleLabels[role];
  $("scopeBuilder").hidden=!isCutiTask();document.querySelectorAll(".choose-recipient-btn").forEach(x=>x.textContent=x.dataset.nik===nik?"TERPILIH":"PILIH PETUGAS");
  if(isCutiTask()){await loadScopeEmployees();renderScopeControls()}clearMessage();
 }
