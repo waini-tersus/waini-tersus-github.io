@@ -48,7 +48,7 @@ function dateLabel(value){
  if(!value)return "Tanggal tidak tersedia";
  const d=value.toDate?value.toDate():new Date(value);
  if(Number.isNaN(d.getTime()))return "Tanggal tidak tersedia";
- return new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"long",year:"numeric"}).format(d);
+ return String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear();
 }
 function render(){
  const rows=pages[pageIndex]?.rows||[],term=$("searchInput").value.trim().toLocaleLowerCase("id");
