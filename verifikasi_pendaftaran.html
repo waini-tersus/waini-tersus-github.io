@@ -77,8 +77,10 @@ async function saveDecision(){
  if(decision==="disetujui"&&r.employee?.status_karyawan!=="aktif"){msg("Karyawan tidak ditemukan atau status_karyawan bukan aktif. Periksa Data Karyawan sebelum menyetujui.","error");return}
  if(!confirm("Simpan keputusan '"+statusLabel(decision)+"' untuk "+r.nama_pendaftaran+" ("+r.nik+")?"))return;
  busy=true;$("saveDecisionBtn").disabled=true;$("refreshBtn").disabled=true;$("saveDecisionBtn").textContent="MENYIMPAN…";
+ let readStage="persiapan";
  try{
   const pRef=doc(db,"pendaftaran",r.nik),hRef=doc(db,"pendaftaran_penghubung",r.uid_auth),publicRef=doc(db,"riwayat_pendaftaran",r.riwayat_id);
+  readStage="pendaftaran/"+r.nik;
   const pSnap=await getDoc(pRef);if(!pSnap.exists()||pSnap.data().status!=="menunggu_verifikasi")throw new Error("Status pendaftaran sudah berubah. Muat ulang daftar.");
   const batch=writeBatch(db),stamp=serverTimestamp();
   batch.update(pRef,{status:decision,hasil_verifikasi:decision,catatan_pemeriksa:note,verified_at:stamp,verified_by:superAdminNik});
@@ -86,15 +88,19 @@ async function saveDecision(){
   batch.update(publicRef,{status:decision,updated_at:stamp});
   if(decision==="disetujui"){
    const uRef=doc(db,"pengguna",r.nik),nRef=doc(db,"nik_login",r.nik);
-   const [uSnap,nSnap]=await Promise.all([getDoc(uRef),getDoc(nRef)]);
+   readStage="pengguna/"+r.nik;
+   const uSnap=await getDoc(uRef);
+   readStage="nik_login/"+r.nik;
+   const nSnap=await getDoc(nRef);
    if(uSnap.exists()||nSnap.exists())throw new Error("Profil pengguna atau pemetaan login sudah ada. Perlu pemeriksaan Super Admin; sistem tidak menimpa data.");
    batch.set(uRef,{nik:r.nik,nama:r.nama_pendaftaran,uid_auth:r.uid_auth,roles:["karyawan"],role_aktif:"karyawan",status:"aktif",created_at:stamp,updated_at:stamp});
    batch.set(nRef,{email:r.email_auth,created_at:stamp,updated_at:stamp});
   }
+  readStage="penyimpanan batch Firestore";
   await batch.commit();
   await loadRegistrations();
   msg("✓ BERHASIL! Keputusan "+statusLabel(decision)+" untuk "+r.nama_pendaftaran+" (NIK "+r.nik+") sudah tersimpan. Pendaftar telah diperbarui dari daftar menunggu verifikasi.","success");
- }catch(e){console.error("Gagal menyimpan keputusan",e);let detail=e.message||"Terjadi kesalahan yang tidak diketahui.";if(e.code==="permission-denied"){detail=decision==="disetujui"?"Firestore menolak pemeriksaan pemetaan login. Halaman perlu membaca nik_login/{NIK} untuk memastikan pemetaan belum ada. Rules harus mengizinkan Super Admin melakukan get pada dokumen nik_login.":"Firestore menolak salah satu pembaruan status. Periksa izin update Super Admin pada pendaftaran, pendaftaran_penghubung, dan riwayat_pendaftaran serta pastikan Rules terbaru sudah dipublikasikan.";}msg("Keputusan belum tersimpan. Kode: "+(e.code||"tidak tersedia")+". "+detail,"error")}
+ }catch(e){console.error("Gagal menyimpan keputusan pada tahap "+readStage,e);let detail=e.message||"Terjadi kesalahan yang tidak diketahui.";if(e.code==="permission-denied"){detail="Firestore menolak akses pada tahap: "+readStage+". Jika tahap menunjukkan dokumen tertentu, periksa izin get/create/update untuk path tersebut. Jika tahap penyimpanan batch, periksa izin update/create pada seluruh dokumen dalam batch. Tidak ada perubahan Rules yang dilakukan otomatis.";}msg("Keputusan belum tersimpan. Kode: "+(e.code||"tidak tersedia")+". "+detail,"error")}
  finally{busy=false;$("saveDecisionBtn").textContent="SIMPAN KEPUTUSAN";$("refreshBtn").disabled=false;if(selected)$("saveDecisionBtn").disabled=!selected||!$("decision").value}
 }
 $("backBtn").addEventListener("click",()=>location.href="beranda.html");
