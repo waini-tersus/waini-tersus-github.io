@@ -10,12 +10,35 @@ function activeRender(){
  const q=$("activeSearch").value.trim().toLocaleLowerCase("id");
  const rows=activeAssignments.filter(x=>[x.nama_tugas,x.nama_karyawan,x.nik].some(v=>String(v||"").toLocaleLowerCase("id").includes(q)));
  $("activeCount").textContent=rows.length+" dari "+activeAssignments.length+" penugasan aktif";
- $("activeRows").innerHTML=rows.length?rows.map(x=>'<tr><td><strong>'+esc(x.nama_tugas||"—")+'</strong></td><td>'+esc(x.nama_karyawan||"—")+'</td><td>'+esc(x.nik||"—")+'</td><td>'+ (isCutiAssignment(x)?(Array.isArray(x.lingkup_nik)?x.lingkup_nik.length:0)+" karyawan":"—")+'</td><td><span class="pill given">AKTIF</span></td><td>'+(isCutiAssignment(x)?'<button class="action-btn edit-scope" data-id="'+esc(x.id)+'" type="button">EDIT LINGKUP</button> ':'')+'<button class="action-btn replace-assignee" data-id="'+esc(x.id)+'" type="button">GANTI PETUGAS</button> <button class="action-btn revoke-assignment" data-id="'+esc(x.id)+'" type="button">CABUT</button>'+'</td></tr>').join(""):'<tr><td colspan="6" class="empty">Tidak ada penugasan aktif yang sesuai.</td></tr>';
+ $("activeRows").innerHTML=rows.length?rows.map(x=>'<tr><td><strong>'+esc(x.nama_tugas||"—")+'</strong></td><td>'+esc(x.nama_karyawan||"—")+'</td><td>'+esc(x.nik||"—")+'</td><td>'+ (isCutiAssignment(x)?(Array.isArray(x.lingkup_nik)?x.lingkup_nik.length:0)+" karyawan":"—")+'</td><td><span class="pill given">AKTIF</span></td><td>'+(isCutiAssignment(x)?'<button class="action-btn fix-cuti-link" data-id="'+esc(x.id)+'" type="button">'+((x.halaman_tujuan||"").toLowerCase()==="pemeriksaan_cuti.html"?"TAUTAN AKTIF":"PERBAIKI TAUTAN")+'</button> <button class="action-btn edit-scope" data-id="'+esc(x.id)+'" type="button">EDIT LINGKUP</button> ':'')+'<button class="action-btn replace-assignee" data-id="'+esc(x.id)+'" type="button">GANTI PETUGAS</button> <button class="action-btn revoke-assignment" data-id="'+esc(x.id)+'" type="button">CABUT</button>'+'</td></tr>').join(""):'<tr><td colspan="6" class="empty">Tidak ada penugasan aktif yang sesuai.</td></tr>';
 }
 async function loadActive(){
  $("activeRows").innerHTML='<tr><td colspan="6" class="empty">Memuat penugasan aktif…</td></tr>';
  try{const snap=await getDocs(collection(db,"penugasan_karyawan"));activeAssignments=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.aktif===true).sort((a,b)=>(a.nama_tugas||"").localeCompare(b.nama_tugas||"","id"));activeRender()}
  catch(e){$("activeCount").textContent="Gagal memuat";$("activeRows").innerHTML='<tr><td colspan="6" class="empty">Gagal membaca penugasan_karyawan. Kode: '+esc(e.code||"error")+'. Periksa Firestore Rules.</td></tr>'}
+}
+async function fixCutiLink(id){
+ const x=activeAssignments.find(a=>a.id===id);if(!x||!isCutiAssignment(x))return;
+ if((x.halaman_tujuan||"").toLowerCase()==="pemeriksaan_cuti.html"){showMessage("Tautan penugasan ini sudah benar: pemeriksaan_cuti.html.","success");return}
+ if(!confirm("Perbaiki tautan tugas Pemeriksaan Cuti untuk "+(x.nama_karyawan||x.nik)+"?\n\nAlamat halaman akan diatur ke pemeriksaan_cuti.html. Penugasan, lingkup NIK, dan hak akses tidak diubah."))return;
+ try{
+  const profile=await getDoc(doc(db,"pengguna",x.nik));
+  if(!profile.exists()||!profile.data().uid_auth)throw Error("AKUN_PETUGAS_TIDAK_TERHUBUNG");
+  const uid=profile.data().uid_auth,assignmentRef=doc(db,"penugasan_karyawan",x.id),accessRef=doc(db,"akses_pemeriksaan_cuti",uid),menuRef=x.menu_id?doc(db,"menu_tugas",x.menu_id):null,historyRef=doc(collection(db,"riwayat_penugasan"));
+  await runTransaction(db,async tx=>{
+   const a=await tx.get(assignmentRef),ac=await tx.get(accessRef),menu=menuRef?await tx.get(menuRef):null;
+   if(!a.exists()||a.data().aktif!==true)throw Error("PENUGASAN_TIDAK_AKTIF");
+   if(a.data().nik!==x.nik||a.data().menu_id!==x.menu_id)throw Error("PENUGASAN_BERUBAH");
+   if(!ac.exists()||ac.data().aktif!==true||ac.data().penugasan_id!==x.id||ac.data().nik!==x.nik)throw Error("AKSES_TIDAK_SESUAI");
+   tx.update(assignmentRef,{halaman_tujuan:"pemeriksaan_cuti.html",updated_at:serverTimestamp(),link_updated_by:currentNik});
+   if(menu&&menu.exists())tx.update(menuRef,{halaman_tujuan:"pemeriksaan_cuti.html",updated_at:serverTimestamp()});
+   tx.set(historyRef,{penugasan_id:x.id,nik:x.nik,nama_karyawan:x.nama_karyawan||"",role_tugas:x.role_tugas||"petugas",menu_id:x.menu_id||"",nama_tugas:x.nama_tugas||"Pemeriksaan Cuti",halaman_tujuan_sebelumnya:x.halaman_tujuan||"",halaman_tujuan:"pemeriksaan_cuti.html",aksi:"TAUTAN_DIPERBAIKI",oleh:currentNik,created_at:serverTimestamp()});
+  });
+  showMessage("Tautan berhasil diperbaiki. Penugasan dan lingkup pemeriksaan tetap dipertahankan.","success");await load();
+ }catch(e){
+  const messages={AKUN_PETUGAS_TIDAK_TERHUBUNG:"Profil Petugas tidak ditemukan atau belum terhubung dengan Auth.",PENUGASAN_TIDAK_AKTIF:"Penugasan sudah tidak aktif. Muat ulang halaman.",PENUGASAN_BERUBAH:"Data penugasan berubah sejak halaman dibuka. Muat ulang sebelum mencoba lagi.",AKSES_TIDAK_SESUAI:"Data akses Pemeriksaan Cuti tidak cocok atau tidak aktif. Tidak ada perubahan yang disimpan."};
+  showMessage("Gagal memperbaiki tautan. "+(messages[e.message]||("Kode: "+(e.code||e.message||"error")+". Periksa Firestore Rules.")),"error");
+ }
 }
 async function ensureEmployeeCache(){
  if(employeeCache.length)return;
@@ -133,7 +156,7 @@ async function revokeAssignment(id){
 function render(){const q=$("searchInput").value.trim().toLocaleLowerCase("id"),f=$("actionFilter").value;const rows=all.filter(x=>(!f||x.aksi===f)&&[x.nik,x.nama_karyawan,x.nama_tugas].some(v=>String(v||"").toLocaleLowerCase("id").includes(q)));$("count").textContent=rows.length+" dari "+all.length+" catatan";$("rows").innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.nama_tugas||"—")+'</td><td>'+esc(x.nama_karyawan||"—")+'</td><td><strong>'+esc(x.nik||"—")+'</strong></td><td>'+esc(({admin:"Admin",petugas:"Petugas"})[x.role_tugas]||x.role_tugas||"—")+'</td><td>'+esc(fmt(x.created_at))+'</td><td><span class="pill '+(x.aksi==="DIBERIKAN"?"given":"revoked")+'">'+esc(x.aksi||"—")+'</span></td><td>'+esc(x.oleh||"—")+'</td></tr>').join(""):'<tr><td colspan="7" class="empty">Tidak ada catatan yang sesuai.</td></tr>'}async function load(){ await loadActive(); $("rows").innerHTML='<tr><td colspan="7" class="empty">Memuat riwayat…</td></tr>';try{const s=await getDocs(query(collection(db,"riwayat_penugasan"),orderBy("created_at","desc"),limit(500)));all=s.docs.map(d=>({id:d.id,...d.data()}));render()}catch(e){$("count").textContent="Gagal memuat";$("rows").innerHTML='<tr><td colspan="7" class="empty">Gagal membaca riwayat_penugasan. Kode: '+esc(e.code||"error")+'. Periksa Firestore Rules dan indeks bila diminta.</td></tr>'}}
 $("activeSearch").addEventListener("input",activeRender);
 $("activeRefreshBtn").addEventListener("click",async()=>{employeeCache=[];await loadActive()});
-$("activeRows").addEventListener("click",e=>{const b=e.target.closest(".edit-scope"),rep=e.target.closest(".replace-assignee"),rev=e.target.closest(".revoke-assignment");if(b)openEditScope(b.dataset.id);if(rep)openReplaceModal(rep.dataset.id);if(rev)revokeAssignment(rev.dataset.id)});
+$("activeRows").addEventListener("click",e=>{const fix=e.target.closest(".fix-cuti-link"),b=e.target.closest(".edit-scope"),rep=e.target.closest(".replace-assignee"),rev=e.target.closest(".revoke-assignment");if(fix)fixCutiLink(fix.dataset.id);if(b)openEditScope(b.dataset.id);if(rep)openReplaceModal(rep.dataset.id);if(rev)revokeAssignment(rev.dataset.id)});
 $("closeEditBtn").addEventListener("click",closeEditScope);$("closeReplaceBtn").addEventListener("click",closeReplaceModal);$("replaceModal").addEventListener("click",e=>{if(e.target===$("replaceModal"))closeReplaceModal()});$("confirmReplaceBtn").addEventListener("click",replaceAssignee);
 $("editModal").addEventListener("click",e=>{if(e.target===$("editModal"))closeEditScope()});
 $("editSearch").addEventListener("input",()=>{editPage=0;renderEditEmployees()});
