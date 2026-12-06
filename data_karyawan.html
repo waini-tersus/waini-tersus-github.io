@@ -138,7 +138,7 @@ td small{display:block;color:var(--muted);margin-top:3px}
        <div class="field"><label for="nik">NIK *</label><input id="nik" name="nik" maxlength="30" autocomplete="off" placeholder="Masukkan NIK" required></div>
        <div class="field"><label for="nama">Nama Lengkap *</label><input id="nama" name="nama" maxlength="120" placeholder="Nama sesuai identitas" required></div>
        <div class="field"><label for="jabatan">Jabatan</label><input id="jabatan" name="jabatan" maxlength="100" placeholder="Jabatan karyawan"></div>
-        <div class="field tmk-field"><label for="tmk">TMK (Tanggal Mulai Kerja)</label><div class="tmk-input-wrap"><input id="tmk" name="TMK" type="text" inputmode="none" autocomplete="off" placeholder="Pilih tahun, bulan, dan tanggal" readonly aria-haspopup="dialog" aria-expanded="false"><button class="tmk-open-btn" id="tmkOpenBtn" type="button" aria-label="Buka kalender TMK">▦</button></div><div class="tmk-picker" id="tmkPicker" role="dialog" aria-label="Pilih tanggal mulai kerja" hidden><div class="tmk-picker-title">PILIH TAHUN, BULAN, LALU TANGGAL</div><div class="tmk-picker-selects"><select id="tmkYear" aria-label="Pilih tahun"></select><select id="tmkMonth" aria-label="Pilih bulan"></select></div><div class="tmk-weekdays"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div><div class="tmk-days" id="tmkDays"></div><div class="tmk-picker-footer"><button type="button" id="tmkTodayBtn">Hari ini</button><button type="button" id="tmkCloseBtn">Tutup</button></div></div></div>
+        <div class="field"><label for="tmk">TMK (Tanggal Mulai Kerja)</label><input id="tmk" name="TMK" type="date" autocomplete="off" aria-label="Pilih tanggal mulai kerja"></div></div>
        <div class="field"><label for="poh">POH</label><input id="poh" name="POH" maxlength="100" placeholder="Point of Hire"></div>
        <div class="field"><label for="sistem_cuti">Sistem Cuti</label><select id="sistem_cuti" name="sistem_cuti"><option value="">Pilih sistem cuti</option><option value="Lokal">Lokal</option><option value="Roster">Roster</option></select></div>
        <div class="field"><label for="shift_kerja">Shift Kerja</label><input id="shift_kerja" name="shift_kerja" maxlength="50" placeholder="Contoh: Shift A / Day Shift"></div>
@@ -196,35 +196,6 @@ function clearMessage(){$("formMessage").className="message"}
 function valueOf(data,...keys){for(const key of keys){if(data[key]!==undefined&&data[key]!==null&&data[key]!=="")return String(data[key])}return ""}
 function safeDate(value){if(!value)return "";if(typeof value==="string")return value.slice(0,10);if(value.toDate)return value.toDate().toISOString().slice(0,10);return ""}
 function displayDate(value){const iso=safeDate(value);const m=iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+"-"+m[2]+"-"+m[1]:iso}
-const tmkMonthNames=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-let tmkPickerYear=new Date().getFullYear(),tmkPickerMonth=new Date().getMonth();
-function closeTmkPicker(){$("tmkPicker").hidden=true;$("tmk").setAttribute("aria-expanded","false")}
-function renderTmkPicker(){
- const yearSelect=$("tmkYear"),monthSelect=$("tmkMonth");
- yearSelect.innerHTML=Array.from({length:100},(_,i)=>1950+i).map(y=>'<option value="'+y+'">'+y+'</option>').join("");
- monthSelect.innerHTML=tmkMonthNames.map((m,i)=>'<option value="'+i+'">'+m+'</option>').join("");
- yearSelect.value=String(tmkPickerYear);monthSelect.value=String(tmkPickerMonth);
- const firstDay=new Date(tmkPickerYear,tmkPickerMonth,1).getDay();
- const offset=(firstDay+6)%7,daysInMonth=new Date(tmkPickerYear,tmkPickerMonth+1,0).getDate();
- const selected=dateToIsoSafe($("tmk").value),today=new Date(),todayIso=String(today.getFullYear()).padStart(4,"0")+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
- let html="";for(let i=0;i<offset;i++)html+='<button type="button" class="blank" tabindex="-1" aria-hidden="true"></button>';
- for(let d=1;d<=daysInMonth;d++){const iso=String(tmkPickerYear).padStart(4,"0")+"-"+String(tmkPickerMonth+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");const cls=(iso===selected?" selected":"")+(iso===todayIso?" today":"");html+='<button type="button" class="'+cls.trim()+'" data-tmk-day="'+d+'" aria-label="'+d+" "+tmkMonthNames[tmkPickerMonth]+" "+tmkPickerYear+'">'+d+'</button>'}
- $("tmkDays").innerHTML=html;
- $("tmkDays").querySelectorAll("[data-tmk-day]").forEach(btn=>btn.addEventListener("click",()=>{const day=Number(btn.dataset.tmkDay),iso=String(tmkPickerYear).padStart(4,"0")+"-"+String(tmkPickerMonth+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");$("tmk").value=displayDate(iso);$("tmk").dispatchEvent(new Event("change",{bubbles:true}));closeTmkPicker()}));
-}
-function dateToIsoSafe(value){try{return dateToIso(value)}catch{return ""}}
-function openTmkPicker(){
- const current=dateToIsoSafe($("tmk").value),parts=current.match(/^(\d{4})-(\d{2})-(\d{2})$/);
- if(parts){tmkPickerYear=Number(parts[1]);tmkPickerMonth=Number(parts[2])-1}else{const now=new Date();tmkPickerYear=now.getFullYear();tmkPickerMonth=now.getMonth()}
- tmkPickerYear=Math.min(2049,Math.max(1950,tmkPickerYear));renderTmkPicker();$("tmkPicker").hidden=false;$("tmk").setAttribute("aria-expanded","true");
-}
-$("tmk").addEventListener("click",openTmkPicker);
-$("tmkOpenBtn").addEventListener("click",openTmkPicker);
-$("tmkYear").addEventListener("change",()=>{tmkPickerYear=Number($("tmkYear").value);renderTmkPicker()});
-$("tmkMonth").addEventListener("change",()=>{tmkPickerMonth=Number($("tmkMonth").value);renderTmkPicker()});
-$("tmkCloseBtn").addEventListener("click",closeTmkPicker);
-$("tmkTodayBtn").addEventListener("click",()=>{const now=new Date();tmkPickerYear=now.getFullYear();tmkPickerMonth=now.getMonth();renderTmkPicker();$("tmk").value=displayDate(String(tmkPickerYear).padStart(4,"0")+"-"+String(tmkPickerMonth+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0"));closeTmkPicker()});
-document.addEventListener("click",event=>{if(!$("tmkPicker").hidden&&!event.target.closest(".tmk-field"))closeTmkPicker()});
 function dateToIso(value){const v=String(value||"").trim();if(!v)return "";let y,m,d;const iso=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);const local=v.match(/^(\d{2})-(\d{2})-(\d{4})$/);if(iso){y=Number(iso[1]);m=Number(iso[2]);d=Number(iso[3])}else if(local){d=Number(local[1]);m=Number(local[2]);y=Number(local[3])}else throw new Error("Pilih tanggal TMK melalui kalender.");const check=new Date(y,m-1,d);if(check.getFullYear()!==y||check.getMonth()!==m-1||check.getDate()!==d)throw new Error("Tanggal TMK tidak valid.");return String(y).padStart(4,"0")+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function renderRows(){
@@ -336,7 +307,7 @@ function editEmployee(nik){
  $("departemen").value=valueOf(d,"departemen");$("divisi").value=valueOf(d,"divisi");
  $("lokasi_kerja").value=valueOf(d,"lokasi_kerja");
  $("poh").value=valueOf(d,"POH","poh");$("shift_kerja").value=valueOf(d,"shift_kerja","shift");$("grade").value=valueOf(d,"grade");$("sistem_cuti").value=valueOf(d,"sistem_cuti");
- $("tmk").value=displayDate(safeDate(valueOf(d,"TMK","tmk")));
+ $("tmk").value=safeDate(valueOf(d,"TMK","tmk"));
  $("formTitle").textContent="Perbarui Data Karyawan";$("saveBtn").textContent="SIMPAN PERUBAHAN";
  clearMessage();window.scrollTo({top:0,behavior:"smooth"});
 }
