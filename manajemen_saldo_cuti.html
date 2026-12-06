@@ -22,6 +22,10 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
 .message{display:none;margin-top:12px;padding:11px 13px;border-radius:10px;font-size:11px;line-height:1.5}.message.show{display:block}.message.error{background:#fff0f0;color:#9a1019;border:1px solid #f1c5c8}.message.info{background:#f0f5ff;color:#284b83;border:1px solid #d5e1f5}
 .footer{text-align:center;padding:14px;background:#f1eef5;color:#6b7280;font-size:10px}.footer b{color:var(--red)}
 @media(max-width:650px){.topbar{min-height:60px;padding:10px 12px}.brand b{font-size:12px}.brand small{font-size:9px}.mark{width:34px;height:34px}.account{font-size:9px}.btn{padding:8px 9px;font-size:9px}main{padding:15px 12px 22px}.panel-body{padding:13px}.panel-head{padding:13px}.searchrow{flex-direction:column}.searchrow .btn{height:40px}}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}.tab{border:1px solid #eadadd;background:#fff;color:#7b2630;border-radius:10px;padding:10px 14px;font-size:11px;font-weight:850}.tab.active{background:var(--red);border-color:var(--red);color:#fff}.tabpane{display:none}.tabpane.active{display:block}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:10px;font-weight:800;color:#4c566a}.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid #dfe3e9;border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);font:inherit;font-size:12px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px #c9000b12}.field small{font-size:9px;color:var(--muted);line-height:1.45}.field.full{grid-column:1/-1}.preview{background:#f6f8fc;border:1px solid #e2e8f2;border-radius:11px;padding:12px;margin-top:13px;font-size:11px;line-height:1.6}.preview b{color:var(--navy)}.preview .muted{color:var(--muted)}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.pill{display:inline-block;border-radius:99px;padding:4px 8px;background:#eef5ff;color:#34578c;font-size:9px;font-weight:800}.warning{background:#fff8e9;border:1px solid #f0dfb5;color:#765316;border-radius:9px;padding:10px;font-size:10px;line-height:1.5;margin-top:10px}
+@media(max-width:650px){.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.form-actions{flex-direction:column}.form-actions .btn{width:100%}.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tab{padding:10px 7px}}
 </style>
 </head>
 <body>
@@ -54,7 +58,7 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,getDoc,collection,getDocs,query,orderBy,startAt,endAt,limit,documentId,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,doc,getDoc,collection,getDocs,query,orderBy,startAt,endAt,limit,documentId,where,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
@@ -113,7 +117,95 @@ async function searchEmployees(){
   $("employeeResults").innerHTML='<div class="empty">Pencarian gagal. Kode: '+escapeHtml(error.code||error.message||"error")+'. Periksa Firestore Rules koleksi data_karyawan.</div>';
  }finally{busy=false;$("searchBtn").disabled=false}
 }
-$("searchBtn").addEventListener("click",searchEmployees);
+
+function localISODate(date=new Date()){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return y+"-"+m+"-"+d}
+function parseLocalDate(value){if(!value)return null;const p=String(value).slice(0,10).split("-").map(Number);if(p.length!==3||!p[0]||!p[1]||!p[2])return null;return new Date(p[0],p[1]-1,p[2],12,0,0,0)}
+function addDays(date,n){const d=new Date(date);d.setDate(d.getDate()+n);return d}
+function addYears(date,n){const d=new Date(date);const month=d.getMonth(),day=d.getDate();d.setFullYear(d.getFullYear()+n);if(d.getMonth()!==month)d.setDate(0);return d}
+function dayNumberInclusive(start,end){return Math.floor((new Date(end.getFullYear(),end.getMonth(),end.getDate())-new Date(start.getFullYear(),start.getMonth(),start.getDate()))/86400000)+1}
+function fmtDate(d){return new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"long",year:"numeric"}).format(d)}
+function currentCycleInfo(employee,type,asOf){
+ const tmk=parseLocalDate(employee?.tmk||employee?.TMK||employee?.tanggal_masuk||employee?.tanggal_mulai_kerja||employee?.tgl_masuk);
+ if(type==="pp")return{eligible:true,detail:"Cuti PP tidak memakai siklus otomatis. Tanggal kedaluwarsa ditentukan Super Admin.",expiry:null};
+ if(!tmk)return{eligible:false,detail:"TMK tidak ditemukan pada data karyawan. Periksa kolom TMK.",expiry:null};
+ if(asOf<tmk)return{eligible:false,detail:"Tanggal migrasi lebih awal daripada TMK.",expiry:null};
+ const day=dayNumberInclusive(tmk,asOf),anniversaryIndex=Math.max(0,Math.floor((asOf-tmk)/(365.2425*86400000)));
+ const periodStart=addYears(tmk,anniversaryIndex),nextAnniversary=addYears(tmk,anniversaryIndex+1),expiry=addDays(nextAnniversary,-1);
+ if(type==="lokal"){
+  const cycle=Math.floor((day-1)/7)+1;
+  const lastGrant=day>=5?5+Math.floor((day-5)/7)*7:0;
+  const nextGrant=lastGrant?lastGrant+7:5;
+  const nextDate=addDays(tmk,nextGrant-1);
+  return{eligible:true,day,cycle,periodStart,expiry,detail:"Hari ke-"+day+" sejak TMK · Siklus ke-"+cycle+". Jadwal saldo: hari ke-5, 12, 19, dan seterusnya (2 hari per kemunculan).",nextDate,nextCycle:Math.floor((nextGrant-1)/7)+1,nextLabel:"Kemunculan saldo berikutnya: hari ke-"+nextGrant+" ("+fmtDate(nextDate)+")."};
+ }
+ if(type==="roster"){
+  const cycle=Math.floor((day-1)/90)+1,offsets=[14,28,44,59,74,75],cycleBase=(cycle-1)*90;
+  let nextGrant=null;for(let n=cycleBase+1;n<=cycleBase+90&&!nextGrant;n++){const off=n-cycleBase;if(offsets.includes(off)&&n>day)nextGrant=n}
+  if(!nextGrant){const nextBase=cycleBase+90;nextGrant=nextBase+14}
+  const nextDate=addDays(tmk,nextGrant-1);
+  return{eligible:true,day,cycle,periodStart,expiry,detail:"Hari ke-"+day+" sejak TMK · Siklus ke-"+cycle+". Jadwal saldo per siklus: hari ke-14, 28, 44, 59, 74 (+1 tiap jadwal), lalu hari ke-75 (+15).",nextDate,nextCycle:Math.floor((nextGrant-1)/90)+1,nextLabel:"Kemunculan saldo berikutnya: hari ke-"+nextGrant+" ("+fmtDate(nextDate)+")."};
+ }
+ if(type==="masa_kerja"){
+  const tahun=anniversaryIndex+1;
+  const hak=tahun<=3?12:tahun<=5?14:tahun<=7?30:tahun<=11?16:tahun===12?30:tahun<=17?18:tahun===18?30:null;
+  return{eligible:true,day,cycle:tahun,periodStart,expiry,tahun,hak,detail:"Periode masa kerja tahun ke-"+tahun+" · Hak periode: "+(hak===null?"Aturan setelah tahun ke-18 belum ditetapkan":hak+" hari")+".",nextDate:nextAnniversary,nextCycle:tahun+1,nextLabel:"Periode berikutnya dimulai: "+fmtDate(nextAnniversary)+"."};
+ }
+ return{eligible:false,detail:"Jenis cuti tidak dikenali."};
+}
+function migrationTypeAllowed(employee,type){
+ const sc=String(employee?.sistem_cuti||"").toLowerCase().replace(/\s/g,"");
+ if(type==="lokal")return sc.startsWith("lokal/")||sc==="lokal";
+ if(type==="roster")return sc==="roster";
+ if(type==="masa_kerja")return !!(employee?.tmk||employee?.TMK||employee?.tanggal_masuk||employee?.tanggal_mulai_kerja||employee?.tgl_masuk);
+ return type==="pp";
+}
+function updateMigrationPreview(){
+ const type=$("migrationType").value,employee=selectedEmployee,date=parseLocalDate($("migrationDate").value)||new Date();
+ $("ppExpiryField").style.display=type==="pp"?"flex":"none";
+ if(!employee){$("cyclePreview").textContent="Pilih karyawan pada tab Lihat Saldo terlebih dahulu.";return}
+ const info=currentCycleInfo(employee,type,date);
+ const allowed=migrationTypeAllowed(employee,type);
+ if(type!=="pp"&&!allowed){$("cyclePreview").innerHTML="<b>Jenis cuti tidak sesuai dengan data karyawan.</b><br>Kolom sistem cuti: "+escapeHtml(employee.sistem_cuti||"belum diisi")+". Untuk migrasi jenis ini, periksa kembali data_karyawan atau pilih jenis cuti yang sesuai.";return}
+ if(!info.eligible){$("cyclePreview").innerHTML="<b>Perhitungan belum dapat dilakukan.</b><br>"+escapeHtml(info.detail);return}
+ const period=type==="pp"?"Ditentukan manual":fmtDate(info.periodStart)+" s.d. "+fmtDate(info.expiry);
+ $("cyclePreview").innerHTML="<b>Hasil pembacaan sistem</b><br>"+escapeHtml(info.detail)+"<br>"+(info.nextLabel?escapeHtml(info.nextLabel)+"<br>":"")+"Periode kedaluwarsa: <b>"+escapeHtml(period)+"</b><br><span class='muted'>TMK: "+escapeHtml(employee.tmk||employee.TMK||employee.tanggal_masuk||employee.tanggal_mulai_kerja||employee.tgl_masuk||"—")+"</span>";
+}
+function setMigrationMessage(message,type="info"){$("migrationMessage").textContent=message;$("migrationMessage").className="message show "+type}
+function switchTab(tab){
+ const view=tab==="view";$("tabView").classList.toggle("active",view);$("tabMigration").classList.toggle("active",!view);$("viewPane").classList.toggle("active",view);$("migrationPane").classList.toggle("active",!view);$("tabView").setAttribute("aria-selected",String(view));$("tabMigration").setAttribute("aria-selected",String(!view));if(!view){$("migrationEmployee").textContent=selectedEmployee?selectedEmployee.nama+" · NIK "+selectedEmployee.nik:"Pilih karyawan pada tab Lihat Saldo terlebih dahulu.";updateMigrationPreview()}
+}
+async function saveMigration(){
+ if(!selectedEmployee){setMigrationMessage("Pilih karyawan terlebih dahulu pada tab Lihat Saldo.","error");return}
+ const type=$("migrationType").value,amountRaw=$("migrationAmount").value,amount=Number(amountRaw),dateStr=$("migrationDate").value||localISODate(),date=parseLocalDate(dateStr);
+ if(amountRaw.trim()===""||!Number.isFinite(amount)){setMigrationMessage("Masukkan saldo migrasi berupa angka yang valid.","error");return}
+ if(!migrationTypeAllowed(selectedEmployee,type)&&type!=="pp"){setMigrationMessage("Jenis cuti tidak sesuai dengan kolom sistem cuti atau TMK pada data karyawan.","error");return}
+ const info=currentCycleInfo(selectedEmployee,type,date);
+ if(!info.eligible){setMigrationMessage(info.detail,"error");return}
+ let expiry=info.expiry;
+ if(type==="pp"){expiry=parseLocalDate($("ppExpiry").value);if(!expiry){setMigrationMessage("Tanggal kedaluwarsa Cuti PP wajib diisi.","error");return}if(expiry<date){setMigrationMessage("Tanggal kedaluwarsa tidak boleh sebelum tanggal migrasi.","error");return}}
+ const periodKey=type==="pp"?"PP-"+dateStr+"-"+String(Date.now()):localISODate(info.periodStart||date);
+ const id="MIG_"+selectedEmployee.nik+"_"+type+"_"+periodKey.replace(/[^0-9A-Za-z_-]/g,"_");
+ const tmk=selectedEmployee.tmk||selectedEmployee.TMK||selectedEmployee.tanggal_masuk||selectedEmployee.tanggal_mulai_kerja||selectedEmployee.tgl_masuk||null;
+ const payload={nik:selectedEmployee.nik,nama:selectedEmployee.nama,jenis_cuti:type,periode:type==="pp"?"PP":String((info.tahun||info.cycle||"") ),tahun:info.tahun||null,siklus:info.cycle||null,hari_ke_tmk:info.day||null,tmk:tmk,tanggal_migrasi:dateStr,tanggal_kedaluwarsa:localISODate(expiry),saldo_awal:amount,hak_awal:amount,terpakai:0,sisa_saldo:amount,saldo:amount,status:"aktif",sumber:"migrasi_manual",catatan:$("migrationNote").value.trim(),created_at:serverTimestamp(),created_by_nik:sessionStorage.getItem("wt_nik")||null,tanggal_saldo_berikutnya:info.nextDate?localISODate(info.nextDate):null,siklus_berikutnya:info.nextCycle||null};
+ const btn=$("saveMigration");btn.disabled=true;btn.textContent="MENYIMPAN...";
+ try{
+  const ref=doc(db,"saldo_cuti",id);
+  await runTransaction(db,async tx=>{const old=await tx.get(ref);if(old.exists())throw new Error("MIGRATION_EXISTS");tx.set(ref,payload)});
+  setMigrationMessage("Migrasi "+(leaveNames[type]||type)+" berhasil disimpan. Saldo tercatat "+amount+" hari. Siklus lama dikunci pada tanggal "+dateText(dateStr)+".","info");
+  $("migrationAmount").value="";$("migrationNote").value="";
+  await loadBalances(selectedEmployee.nik);
+ }catch(error){
+  const msg=error.message==="MIGRATION_EXISTS"?"Migrasi untuk jenis cuti dan periode ini sudah pernah dibuat. Data lama tidak ditimpa.":(error.code==="permission-denied"?"Firestore menolak penyimpanan (permission-denied). Aturan keamanan koleksi saldo_cuti perlu mengizinkan Super Admin membuat catatan migrasi.":("Migrasi gagal disimpan: "+(error.code||error.message||"error")));
+  setMigrationMessage(msg,"error");
+ }finally{btn.disabled=false;btn.textContent="SIMPAN MIGRASI"}
+}
+$("tabView").addEventListener("click",()=>switchTab("view"));
+$("tabMigration").addEventListener("click",()=>switchTab("migration"));
+$("migrationType").addEventListener("change",updateMigrationPreview);
+$("refreshPreview").addEventListener("click",updateMigrationPreview);
+$("saveMigration").addEventListener("click",saveMigration);
+$("migrationDate").value=localISODate();
+\n$("searchBtn").addEventListener("click",searchEmployees);
 $("employeeSearch").addEventListener("keydown",event=>{if(event.key==="Enter")searchEmployees()});
 $("backBtn").addEventListener("click",()=>location.href="beranda.html");
 $("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
