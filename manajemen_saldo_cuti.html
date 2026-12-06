@@ -112,9 +112,9 @@ function renderBalances(rows){
  $("balanceSummary").textContent="Ditemukan "+rows.length+" catatan saldo cuti.";
  $("balanceRows").innerHTML=rows.length?rows.map(row=>{
   const initial=numberValue(row.saldo_awal??row.hak_awal??row.jumlah_awal);
-  const used=numberValue(row.terpakai??row.saldo_terpakai);
-  const remaining=numberValue(row.sisa_saldo??row.saldo??row.saldo_akhir??row.saldo_tersisa);
-  return '<tr><td><strong>'+escapeHtml(leaveNames[row.jenis_cuti]||row.jenis_cuti||"—")+'</strong><small>'+escapeHtml(row.id||"")+'</small></td><td>'+escapeHtml(row.periode||row.tahun||"—")+'</td><td>'+initial+'</td><td>'+used+'</td><td><strong>'+remaining+'</strong></td><td>'+escapeHtml(dateText(row.tanggal_kedaluwarsa))+'</td><td>'+escapeHtml(row.status||"Aktif")+'</td></tr>'
+  const used=numberValue(row.terpakai??row.jumlah_terpakai??row.saldo_terpakai);
+  const remaining=numberValue(row.sisa_saldo??row.saldo_sisa??row.saldo??row.saldo_akhir??row.saldo_tersisa);
+  return '<tr><td><strong>'+escapeHtml(leaveNames[row.jenis_cuti]||row.jenis_cuti||"—")+'</strong><small>'+escapeHtml(row.id||"")+"</small></td><td>"+escapeHtml(row.periode||row.tahun||row.referensi||row.tanggal_mulai||"—")+"</td><td>"+initial+"</td><td>"+used+"</td><td><strong>"+remaining+"</strong></td><td>"+escapeHtml(dateText(row.tanggal_kedaluwarsa))+"</td><td>"+escapeHtml(row.status||"Aktif")+"</td></tr>";
  }).join(""):'<tr><td colspan="7" class="empty">Belum ada data saldo untuk karyawan ini.</td></tr>';
 }
 async function loadBalances(nik){
@@ -245,7 +245,8 @@ async function saveMigration(){
  const periodKey=type==="pp"?"PP-"+dateStr+"-"+String(Date.now()):localISODate(info.periodStart||date);
  const id="MIG_"+selectedEmployee.nik+"_"+type+"_"+periodKey.replace(/[^0-9A-Za-z_-]/g,"_");
  const tmk=selectedEmployee.tmk||selectedEmployee.TMK||selectedEmployee.tanggal_tmk||selectedEmployee.tgl_tmk||selectedEmployee.tanggal_masuk||selectedEmployee.tanggal_mulai_kerja||selectedEmployee.tgl_masuk||null;
- const payload={nik:selectedEmployee.nik,nama:selectedEmployee.nama,jenis_cuti:type,periode:type==="pp"?"PP":(info.periodStart?localISODate(info.periodStart)+" s.d. "+localISODate(info.expiry):String(info.tahun||info.cycle||"")),tahun:info.tahun||null,siklus:info.cycle||null,hari_ke_tmk:info.day||null,tmk:tmk,tanggal_migrasi:dateStr,tanggal_kedaluwarsa:localISODate(expiry),saldo_awal:amount,hak_awal:amount,terpakai:0,sisa_saldo:amount,saldo:amount,status:"aktif",sumber:"migrasi_manual",catatan:$("migrationNote").value.trim(),created_at:serverTimestamp(),created_by_nik:sessionStorage.getItem("wt_nik")||null,tanggal_saldo_berikutnya:info.nextDate?localISODate(info.nextDate):null,siklus_berikutnya:info.nextCycle||null};
+ const periode=type==="pp"?"PP":(info.periodStart?localISODate(info.periodStart)+" s.d. "+localISODate(info.expiry):String(info.tahun||info.cycle||""));
+  const payload={nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:type,sumber:"migrasi_manual",tanggal_mulai:dateStr,tanggal_kedaluwarsa:localISODate(expiry),hak_awal:Math.max(0,amount),jumlah_terpakai:0,saldo_sisa:amount,status:"aktif",referensi:"Migrasi manual · "+periode,catatan:$("migrationNote").value.trim(),dibuat_oleh:"28B03150560",dibuat_oleh_nama:"Super Admin",created_at:serverTimestamp(),updated_at:serverTimestamp()};
  const btn=$("saveMigration");btn.disabled=true;btn.textContent="MENYIMPAN...";
  try{
   const ref=doc(db,"saldo_cuti",id);
