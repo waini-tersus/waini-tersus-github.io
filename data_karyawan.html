@@ -138,7 +138,7 @@ td small{display:block;color:var(--muted);margin-top:3px}
        <div class="field"><label for="nik">NIK *</label><input id="nik" name="nik" maxlength="30" autocomplete="off" placeholder="Masukkan NIK" required></div>
        <div class="field"><label for="nama">Nama Lengkap *</label><input id="nama" name="nama" maxlength="120" placeholder="Nama sesuai identitas" required></div>
        <div class="field"><label for="jabatan">Jabatan</label><input id="jabatan" name="jabatan" maxlength="100" placeholder="Jabatan karyawan"></div>
-        <div class="field"><label for="tmk">TMK (Tanggal Mulai Kerja)</label><input id="tmk" name="TMK" type="date" autocomplete="off" aria-label="Pilih tanggal mulai kerja"></div></div>
+        <div class="field"><label for="tmk">TMK (Tanggal Mulai Kerja)</label><input id="tmk" name="TMK" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy" autocomplete="off" aria-label="Tanggal mulai kerja, format dd-mm-yyyy"></div></div>
        <div class="field"><label for="poh">POH</label><input id="poh" name="POH" maxlength="100" placeholder="Point of Hire"></div>
        <div class="field"><label for="sistem_cuti">Sistem Cuti</label><select id="sistem_cuti" name="sistem_cuti"><option value="">Pilih sistem cuti</option><option value="Lokal">Lokal</option><option value="Roster">Roster</option></select></div>
        <div class="field"><label for="shift_kerja">Shift Kerja</label><input id="shift_kerja" name="shift_kerja" maxlength="50" placeholder="Contoh: Shift A / Day Shift"></div>
@@ -185,7 +185,7 @@ td small{display:block;color:var(--muted);margin-top:3px}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,collection,getDocs,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,collection,getDocs,setDoc,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
@@ -194,9 +194,12 @@ const roleNames={super_admin:"Super Admin",leader:"Leader",admin:"Admin",petugas
 function showMessage(message,type="info"){const el=$("formMessage");el.textContent=message;el.className="message show "+type}
 function clearMessage(){$("formMessage").className="message"}
 function valueOf(data,...keys){for(const key of keys){if(data[key]!==undefined&&data[key]!==null&&data[key]!=="")return String(data[key])}return ""}
-function safeDate(value){if(!value)return "";if(typeof value==="string")return value.slice(0,10);if(value.toDate)return value.toDate().toISOString().slice(0,10);return ""}
+function safeDate(value){if(!value)return "";if(value&&typeof value.toDate==="function")value=value.toDate();if(value instanceof Date)return value.getFullYear()+"-"+String(value.getMonth()+1).padStart(2,"0")+"-"+String(value.getDate()).padStart(2,"0");const v=String(value).trim();let m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+"-"+m[2]+"-"+m[3];m=v.match(/^(\d{2})-(\d{2})-(\d{4})$/);return m?m[3]+"-"+m[2]+"-"+m[1]:""}
 function displayDate(value){const iso=safeDate(value);const m=iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+"-"+m[2]+"-"+m[1]:iso}
-function dateToIso(value){const v=String(value||"").trim();if(!v)return "";let y,m,d;const iso=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);const local=v.match(/^(\d{2})-(\d{2})-(\d{4})$/);if(iso){y=Number(iso[1]);m=Number(iso[2]);d=Number(iso[3])}else if(local){d=Number(local[1]);m=Number(local[2]);y=Number(local[3])}else throw new Error("Pilih tanggal TMK melalui kalender.");const check=new Date(y,m-1,d);if(check.getFullYear()!==y||check.getMonth()!==m-1||check.getDate()!==d)throw new Error("Tanggal TMK tidak valid.");return String(y).padStart(4,"0")+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+function dateToIso(value){const v=String(value||"").trim();if(!v)return "";let y,m,d;const iso=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);const local=v.match(/^(\d{2})-(\d{2})-(\d{4})$/);if(iso){y=Number(iso[1]);m=Number(iso[2]);d=Number(iso[3])}else if(local){d=Number(local[1]);m=Number(local[2]);y=Number(local[3])}else throw new Error("Gunakan format tanggal dd-mm-yyyy.");const check=new Date(y,m-1,d);if(check.getFullYear()!==y||check.getMonth()!==m-1||check.getDate()!==d)throw new Error("Tanggal TMK tidak valid.");return String(y).padStart(4,"0")+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+function dateFromISO(iso){if(!iso)return null;const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d,12,0,0,0)}
+function formatDateInput(input){input.addEventListener("input",()=>{const digits=input.value.replace(/\D/g,"").slice(0,8);input.value=digits.length>4?digits.slice(0,2)+"-"+digits.slice(2,4)+"-"+digits.slice(4):digits.length>2?digits.slice(0,2)+"-"+digits.slice(2):digits})}
+formatDateInput($("tmk"));
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function renderRows(){
  const q=$("searchInput").value.trim().toLocaleLowerCase("id");
@@ -204,7 +207,7 @@ function renderRows(){
  $("recordCount").textContent=filtered.length+" dari "+employees.length+" karyawan";
  const body=$("employeeRows");
  if(!filtered.length){body.innerHTML='<tr><td colspan="14" class="empty">'+(employees.length?"Tidak ada karyawan yang cocok dengan pencarian.":"Belum ada data karyawan atau data belum dapat dimuat.")+'</td></tr>';return}
- body.innerHTML=filtered.map(({nik,data})=>'<tr><td>'+escapeHtml(valueOf(data,"divisi"))+'</td><td>'+escapeHtml(valueOf(data,"departemen"))+'</td><td><strong>'+escapeHtml(nik)+'</strong></td><td><strong>'+escapeHtml(valueOf(data,"nama","nama_lengkap"))+'</strong></td><td>'+escapeHtml(valueOf(data,"jabatan"))+'</td><td>'+escapeHtml(displayDate(valueOf(data,"TMK","tmk")))+'</td><td>'+escapeHtml(valueOf(data,"POH","poh"))+'</td><td>'+escapeHtml(valueOf(data,"sistem_cuti"))+'</td><td>'+escapeHtml(valueOf(data,"shift_kerja","shift"))+'</td><td>'+escapeHtml(valueOf(data,"grade"))+'</td><td>'+escapeHtml(valueOf(data,"lokasi_kerja"))+'</td><td>'+escapeHtml(valueOf(data,"nowa"))+'</td><td><span class="status-chip '+((valueOf(data,"status_karyawan")||"aktif")==="resign"?"bad":"ok")+'">'+escapeHtml((valueOf(data,"status_karyawan")||"aktif")==="resign"?"Resign":"Aktif")+'</span></td><td><div class="row-actions"><button type="button" data-edit="'+escapeHtml(nik)+'">UBAH</button></div></td></tr>').join("");
+ body.innerHTML=filtered.map(({nik,data})=>'<tr><td>'+escapeHtml(valueOf(data,"divisi"))+'</td><td>'+escapeHtml(valueOf(data,"departemen"))+'</td><td><strong>'+escapeHtml(nik)+'</strong></td><td><strong>'+escapeHtml(valueOf(data,"nama","nama_lengkap"))+'</strong></td><td>'+escapeHtml(valueOf(data,"jabatan"))+'</td><td>'+escapeHtml(displayDate(data.TMK??data.tmk))+'</td><td>'+escapeHtml(valueOf(data,"POH","poh"))+'</td><td>'+escapeHtml(valueOf(data,"sistem_cuti"))+'</td><td>'+escapeHtml(valueOf(data,"shift_kerja","shift"))+'</td><td>'+escapeHtml(valueOf(data,"grade"))+'</td><td>'+escapeHtml(valueOf(data,"lokasi_kerja"))+'</td><td>'+escapeHtml(valueOf(data,"nowa"))+'</td><td><span class="status-chip '+((valueOf(data,"status_karyawan")||"aktif")==="resign"?"bad":"ok")+'">'+escapeHtml((valueOf(data,"status_karyawan")||"aktif")==="resign"?"Resign":"Aktif")+'</span></td><td><div class="row-actions"><button type="button" data-edit="'+escapeHtml(nik)+'">UBAH</button></div></td></tr>').join("");
  body.querySelectorAll("[data-edit]").forEach(button=>button.addEventListener("click",()=>editEmployee(button.dataset.edit)));
 }
 async function loadEmployees(){
@@ -276,7 +279,7 @@ $("confirmExportBtn").addEventListener("click",async()=>{
   const rows=chosen.map(({nik,data})=>({
    "Divisi":valueOf(data,"divisi"),"Departemen":valueOf(data,"departemen"),"NIK":nik,
    "Nama":valueOf(data,"nama","nama_lengkap"),"Jabatan":valueOf(data,"jabatan"),
-   "TMK":displayDate(valueOf(data,"TMK","tmk")),"POH":valueOf(data,"POH","poh"),
+   "TMK":displayDate(data.TMK??data.tmk),"POH":valueOf(data,"POH","poh"),
    "Sistem Cuti":valueOf(data,"sistem_cuti"),"Shift Kerja":valueOf(data,"shift_kerja","shift"),
    "Grade":valueOf(data,"grade"),"Lokasi Kerja":valueOf(data,"lokasi_kerja"),
    "Nomor WhatsApp":valueOf(data,"nowa"),
@@ -294,7 +297,7 @@ $("confirmExportBtn").addEventListener("click",async()=>{
  finally{button.disabled=false;button.textContent=old}
 });
 $("templateBtn").addEventListener("click",()=>{const csv="NIK,Nama,Nomor WhatsApp,Status Karyawan,Jabatan,Shift Kerja,Grade,Departemen,Divisi,Lokasi Kerja,POH,Sistem Cuti,TMK\n";const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="template_data_karyawan.csv";a.click();URL.revokeObjectURL(url)});
-$("importSaveBtn").addEventListener("click",async()=>{const valid=importRows.filter(r=>!r._issue);if(!valid.length||!currentUser)return;if(!employeesLoaded){showImportMessage("Data karyawan yang sudah ada belum berhasil dibaca. Muat data terlebih dahulu agar NIK lama tidak tertimpa. Periksa Firestore Rules.","error");return;}$("importSaveBtn").disabled=true;$("importSaveBtn").textContent="MENYIMPAN…";try{const {writeBatch}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");for(let start=0;start<valid.length;start+=450){const batch=writeBatch(db);valid.slice(start,start+450).forEach(r=>{const status=["aktif","resign"].includes(String(r.status_karyawan||"").toLowerCase())?String(r.status_karyawan).toLowerCase():"aktif";const payload={nik:r.nik,nama:r.nama,nowa:r.nowa||"",status_karyawan:status,jabatan:r.jabatan||"",shift_kerja:r.shift_kerja||"",grade:r.grade||"",departemen:r.departemen||"",divisi:r.divisi||"",lokasi_kerja:r.lokasi_kerja||"",POH:r.POH||"",sistem_cuti:r.sistem_cuti||"",TMK:r.TMK||"",created_at:serverTimestamp(),updated_at:serverTimestamp(),created_by:sessionStorage.getItem("wt_nik"),updated_by:sessionStorage.getItem("wt_nik")};batch.set(doc(db,"data_karyawan",r.nik),payload,{merge:true})});await batch.commit()}showImportMessage(valid.length+" data karyawan berhasil disimpan.","success");$("excelFile").value="";importRows=[];$("previewRows").innerHTML="";$("previewWrap").hidden=true;$("previewSummary").textContent="Import selesai.";await loadEmployees()}catch(error){const msg=error.code==="permission-denied"?"Firestore menolak penyimpanan. Rules data_karyawan belum dibuka untuk Super Admin.":"Import gagal disimpan.";showImportMessage(msg+" ("+(error.code||error.message||"error")+")","error")}finally{$("importSaveBtn").disabled=!importRows.some(r=>!r._issue);$("importSaveBtn").textContent="SIMPAN DATA VALID"}});
+$("importSaveBtn").addEventListener("click",async()=>{const valid=importRows.filter(r=>!r._issue);if(!valid.length||!currentUser)return;if(!employeesLoaded){showImportMessage("Data karyawan yang sudah ada belum berhasil dibaca. Muat data terlebih dahulu agar NIK lama tidak tertimpa. Periksa Firestore Rules.","error");return;}$("importSaveBtn").disabled=true;$("importSaveBtn").textContent="MENYIMPAN…";try{const {writeBatch}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");for(let start=0;start<valid.length;start+=450){const batch=writeBatch(db);valid.slice(start,start+450).forEach(r=>{const status=["aktif","resign"].includes(String(r.status_karyawan||"").toLowerCase())?String(r.status_karyawan).toLowerCase():"aktif";const payload={nik:r.nik,nama:r.nama,nowa:r.nowa||"",status_karyawan:status,jabatan:r.jabatan||"",shift_kerja:r.shift_kerja||"",grade:r.grade||"",departemen:r.departemen||"",divisi:r.divisi||"",lokasi_kerja:r.lokasi_kerja||"",POH:r.POH||"",sistem_cuti:r.sistem_cuti||"",TMK:r.TMK?Timestamp.fromDate(dateFromISO(dateToIso(r.TMK))):null,created_at:serverTimestamp(),updated_at:serverTimestamp(),created_by:sessionStorage.getItem("wt_nik"),updated_by:sessionStorage.getItem("wt_nik")};batch.set(doc(db,"data_karyawan",r.nik),payload,{merge:true})});await batch.commit()}showImportMessage(valid.length+" data karyawan berhasil disimpan.","success");$("excelFile").value="";importRows=[];$("previewRows").innerHTML="";$("previewWrap").hidden=true;$("previewSummary").textContent="Import selesai.";await loadEmployees()}catch(error){const msg=error.code==="permission-denied"?"Firestore menolak penyimpanan. Rules data_karyawan belum dibuka untuk Super Admin.":"Import gagal disimpan.";showImportMessage(msg+" ("+(error.code||error.message||"error")+")","error")}finally{$("importSaveBtn").disabled=!importRows.some(r=>!r._issue);$("importSaveBtn").textContent="SIMPAN DATA VALID"}});
 
 function resetForm(){
  $("employeeForm").reset();$("nik").readOnly=false;editingNik=null;$("formTitle").textContent="Input Data Karyawan";$("saveBtn").textContent="SIMPAN DATA";clearMessage()
@@ -307,7 +310,7 @@ function editEmployee(nik){
  $("departemen").value=valueOf(d,"departemen");$("divisi").value=valueOf(d,"divisi");
  $("lokasi_kerja").value=valueOf(d,"lokasi_kerja");
  $("poh").value=valueOf(d,"POH","poh");$("shift_kerja").value=valueOf(d,"shift_kerja","shift");$("grade").value=valueOf(d,"grade");$("sistem_cuti").value=valueOf(d,"sistem_cuti");
- $("tmk").value=safeDate(valueOf(d,"TMK","tmk"));
+ $("tmk").value=displayDate(d.TMK??d.tmk);
  $("formTitle").textContent="Perbarui Data Karyawan";$("saveBtn").textContent="SIMPAN PERUBAHAN";
  clearMessage();window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -318,7 +321,7 @@ $("employeeForm").addEventListener("submit",async event=>{
  if(editingNik&&nik!==editingNik){showMessage("NIK tidak dapat diubah pada mode pembaruan.","error");return}
  let tmkIso;try{tmkIso=dateToIso($("tmk").value)}catch(error){showMessage(error.message,"error");return}
  const statusKaryawan=$("status_karyawan").value;if(!["aktif","resign"].includes(statusKaryawan)){showMessage("Status karyawan harus Aktif atau Resign.","error");return}
- const payload={nik,nama,nowa:$("nowa").value.trim(),status_karyawan:statusKaryawan,jabatan:$("jabatan").value.trim(),shift_kerja:$("shift_kerja").value.trim(),grade:$("grade").value.trim(),departemen:$("departemen").value.trim(),divisi:$("divisi").value.trim(),lokasi_kerja:$("lokasi_kerja").value,POH:$("poh").value.trim(),sistem_cuti:$("sistem_cuti").value,TMK:tmkIso,updated_at:serverTimestamp(),updated_by:sessionStorage.getItem("wt_nik")};
+ const payload={nik,nama,nowa:$("nowa").value.trim(),status_karyawan:statusKaryawan,jabatan:$("jabatan").value.trim(),shift_kerja:$("shift_kerja").value.trim(),grade:$("grade").value.trim(),departemen:$("departemen").value.trim(),divisi:$("divisi").value.trim(),lokasi_kerja:$("lokasi_kerja").value,POH:$("poh").value.trim(),sistem_cuti:$("sistem_cuti").value,TMK:tmkIso?Timestamp.fromDate(dateFromISO(tmkIso)):null,updated_at:serverTimestamp(),updated_by:sessionStorage.getItem("wt_nik")};
  if(!editingNik)payload.created_at=serverTimestamp();
  $("saveBtn").disabled=true;$("saveBtn").textContent="MENYIMPAN…";
  try{
