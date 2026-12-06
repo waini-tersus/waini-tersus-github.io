@@ -37,6 +37,11 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
  <div class="eyebrow">Menu Super Admin / Pengelolaan Cuti</div>
  <h1>Manajemen Saldo Cuti</h1>
  <p class="intro">Cari karyawan berdasarkan nama atau NIK, lalu lihat rincian saldo cuti yang tersimpan. Halaman ini hanya menampilkan data dan tidak mengubah saldo.</p>
+ <div class="tabs" role="tablist" aria-label="Menu saldo cuti">
+  <button class="tab active" id="tabView" type="button" role="tab" aria-selected="true">LIHAT SALDO</button>
+  <button class="tab" id="tabMigration" type="button" role="tab" aria-selected="false">MIGRASI SALDO</button>
+ </div>
+ <div id="viewPane" class="tabpane active">
  <section class="panel">
   <div class="panel-head"><b>1. Cari Karyawan</b><p>Masukkan minimal 2 karakter nama atau NIK karyawan aktif.</p></div>
   <div class="panel-body">
@@ -53,6 +58,26 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
    <div class="tablewrap"><table><thead><tr><th>Jenis Cuti</th><th>Periode</th><th>Hak Awal</th><th>Terpakai</th><th>Sisa Saldo</th><th>Kedaluwarsa</th><th>Status</th></tr></thead><tbody id="balanceRows"><tr><td colspan="7" class="empty">Belum ada karyawan dipilih.</td></tr></tbody></table></div>
   </div>
  </section>
+ </div>
+ <div id="migrationPane" class="tabpane">
+  <section class="panel">
+   <div class="panel-head"><b>Migrasi Saldo Manual per Jenis Cuti</b><p>Pilih karyawan terlebih dahulu. Sistem membaca TMK dan sistem cuti dari data_karyawan, lalu menghitung siklus sampai tanggal migrasi.</p></div>
+   <div class="panel-body">
+    <div id="migrationEmployee" class="empty">Pilih karyawan pada tab Lihat Saldo terlebih dahulu.</div>
+    <div class="formgrid">
+     <div class="field"><label for="migrationType">Jenis cuti</label><select id="migrationType"><option value="lokal">Cuti Lokal</option><option value="roster">Cuti Roster</option><option value="masa_kerja">Cuti Masa Kerja</option><option value="pp">Cuti PP</option></select><small>Lokal/Roster mengikuti sistem_cuti. Masa Kerja mengikuti TMK. Cuti PP diatur Super Admin.</small></div>
+     <div class="field"><label for="migrationDate">Tanggal migrasi</label><input id="migrationDate" type="date" readonly><small>Tanggal saat migrasi disimpan menjadi batas agar siklus sebelumnya tidak dihitung ulang.</small></div>
+     <div class="field"><label for="migrationAmount">Saldo akumulasi saat migrasi (hari)</label><input id="migrationAmount" type="number" step="0.5" placeholder="Contoh: 12"><small>Masukkan saldo yang masih tersedia, termasuk akumulasi siklus sebelumnya. Saldo minus juga dapat dicatat.</small></div>
+     <div class="field" id="ppExpiryField" style="display:none"><label for="ppExpiry">Tanggal kedaluwarsa Cuti PP</label><input id="ppExpiry" type="date"><small>Tanggal kedaluwarsa ditentukan dan diinput oleh Super Admin.</small></div>
+     <div class="field full"><label for="migrationNote">Catatan migrasi (opsional)</label><textarea id="migrationNote" rows="2" placeholder="Keterangan sumber atau dasar saldo migrasi"></textarea></div>
+    </div>
+    <div id="cyclePreview" class="preview">Pilih karyawan untuk melihat perhitungan siklus.</div>
+    <div class="warning">Migrasi dibuat sebagai catatan baru. Sistem menolak migrasi ganda untuk jenis cuti dan periode yang sama. Catatan saldo yang sudah ada tidak ditimpa.</div>
+    <div id="migrationMessage" class="message" role="status" aria-live="polite"></div>
+    <div class="form-actions"><button class="btn" id="refreshPreview" type="button">HITUNG ULANG</button><button class="btn red" id="saveMigration" type="button">SIMPAN MIGRASI</button></div>
+   </div>
+  </section>
+ </div>
 </main>
 <footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer>
 <script type="module">
@@ -92,6 +117,8 @@ async function loadBalances(nik){
 }
 async function selectEmployee(employee){
  selectedEmployee=employee;
+ $("migrationEmployee").textContent=employee.nama+" · NIK "+employee.nik+" · Sistem cuti: "+(employee.sistem_cuti||"belum diisi")+" · TMK: "+(employee.tmk||"belum diisi");
+ updateMigrationPreview();
  $("pickedEmployee").innerHTML="<b>"+escapeHtml(employee.nama)+"</b> · NIK "+escapeHtml(employee.nik)+" · "+escapeHtml(employee.departemen||"Departemen belum diisi")+" · Sistem cuti: "+escapeHtml(employee.sistem_cuti||"belum diisi");
  $("pickedEmployee").classList.add("show");
  $("employeeResults").querySelectorAll("[data-nik]").forEach(button=>button.classList.toggle("active",button.dataset.nik===employee.nik));
@@ -109,7 +136,7 @@ async function searchEmployees(){
    ?query(collection(db,"data_karyawan"),orderBy(documentId()),startAt(term),endAt(term+"\uf8ff"),limit(40))
    :query(collection(db,"data_karyawan"),orderBy("nama"),startAt(term),endAt(term+"\uf8ff"),limit(40));
   const snap=await getDocs(employeeQuery);
-  const rows=snap.docs.map(d=>({nik:d.id,nama:d.data().nama||d.data().nama_lengkap||"",departemen:d.data().departemen||"",jabatan:d.data().jabatan||"",sistem_cuti:d.data().sistem_cuti||"",status_karyawan:d.data().status_karyawan||"aktif"}))
+  const rows=snap.docs.map(d=>{const x=d.data();return{nik:d.id,nama:x.nama||x.nama_lengkap||"",departemen:x.departemen||"",jabatan:x.jabatan||"",sistem_cuti:x.sistem_cuti||"",status_karyawan:x.status_karyawan||"aktif",tmk:x.tmk||x.TMK||x.tanggal_masuk||x.tanggal_mulai_kerja||x.tgl_masuk||null}})
    .filter(employee=>employee.status_karyawan==="aktif"&&(numeric?employee.nik.startsWith(term):employee.nama.toLocaleLowerCase("id").startsWith(term.toLocaleLowerCase("id"))));
   $("employeeResults").innerHTML=rows.length?rows.map(employee=>'<button class="employee" type="button" data-nik="'+escapeHtml(employee.nik)+'"><span><b>'+escapeHtml(employee.nama)+'</b><small>NIK '+escapeHtml(employee.nik)+' · '+escapeHtml(employee.departemen||"—")+' · '+escapeHtml(employee.jabatan||"—")+'</small></span><b>PILIH →</b></button>').join(""):'<div class="empty">Tidak ditemukan karyawan aktif.</div>';
   $("employeeResults").querySelectorAll("[data-nik]").forEach(button=>button.addEventListener("click",()=>selectEmployee(rows.find(employee=>employee.nik===button.dataset.nik))));
