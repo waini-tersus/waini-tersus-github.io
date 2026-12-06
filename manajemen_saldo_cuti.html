@@ -292,15 +292,17 @@ async function saveAdjustment(){
   const adjustmentId="ADJ_"+selectedEmployee.nik+"_"+type+"_"+Date.now();
   const adjustmentRef=doc(db,"saldo_cuti",adjustmentId);
   const eventBase={id:adjustmentId,nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:type,tindakan:action,jumlah:amount,tanggal_berlaku:dateStr,alasan:note,dibuat_oleh:sessionStorage.getItem("wt_nik")||"",dibuat_oleh_nama:currentProfile?.nama||$("accountName").textContent,waktu_iso:new Date().toISOString()};
+  const candidateSnapshot=action==="kurang"?await getDocs(query(collection(db,"saldo_cuti"),where("nik","==",selectedEmployee.nik))):null;
+  const candidateRefs=candidateSnapshot?candidateSnapshot.docs.map(d=>({id:d.id,ref:d.ref})):[]; 
   await runTransaction(db,async tx=>{
-   const querySnap=await tx.get(query(collection(db,"saldo_cuti"),where("nik","==",selectedEmployee.nik)));
    const existing=await tx.get(adjustmentRef);
    if(existing.exists())throw new Error("ADJUSTMENT_EXISTS");
-   const rows=querySnap.docs.map(d=>({id:d.id,ref:d.ref,...d.data()}));
    if(action==="tambah"){
     const payload={nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:type,sumber:"penyesuaian_manual",jenis_transaksi:"penambahan",tanggal_mulai:dateStr,tanggal_kedaluwarsa:localISODate(expiry),hak_awal:amount,jumlah_terpakai:0,saldo_sisa:amount,status:"aktif",referensi:"Penyesuaian manual · penambahan",catatan:note,dibuat_oleh:eventBase.dibuat_oleh,dibuat_oleh_nama:eventBase.dibuat_oleh_nama,created_at:serverTimestamp(),updated_at:serverTimestamp(),riwayat_penyesuaian:[eventBase]};
     tx.set(adjustmentRef,payload);return;
    }
+   const freshSnapshots=await Promise.all(candidateRefs.map(item=>tx.get(item.ref)));
+   const rows=freshSnapshots.filter(s=>s.exists()).map((s,i)=>({id:candidateRefs[i].id,ref:candidateRefs[i].ref,...s.data()}));
    const candidates=rows.filter(row=>{
     if(row.jenis_cuti!==type||!["aktif","active"].includes(String(row.status||"aktif").toLowerCase()))return false;
     const exp=parseLocalDate(row.tanggal_kedaluwarsa);if(exp&&exp<effectiveDate)return false;
