@@ -36,7 +36,7 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
 <main>
  <div class="eyebrow">Menu Super Admin / Pengelolaan Cuti</div>
  <h1>Manajemen Saldo Cuti</h1>
- <p class="intro">Cari karyawan berdasarkan nama atau NIK, lihat saldo, dan lakukan migrasi saldo manual per jenis cuti.</p>
+ <p class="intro">Cari karyawan berdasarkan nama atau NIK, lihat saldo, serta lakukan migrasi dan penyesuaian saldo per jenis cuti.</p>
  <div class="tabs" role="tablist" aria-label="Menu utama saldo cuti">
   <button class="tab active" id="tabView" type="button" role="tab" aria-selected="true">LIHAT SALDO</button>
   <button class="tab" id="tabHistory" type="button" role="tab" aria-selected="false">RIWAYAT</button>
@@ -60,7 +60,7 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
  </section>
  <div class="tabs subtabs" role="tablist" aria-label="Pengelolaan saldo cuti">
   <button class="tab active" id="tabMigration" type="button" role="tab" aria-selected="true">MIGRASI SALDO</button>
-  <button class="tab" id="tabAdjustment" type="button" role="tab" aria-selected="false">REVISI SALDO</button>
+  <button class="tab" id="tabAdjustment" type="button" role="tab" aria-selected="false">PENYESUAIAN SALDO</button>
   <button class="tab" id="tabPP" type="button" role="tab" aria-selected="false">SALDO CUTI PP</button>
  </div>
  <div id="managementMigrationPane" class="tabpane active">
@@ -83,7 +83,24 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
   </section>
  </div>
  <div id="managementAdjustmentPane" class="tabpane">
-  <section class="panel"><div class="panel-head"><b>Revisi Saldo</b><p>Fitur penyesuaian saldo akan dibuat pada tahap berikutnya.</p></div><div class="panel-body"><div class="empty">Menu ini disiapkan untuk pencatatan koreksi atau penyesuaian saldo oleh Super Admin.</div></div></section>
+  <section class="panel">
+   <div class="panel-head"><b>Penyesuaian Saldo Manual</b><p>Penambahan atau pengurangan dilakukan khusus pada satu jenis cuti yang dipilih. Saldo jenis cuti lain tidak berubah.</p></div>
+   <div class="panel-body">
+    <div id="adjustmentEmployee" class="empty">Pilih karyawan pada tab Lihat Saldo terlebih dahulu.</div>
+    <div class="formgrid">
+     <div class="field"><label for="adjustmentType">Jenis cuti</label><select id="adjustmentType"><option value="lokal">Cuti Lokal</option><option value="roster">Cuti Roster</option><option value="masa_kerja">Cuti Masa Kerja</option><option value="pp">Cuti PP</option></select><small>Pilih satu jenis cuti. Penyesuaian tidak memengaruhi jenis cuti lainnya.</small></div>
+     <div class="field"><label for="adjustmentAction">Tindakan</label><select id="adjustmentAction"><option value="tambah">Tambah saldo</option><option value="kurang">Kurangi saldo</option></select><small>Pengurangan memakai saldo aktif dengan tanggal kedaluwarsa terdekat terlebih dahulu (FIFO).</small></div>
+     <div class="field"><label for="adjustmentAmount">Jumlah penyesuaian (hari)</label><input id="adjustmentAmount" type="number" min="0.5" max="365" step="0.5" placeholder="Contoh: 2"><small>Masukkan jumlah lebih dari 0 dan maksimal 365 hari.</small></div>
+     <div class="field"><label for="adjustmentDate">Tanggal berlaku</label><input id="adjustmentDate" type="date"><small>Tanggal penambahan atau pengurangan mulai berlaku.</small></div>
+     <div class="field full" id="adjustmentExpiryField"><label for="adjustmentExpiry">Tanggal kedaluwarsa saldo tambahan</label><input id="adjustmentExpiry" type="date"><small>Wajib diisi untuk penambahan saldo. Untuk Lokal, Roster, dan Masa Kerja, sistem memberi saran berdasarkan periode TMK; Super Admin dapat menyesuaikannya.</small></div>
+     <div class="field full"><label for="adjustmentNote">Alasan / dasar penyesuaian</label><textarea id="adjustmentNote" rows="2" placeholder="Wajib diisi. Tuliskan alasan dan dasar persetujuan penyesuaian."></textarea></div>
+    </div>
+    <div id="adjustmentPreview" class="preview">Pilih karyawan untuk melihat saldo yang dapat disesuaikan.</div>
+    <div class="warning">Pengurangan hanya mengambil saldo aktif pada jenis cuti yang dipilih, dimulai dari saldo dengan tanggal kedaluwarsa terdekat. Saldo terkunci/kedaluwarsa tidak digunakan. Jika saldo tidak mencukupi, transaksi ditolak tanpa mengubah data. Cuti PP juga wajib memiliki tanggal kedaluwarsa saat ditambahkan.</div>
+    <div id="adjustmentMessage" class="message" role="status" aria-live="polite"></div>
+    <div class="form-actions"><button class="btn" id="refreshAdjustment" type="button">PERBARUI RINGKASAN</button><button class="btn red" id="saveAdjustment" type="button">SIMPAN PENYESUAIAN</button></div>
+   </div>
+  </section>
  </div>
  <div id="managementPPPane" class="tabpane">
   <section class="panel"><div class="panel-head"><b>Saldo Cuti PP</b><p>Fitur input saldo Cuti PP akan dibuat pada tahap berikutnya.</p></div><div class="panel-body"><div class="empty">Menu ini disiapkan untuk pemberian saldo Cuti PP dan pengaturan tanggal kedaluwarsa oleh Super Admin.</div></div></section>
@@ -101,7 +118,7 @@ import{getFirestore,doc,getDoc,collection,getDocs,query,orderBy,startAt,endAt,li
 const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
-let currentUser=null,selectedEmployee=null,busy=false;
+let currentUser=null,currentProfile=null,selectedEmployee=null,selectedBalanceRows=[],busy=false;
 const roleNames={super_admin:"Super Admin",leader:"Leader",admin:"Admin",petugas:"Petugas",karyawan:"Karyawan"};
 const leaveNames={lokal:"Cuti Lokal",roster:"Cuti Roster",masa_kerja:"Cuti Masa Kerja",pp:"Cuti PP"};
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
@@ -123,16 +140,17 @@ async function loadBalances(nik){
  try{
   const snap=await getDocs(query(collection(db,"saldo_cuti"),where("nik","==",nik)));
   const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.tanggal_kedaluwarsa||"").localeCompare(String(b.tanggal_kedaluwarsa||"")));
-  renderBalances(rows);
+  selectedBalanceRows=rows;renderBalances(rows);updateAdjustmentPreview();
  }catch(error){
   $("balanceSummary").textContent="Saldo tidak dapat dimuat.";
   $("balanceRows").innerHTML='<tr><td colspan="7" class="empty">Pembacaan saldo gagal. Kode: '+escapeHtml(error.code||error.message||"error")+'. Periksa Firestore Rules koleksi saldo_cuti.</td></tr>';
  }
 }
 async function selectEmployee(employee){
- selectedEmployee=employee;
+ selectedEmployee=employee;selectedBalanceRows=[];
  $("migrationEmployee").textContent=employee.nama+" · NIK "+employee.nik+" · Sistem cuti: "+(employee.sistem_cuti||"belum diisi")+" · TMK: "+(employee.tmk||"belum diisi");
- updateMigrationPreview();
+ $("adjustmentEmployee").textContent=employee.nama+" · NIK "+employee.nik+" · Sistem cuti: "+(employee.sistem_cuti||"belum diisi");
+ updateMigrationPreview();updateAdjustmentPreview();
  $("pickedEmployee").innerHTML="<b>"+escapeHtml(employee.nama)+"</b> · NIK "+escapeHtml(employee.nik)+" · "+escapeHtml(employee.departemen||"Departemen belum diisi")+" · Sistem cuti: "+escapeHtml(employee.sistem_cuti||"belum diisi");
  $("pickedEmployee").classList.add("show");
  $("employeeResults").querySelectorAll("[data-nik]").forEach(button=>button.classList.toggle("active",button.dataset.nik===employee.nik));
@@ -212,6 +230,106 @@ function updateMigrationPreview(){
  $("cyclePreview").innerHTML="<b>Hasil pembacaan sistem</b><br>"+escapeHtml(info.detail)+"<br>"+(info.nextLabel?escapeHtml(info.nextLabel)+"<br>":"")+"Periode kedaluwarsa: <b>"+escapeHtml(period)+"</b><br><span class='muted'>TMK: "+escapeHtml(employee.tmk||employee.TMK||employee.tanggal_masuk||employee.tanggal_mulai_kerja||employee.tgl_masuk||"—")+"</span>";
 }
 function setMigrationMessage(message,type="info"){$("migrationMessage").textContent=message;$("migrationMessage").className="message show "+type}
+function setAdjustmentMessage(message,type="info"){$("adjustmentMessage").textContent=message;$("adjustmentMessage").className="message show "+type}
+function balanceRemaining(row){
+ const raw=row.saldo_sisa??row.sisa_saldo??row.saldo_tersisa??row.saldo??row.saldo_akhir;
+ if(raw!==undefined&&raw!==null&&raw!=="")return numberValue(raw);
+ return numberValue(row.hak_awal??row.saldo_awal??row.jumlah_awal)-numberValue(row.jumlah_terpakai??row.terpakai??row.saldo_terpakai);
+}
+function adjustmentEligibleRows(type,effectiveDate){
+ return selectedBalanceRows.filter(row=>{
+  if(row.jenis_cuti!==type)return false;
+  const status=String(row.status||"aktif").toLowerCase();
+  if(!["aktif","active"].includes(status))return false;
+  const expiry=parseLocalDate(row.tanggal_kedaluwarsa);
+  if(expiry&&expiry<effectiveDate)return false;
+  return balanceRemaining(row)>0;
+ }).sort((a,b)=>{
+  const da=parseLocalDate(a.tanggal_kedaluwarsa),dbb=parseLocalDate(b.tanggal_kedaluwarsa);
+  if(!da&&!dbb)return String(a.tanggal_mulai||"").localeCompare(String(b.tanggal_mulai||""));
+  if(!da)return 1;if(!dbb)return -1;return da-dbb;
+ });
+}
+function updateAdjustmentPreview(){
+ const preview=$("adjustmentPreview");if(!preview)return;
+ const type=$("adjustmentType").value,action=$("adjustmentAction").value;
+ const date=parseLocalDate($("adjustmentDate").value)||parseLocalDate(localISODate());
+ $("adjustmentExpiryField").style.display=action==="tambah"?"flex":"none";
+ if(!selectedEmployee){preview.textContent="Pilih karyawan pada tab Lihat Saldo terlebih dahulu.";return}
+ if(!migrationTypeAllowed(selectedEmployee,type)){preview.innerHTML="<b>Jenis cuti belum sesuai dengan data karyawan.</b><br>Periksa kolom sistem cuti atau TMK pada data_karyawan sebelum melakukan penyesuaian.";return}
+ if(action==="tambah"){
+  const info=currentCycleInfo(selectedEmployee,type,date);
+  const suggested=type==="pp"?null:info.expiry;
+  const expiry=parseLocalDate($("adjustmentExpiry").value);
+  preview.innerHTML="<b>Penambahan "+escapeHtml(leaveNames[type])+"</b><br>Saldo saat ini untuk jenis cuti ini: <b>"+adjustmentEligibleRows(type,date).reduce((sum,row)=>sum+balanceRemaining(row),0)+" hari</b>.<br>"+(suggested?"Saran kedaluwarsa periode berjalan: "+escapeHtml(fmtDate(suggested))+". ":"")+(type==="pp"?"Cuti PP tidak memiliki siklus otomatis; tanggal kedaluwarsa ditentukan manual. ":"")+"Tanggal kedaluwarsa yang dipilih: <b>"+(expiry?escapeHtml(fmtDate(expiry)):"belum diisi")+"</b>.";
+ }else{
+  const rows=adjustmentEligibleRows(type,date),total=rows.reduce((sum,row)=>sum+balanceRemaining(row),0);
+  const detail=rows.slice(0,4).map(row=>escapeHtml(row.referensi||row.periode||row.id)+" — "+balanceRemaining(row)+" hari (kedaluwarsa "+escapeHtml(dateText(row.tanggal_kedaluwarsa))+")").join("<br>");
+  preview.innerHTML="<b>Pengurangan "+escapeHtml(leaveNames[type])+"</b><br>Saldo aktif yang dapat dikurangi: <b>"+total+" hari</b> dari "+rows.length+" alokasi.<br>"+(detail?"Urutan FIFO:<br>"+detail:"Tidak ada alokasi aktif untuk jenis cuti ini.")+"<br><span class='muted'>Pengurangan akan diproses dari tanggal kedaluwarsa paling dekat.</span>";
+ }
+}
+async function saveAdjustment(){
+ if(!selectedEmployee){setAdjustmentMessage("Pilih karyawan terlebih dahulu pada tab Lihat Saldo.","error");return}
+ const type=$("adjustmentType").value,action=$("adjustmentAction").value;
+ const amountRaw=$("adjustmentAmount").value,amount=Number(amountRaw);
+ const dateStr=$("adjustmentDate").value||localISODate(),effectiveDate=parseLocalDate(dateStr);
+ const note=$("adjustmentNote").value.trim();
+ if(!migrationTypeAllowed(selectedEmployee,type)){setAdjustmentMessage("Jenis cuti tidak sesuai dengan data sistem cuti atau TMK karyawan.","error");return}
+ if(amountRaw.trim()===""||!Number.isFinite(amount)||amount<=0||amount>365){setAdjustmentMessage("Jumlah penyesuaian wajib lebih dari 0 dan maksimal 365 hari.","error");return}
+ if(!note){setAdjustmentMessage("Alasan atau dasar penyesuaian wajib diisi.","error");return}
+ let expiry=null;
+ if(action==="tambah"){
+  expiry=parseLocalDate($("adjustmentExpiry").value);
+  if(!expiry){setAdjustmentMessage("Tanggal kedaluwarsa saldo tambahan wajib diisi.","error");return}
+  if(expiry<effectiveDate){setAdjustmentMessage("Tanggal kedaluwarsa tidak boleh sebelum tanggal berlaku.","error");return}
+ }else{
+  const available=adjustmentEligibleRows(type,effectiveDate).reduce((sum,row)=>sum+balanceRemaining(row),0);
+  if(available+0.000001<amount){setAdjustmentMessage("Saldo aktif "+leaveNames[type]+" tidak mencukupi. Tersedia "+available+" hari; pengurangan dibatalkan tanpa mengubah data.","error");return}
+ }
+ const btn=$("saveAdjustment");btn.disabled=true;btn.textContent="MENYIMPAN...";
+ try{
+  const adjustmentId="ADJ_"+selectedEmployee.nik+"_"+type+"_"+Date.now();
+  const adjustmentRef=doc(db,"saldo_cuti",adjustmentId);
+  const eventBase={id:adjustmentId,nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:type,tindakan:action,jumlah:amount,tanggal_berlaku:dateStr,alasan:note,dibuat_oleh:sessionStorage.getItem("wt_nik")||"",dibuat_oleh_nama:currentProfile?.nama||$("accountName").textContent,waktu_iso:new Date().toISOString()};
+  await runTransaction(db,async tx=>{
+   const querySnap=await tx.get(query(collection(db,"saldo_cuti"),where("nik","==",selectedEmployee.nik)));
+   const existing=await tx.get(adjustmentRef);
+   if(existing.exists())throw new Error("ADJUSTMENT_EXISTS");
+   const rows=querySnap.docs.map(d=>({id:d.id,ref:d.ref,...d.data()}));
+   if(action==="tambah"){
+    const payload={nik:selectedEmployee.nik,nama_karyawan:selectedEmployee.nama,jenis_cuti:type,sumber:"penyesuaian_manual",jenis_transaksi:"penambahan",tanggal_mulai:dateStr,tanggal_kedaluwarsa:localISODate(expiry),hak_awal:amount,jumlah_terpakai:0,saldo_sisa:amount,status:"aktif",referensi:"Penyesuaian manual · penambahan",catatan:note,dibuat_oleh:eventBase.dibuat_oleh,dibuat_oleh_nama:eventBase.dibuat_oleh_nama,created_at:serverTimestamp(),updated_at:serverTimestamp(),riwayat_penyesuaian:[eventBase]};
+    tx.set(adjustmentRef,payload);return;
+   }
+   const candidates=rows.filter(row=>{
+    if(row.jenis_cuti!==type||!["aktif","active"].includes(String(row.status||"aktif").toLowerCase()))return false;
+    const exp=parseLocalDate(row.tanggal_kedaluwarsa);if(exp&&exp<effectiveDate)return false;
+    return balanceRemaining(row)>0;
+   }).sort((a,b)=>{
+    const da=parseLocalDate(a.tanggal_kedaluwarsa),dbb=parseLocalDate(b.tanggal_kedaluwarsa);
+    if(!da&&!dbb)return String(a.tanggal_mulai||"").localeCompare(String(b.tanggal_mulai||""));
+    if(!da)return 1;if(!dbb)return -1;return da-dbb;
+   });
+   const total=candidates.reduce((sum,row)=>sum+balanceRemaining(row),0);
+   if(total+0.000001<amount)throw new Error("INSUFFICIENT_BALANCE");
+   let left=amount;
+   for(const row of candidates){
+    if(left<=0.000001)break;
+    const before=balanceRemaining(row),take=Math.min(before,left),after=Number((before-take).toFixed(4));
+    const used=numberValue(row.jumlah_terpakai??row.terpakai??row.saldo_terpakai)+take;
+    const event={...eventBase,jumlah_diambil:take,saldo_sebelum:before,saldo_sesudah:after,alokasi_id:row.id};
+    const history=Array.isArray(row.riwayat_penyesuaian)?row.riwayat_penyesuaian:[];
+    tx.update(row.ref,{saldo_sisa:after,jumlah_terpakai:used,status:after<=0.000001?"habis":"aktif",riwayat_penyesuaian:[...history,event],updated_at:serverTimestamp()});
+    left=Number((left-take).toFixed(4));
+   }
+  });
+  setAdjustmentMessage((action==="tambah"?"Penambahan ":"Pengurangan ")+leaveNames[type]+" sebesar "+amount+" hari berhasil disimpan. Jenis cuti lainnya tidak berubah.","info");
+  $("adjustmentAmount").value="";$("adjustmentNote").value="";
+  await loadBalances(selectedEmployee.nik);
+ }catch(error){
+  const msg=error.message==="INSUFFICIENT_BALANCE"?"Saldo aktif untuk jenis cuti ini tidak mencukupi. Tidak ada data yang diubah.":error.message==="ADJUSTMENT_EXISTS"?"Catatan penyesuaian dengan ID yang sama sudah ada.":error.code==="permission-denied"?"Firestore menolak penyimpanan (permission-denied). Periksa izin tulis Super Admin pada koleksi saldo_cuti.":"Penyesuaian gagal disimpan: "+(error.code||error.message||"error");
+  setAdjustmentMessage(msg,"error");
+ }finally{btn.disabled=false;btn.textContent="SIMPAN PENYESUAIAN"}
+}
 function switchTab(tab){
  const view=tab==="view";
  $("tabView").classList.toggle("active",view);$("tabHistory").classList.toggle("active",!view);
@@ -231,6 +349,10 @@ function switchManagementTab(tab){
  if(tab==="migration"){
   $("migrationEmployee").textContent=selectedEmployee?selectedEmployee.nama+" · NIK "+selectedEmployee.nik:"Pilih karyawan pada tab Lihat Saldo terlebih dahulu.";
   updateMigrationPreview();
+ }
+ if(tab==="adjustment"){
+  $("adjustmentEmployee").textContent=selectedEmployee?selectedEmployee.nama+" · NIK "+selectedEmployee.nik+" · Sistem cuti: "+(selectedEmployee.sistem_cuti||"belum diisi"):"Pilih karyawan pada tab Lihat Saldo terlebih dahulu.";
+  updateAdjustmentPreview();
  }
 }
 async function saveMigration(){
@@ -267,7 +389,15 @@ $("tabPP").addEventListener("click",()=>switchManagementTab("pp"));
 $("migrationType").addEventListener("change",updateMigrationPreview);
 $("refreshPreview").addEventListener("click",updateMigrationPreview);
 $("saveMigration").addEventListener("click",saveMigration);
+$("adjustmentType").addEventListener("change",()=>{const info=selectedEmployee?currentCycleInfo(selectedEmployee,$("adjustmentType").value,parseLocalDate($("adjustmentDate").value)||new Date()):null;if($("adjustmentAction").value==="tambah"&&info?.expiry)$("adjustmentExpiry").value=localISODate(info.expiry);updateAdjustmentPreview()});
+$("adjustmentAction").addEventListener("change",updateAdjustmentPreview);
+$("adjustmentDate").addEventListener("change",()=>{if(selectedEmployee&&$("adjustmentAction").value==="tambah"&&$("adjustmentType").value!=="pp"){const info=currentCycleInfo(selectedEmployee,$("adjustmentType").value,parseLocalDate($("adjustmentDate").value)||new Date());if(info?.expiry)$("adjustmentExpiry").value=localISODate(info.expiry)}updateAdjustmentPreview()});
+$("adjustmentExpiry").addEventListener("change",updateAdjustmentPreview);
+$("adjustmentAmount").addEventListener("input",updateAdjustmentPreview);
+$("refreshAdjustment").addEventListener("click",()=>selectedEmployee?loadBalances(selectedEmployee.nik):updateAdjustmentPreview());
+$("saveAdjustment").addEventListener("click",saveAdjustment);
 $("migrationDate").value=localISODate();
+$("adjustmentDate").value=localISODate();
 $("searchBtn").addEventListener("click",searchEmployees);
 $("employeeSearch").addEventListener("keydown",event=>{if(event.key==="Enter")searchEmployees()});
 $("backBtn").addEventListener("click",()=>location.href="beranda.html");
@@ -280,7 +410,7 @@ onAuthStateChanged(auth,async user=>{
   if(!snap.exists())throw new Error("Profil tidak ditemukan");
   const profile=snap.data(),roles=Array.isArray(profile.roles)?profile.roles:[];
   if(profile.uid_auth!==user.uid||profile.status!=="aktif"||!roles.includes(role)||role!=="super_admin")throw new Error("Akses khusus Super Admin");
-  currentUser=user;
+  currentUser=user;currentProfile=profile;
   $("accountName").textContent=profile.nama||"Pengguna WAINI";
   $("accountRole").textContent=roleNames[role]||role;
   document.body.style.visibility="visible";
