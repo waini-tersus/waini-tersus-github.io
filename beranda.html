@@ -321,7 +321,7 @@ async function loadDailyTasks(nik,role){
  dailyTasksWall.innerHTML='<div class="notepad-card"><span class="pin"></span><div class="note-lines"></div><b>Memuat tugas…</b><small>Sedang memeriksa penugasan akun Anda.</small></div>';
  try{
   const snap=await getDocs(query(collection(db,"penugasan_karyawan"),where("nik","==",nik)));
-  const items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.aktif===true&&t.role_tugas===role);
+  const items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.aktif===true&&String(t.nik??"").trim()===String(nik??"").trim());
   items.sort((a,b)=>(a.nama_tugas||"").localeCompare(b.nama_tugas||"","id"));
   if(!items.length){
    dailyTasksWall.innerHTML='<div class="notepad-card"><span class="pin"></span><div class="note-lines"></div><b>Belum ada tugas</b><small>Belum ada tugas aktif dari Super Admin yang ditetapkan untuk peran '+escapeHtml(roleNames[role])+'.</small></div>';
