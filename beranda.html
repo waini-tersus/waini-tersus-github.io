@@ -411,7 +411,7 @@ onAuthStateChanged(auth,async user=>{
 <script>
   function updateClock(){
     const now=new Date();
-    document.getElementById('today').textContent=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+    document.getElementById('today').textContent=new Intl.DateTimeFormat('id-ID',{weekday:'long'}).format(now)+', '+String(now.getDate()).padStart(2,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+now.getFullYear();
     const clock=document.getElementById('clock');
     if(clock) clock.textContent=new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now)+' WIB';
   }
