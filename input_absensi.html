@@ -139,9 +139,19 @@ async function save(){
  if(!period||!assignment)throw Error("Pilih penugasan dan buka periode terlebih dahulu.");
  const changed=employees.filter(e=>dirty.has(e.nik));if(!changed.length)throw Error("Tidak ada perubahan untuk disimpan.");
  const day=selectedDate();if(!period.dates.includes(day))throw Error("Tanggal absensi tidak termasuk periode yang aktif.");
- $("saveBtn").disabled=true;$("saveBtn").textContent="MENYIMPAN…";
+ $("saveBtn").disabled=true;$("saveBtn").textContent="MEMERIKSA AKSES…";
+ let saveStage="pemeriksaan dokumen akses";
  try{
+  const accessSnap=await getDoc(doc(db,"akses_absensi",user.uid));
+  if(!accessSnap.exists())throw Error("AKSES_ABSENSI_TIDAK_DITEMUKAN: Dokumen akses untuk akun ini belum dibuat. Minta Super Admin menyimpan ulang penugasan Input Absensi.");
+  const access=accessSnap.data();
+  if(access.uid_auth!==user.uid||access.aktif!==true||access.nik!==nik||access.role_tugas!==role)throw Error("AKSES_ABSENSI_TIDAK_SESUAI: UID, NIK, status aktif, atau peran pada akses_absensi tidak cocok dengan sesi login.");
+  if(access.lingkup_tipe!=="perorangan"||!Array.isArray(access.lingkup_nik)||changed.some(e=>!access.lingkup_nik.includes(e.nik)))throw Error("LINGKUP_AKSES_TIDAK_SESUAI: Ada NIK yang disimpan di luar lingkup_nik pada akses_absensi. Periksa ulang lingkup penugasan.");
+  const needsAudit=changed.some(e=>{const old=original[e.nik]||null,oldCodes=old?.tanggal_kode||old?.kode_harian||{};return !!old&&String(oldCodes[day]??"")!==String(attendance[e.nik]?.[day]??"")});
+  if(needsAudit&&(access.penugasan_id!==assignment.id||access.menu_id!==assignment.menu_id))throw Error("AKSES_MENGARAH_KE_PENUGASAN_LAIN: Riwayat perubahan hanya diizinkan untuk penugasan_id dan menu_id yang tercatat pada akses_absensi. Minta Super Admin memperbarui penugasan akses yang aktif.");
   let total=0,historyCreated=0;
+  saveStage="penyimpanan data absensi";
+  $("saveBtn").textContent="MENYIMPAN…";
   for(let i=0;i<changed.length;i+=200){
    const batch=writeBatch(db),chunk=changed.slice(i,i+200),audit=[];
    chunk.forEach(e=>{
@@ -157,7 +167,7 @@ async function save(){
   }
   renderEntry();renderRecap();if(activeTab==="history")await loadHistory();
   message("Absensi tersimpan untuk "+total+" karyawan. "+historyCreated+" perubahan dicatat pada riwayat.","good");
- }catch(e){message("Gagal menyimpan. Tidak semua data dapat dipastikan tersimpan. Kode: "+(e.code||e.message||"error"),"bad");throw e}
+ }catch(e){const detail=e.message||e.code||"error";message("Gagal pada tahap "+saveStage+". "+detail+" (kode: "+(e.code||"validasi")+")","bad");throw e}
  finally{$("saveBtn").disabled=false;$("saveBtn").textContent="SIMPAN ABSENSI"}
 }
 function showTab(name){
