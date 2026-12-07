@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#c9000b">
 <title>Absensi Karyawan | WAINI-TERSUS</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{--red:#c9000b;--navy:#17213b;--ink:#202b3d;--muted:#687386;--line:#e6e9ef;--bg:#f5f6f8;--green:#087c58;--amber:#946200}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif}button,input,select{font:inherit}
@@ -48,6 +49,7 @@ footer{text-align:center;color:#8b93a0;font-size:10px;padding:14px}
    <p class="hint" id="recapLabel">Pilih penugasan dan periode pada tab Input Absen terlebih dahulu.</p>
    <div class="summary"><div class="metric"><small>JUMLAH KARYAWAN</small><strong id="rEmployees">0</strong></div><div class="metric"><small>SEL TERISI</small><strong id="rFilled">0</strong></div><div class="metric"><small>MASUK / DIHITUNG HADIR</small><strong id="rPresent">0</strong></div><div class="metric"><small>LWOP + MANGKIR</small><strong id="rAbsent">0</strong></div></div>
    <div class="table-wrap"><table><thead><tr><th>NIK</th><th>NAMA</th><th>TERISI</th><th>1 MASUK</th><th>1A DINAS</th><th>2 CUTI</th><th>3 SAKIT</th><th>4/4A/4B IZIN</th><th>5 TERLAMBAT</th><th>6 LIBUR NASIONAL</th><th>7 LWOP</th><th>9 MANGKIR</th></tr></thead><tbody id="recapRows"><tr><td colspan="12" class="empty">Belum ada data rekap.</td></tr></tbody></table></div>
+   <div class="tools" style="justify-content:flex-end;margin:12px 0 8px"><button class="btn" id="exportRecapBtn" type="button" disabled>↓ EXPORT KE EXCEL</button></div>
    <p class="hint">Rekap dihitung dari seluruh kode harian dalam periode yang dipilih. Perubahan yang belum disimpan ditandai sebagai data sementara pada sesi ini.</p>
   </div></section>
  </section>
@@ -124,6 +126,20 @@ function renderRecap(){
  const rows=employees.map(e=>{const c=counts(attendance[e.nik]);const n=Object.values(c).reduce((a,b)=>a+b,0),p=c["1"]+c["1A"]+c["2"]+c["4A"]+c["6"],a=c["7"]+c["9"];filled+=n;present+=p;absent+=a;return '<tr><td>'+esc(e.nik)+'</td><td><strong>'+esc(e.nama)+'</strong></td><td>'+n+'</td><td>'+c["1"]+'</td><td>'+c["1A"]+'</td><td>'+c["2"]+'</td><td>'+c["3"]+'</td><td>'+(c["4"]+c["4A"]+c["4B"])+'</td><td>'+c["5"]+'</td><td>'+c["6"]+'</td><td>'+c["7"]+'</td><td>'+c["9"]+'</td></tr>'});
  $("rEmployees").textContent=employees.length;$("rFilled").textContent=filled;$("rPresent").textContent=present;$("rAbsent").textContent=absent;$("recapRows").innerHTML=rows.join("")||'<tr><td colspan="12" class="empty">Tidak ada karyawan pada lingkup tugas.</td></tr>';
 }
+function exportRecap(){
+ if(!period||!assignment)throw Error("Pilih penugasan dan buka periode sebelum mengekspor.");
+ if(!window.XLSX)throw Error("Komponen Excel belum termuat. Periksa koneksi internet lalu coba lagi.");
+ const XLSX=window.XLSX,wb=XLSX.utils.book_new(),exportTime=new Date(),hasTemporary=dirty.size>0;
+ const metadata=[["PT. WELL HARVEST WINNING ALUMINA REFINERY"],["REKAP ABSENSI KARYAWAN"],["Penugasan",assignment.nama_tugas||"Penugasan"],["Periode",period.start+" s.d. "+period.end],["Jumlah Karyawan",employees.length],["Status Data",hasTemporary?"Termasuk perubahan sementara yang belum disimpan":"Data sesuai penyimpanan terakhir"],["Diekspor Pada",exportTime.toLocaleString("id-ID")]];
+ const recapHeader=["NIK","NAMA KARYAWAN","TERISI","1 MASUK","1A DINAS","2 CUTI","3 SAKIT","4/4A/4B IZIN","5 TERLAMBAT","6 LIBUR NASIONAL","7 LWOP","9 MANGKIR"];
+ const recapRows=employees.map(e=>{const n=counts(attendance[e.nik]),filled=Object.values(n).reduce((a,b)=>a+b,0);return[e.nik,e.nama,filled,n["1"],n["1A"],n["2"],n["3"],n["4"]+n["4A"]+n["4B"],n["5"],n["6"],n["7"],n["9"]]});
+ const recapSheet=XLSX.utils.aoa_to_sheet([...metadata,[],recapHeader,...recapRows]);recapSheet["!cols"]=[{wch:18},{wch:30},...Array(10).fill({wch:15})];XLSX.utils.book_append_sheet(wb,recapSheet,"Rekap");
+ const dailyHeader=["NIK","NAMA KARYAWAN",...dates],dailyRows=employees.map(e=>[e.nik,e.nama,...dates.map(d=>attendance[e.nik]?.[d]||"")]);
+ const dailySheet=XLSX.utils.aoa_to_sheet([["PT. WELL HARVEST WINNING ALUMINA REFINERY"],["DETAIL KODE ABSENSI HARIAN"],["Periode",period.start+" s.d. "+period.end],["Penugasan",assignment.nama_tugas||"Penugasan"],["Status",hasTemporary?"Termasuk perubahan sementara":"Data tersimpan"],[],dailyHeader,...dailyRows]);dailySheet["!cols"]=[{wch:18},{wch:30},...dates.map(()=>({wch:12}))];XLSX.utils.book_append_sheet(wb,dailySheet,"Data Harian");
+ const codeSheet=XLSX.utils.aoa_to_sheet([["KETERANGAN KODE ABSENSI"],[],["KODE","KETERANGAN"],...CODES]);codeSheet["!cols"]=[{wch:12},{wch:60}];XLSX.utils.book_append_sheet(wb,codeSheet,"Referensi Kode");
+ const safe=(assignment.nama_tugas||"Absensi").replace(/[^a-z0-9_-]+/gi,"_");XLSX.writeFile(wb,"Rekap_Absensi_"+safe+"_"+period.start+"_sd_"+period.end+".xlsx");
+ message("File Excel berhasil disiapkan. "+(hasTemporary?"Perubahan sementara ikut diekspor dan belum disimpan ke server.":"Data sesuai data tersimpan."),"good");
+}
 function timeText(v){const d=v?.toDate?v.toDate():v?.seconds?new Date(v.seconds*1000):null;return d?d.toLocaleString("id-ID"):"—"}
 function renderHistory(){
  const q=$("historySearch").value.trim().toLocaleLowerCase("id"),rows=history.filter(x=>[x.nik,x.nama_karyawan,x.tanggal_absensi,x.kode_sebelumnya,x.kode_baru,x.diubah_oleh,x.nama_tugas].some(v=>String(v??"").toLocaleLowerCase("id").includes(q)));
@@ -184,6 +200,7 @@ $("prevBtn").addEventListener("click",()=>{if(dirty.size){message("Simpan peruba
 $("nextBtn").addEventListener("click",()=>{if(dirty.size){message("Simpan perubahan sebelum berpindah halaman.","bad");return}page++;renderEntry()});
 $("saveBtn").addEventListener("click",()=>save().catch(()=>{}));
 $("refreshRecapBtn").addEventListener("click",renderRecap);
+$("exportRecapBtn").addEventListener("click",()=>{try{exportRecap()}catch(e){message("Ekspor gagal: "+(e.message||e),"bad")}});
 $("refreshHistoryBtn").addEventListener("click",()=>loadHistory().catch(e=>message("Gagal memuat riwayat: "+(e.code||e.message),"bad")));
 $("historySearch").addEventListener("input",renderHistory);
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
