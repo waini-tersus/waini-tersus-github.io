@@ -362,7 +362,7 @@ function loadDailyTasks(nik,role){
     const descText=String(master.deskripsi??t.deskripsi??"").trim();
     const desc=escapeHtml(descText||"Deskripsi tugas belum diisi.");
     const destination=String(master.halaman_tujuan||t.halaman_tujuan||"").trim();
-    const safeDestination=/^[a-zA-Z0-9_-]+\\.html$/.test(destination)?destination:"";
+    const safeDestination=/^[a-zA-Z0-9_-]+\.html$/.test(destination)?destination:"";
     const body='<span class="pin" aria-hidden="true"></span><div class="module-icon"><svg viewBox="0 0 48 48"><rect x="9" y="7" width="30" height="36" rx="3"/><path d="M17 7V4h14v3M16 17h16M16 25h16M16 33h10"/></svg></div><b>'+title+'</b><small class="task-description">'+desc+'</small>';
     return safeDestination
      ? '<a class="task-module" href="'+escapeHtml(safeDestination)+'">'+body+'<small class="task-open-label">KERJAKAN TUGAS →</small></a>'
@@ -373,7 +373,7 @@ function loadDailyTasks(nik,role){
   }
  },error=>{
   dailyTasksWall.innerHTML='<div class="module"><div class="module-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M24 14v12M24 33h.02"/></svg></div><b>Tugas belum dapat dimuat</b><small>Gagal membaca penugasan ('+escapeHtml(error.code||"error")+'). Periksa izin baca koleksi penugasan_karyawan untuk peran '+escapeHtml(role)+'.</small></div>';
- }););
+ });
 }
 document.getElementById("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
 // Kembali ke pemilihan peran tanpa mengakhiri sesi Firebase atau menghapus NIK.
