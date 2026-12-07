@@ -284,7 +284,7 @@ onAuthStateChanged(auth,async user=>{
  try{
   const snap=await getDoc(doc(db,"pengguna",nik));if(!snap.exists())throw Error("Profil tidak ditemukan");
   const p=snap.data(),roles=Array.isArray(p.roles)?p.roles:[];
-  if(p.uid_auth!==user.uid||p.status!=="aktif"||!roles.includes(role)||role!=="super_admin")throw Error("Akses khusus Super Admin");
+  if(p.uid_auth!==user.uid||p.status!=="aktif"||p.role_aktif!==role||!roles.includes(role)||role!=="super_admin")throw Error("Akses khusus Super Admin");
   currentNik=nik;$("accountName").textContent=p.nama||"Pengguna WAINI";document.body.style.visibility="visible";await loadTasks();await loadActiveTasks();
  }catch(error){alert("Halaman Memberi Tugas hanya dapat dibuka oleh akun Super Admin aktif.");location.replace("beranda.html")}
 });
