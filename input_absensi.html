@@ -52,7 +52,7 @@ const CODE_LIST=[
  {code:"9",label:"Mangkir"}
 ];
 const CODE_MAP=Object.fromEntries(CODE_LIST.map(x=>[x.code,x.label]));
-let currentUser=null,currentNik="",currentRole="",assignments=[],employees=[],activeAssignment=null,attendance={},existingRecords=new Map(),dates=[],periodId="",periodLoaded=false,currentPage=0,dirty=false,periodStart="",periodEnd="",cutoff="";
+let currentUser=null,currentNik="",currentRole="",assignments=[],employees=[],activeAssignment=null,attendance={},existingRecords=new Map(),dates=[],periodId="",periodLoaded=false,currentPage=0,dirty=false,dirtyNiks=new Set(),periodStart="",periodEnd="",cutoff="";
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function msg(text,type){$("globalMessage").className="notice "+(type||"");$("globalMessage").textContent=text}
 function dateObj(s){if(!s)return null;const p=s.split("-").map(Number);if(p.length!==3)return null;const d=new Date(p[0],p[1]-1,p[2],12,0,0,0);return d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2]?d:null}
@@ -64,7 +64,7 @@ function recordId(nik){return periodId+"__"+nik.replace(/[^a-zA-Z0-9_-]/g,"_")}
 function countCodes(codes){const counts={};CODE_LIST.forEach(x=>counts[x.code]=0);Object.values(codes||{}).forEach(v=>{if(Object.prototype.hasOwnProperty.call(counts,v))counts[v]++});return counts}
 function derivePeriod(reference){const d=dateObj(reference);if(!d)throw Error("Pilih tanggal acuan.");let y=d.getFullYear(),m=d.getMonth();if(d.getDate()<=10)m--;const start=new Date(y,m,11,12),end=new Date(y,m+1,10,12);return{start:iso(start),end:iso(end),dates:dateRange(start,end)}}
 function renderLegend(){$("codeLegend").innerHTML=CODE_LIST.map(x=>'<div class="code-item"><b>'+esc(x.code)+'</b>'+esc(x.label)+'</div>').join("")}
-function clearInput(){attendance={};existingRecords.clear();dates=[];periodId="";periodLoaded=false;dirty=false;currentPage=0;periodStart="";periodEnd="";cutoff="";$("entryPanel").hidden=true;$("periodInfo").textContent="Pilih satu tanggal acuan.";$("saveMessage").textContent=""}
+function clearInput(){attendance={};existingRecords.clear();dates=[];periodId="";periodLoaded=false;dirty=false;dirtyNiks=new Set();currentPage=0;periodStart="";periodEnd="";cutoff="";$("entryPanel").hidden=true;$("periodInfo").textContent="Pilih satu tanggal acuan.";$("saveMessage").textContent=""}
 async function loadAssignments(){
  const snap=await getDocs(query(collection(db,"penugasan_karyawan"),where("nik","==",currentNik),where("aktif","==",true)));
  assignments=snap.docs.map(d=>({id:d.id,...d.data()})).filter(a=>a.role_tugas===currentRole&&String(a.halaman_tujuan||"").toLowerCase()==="input_absensi.html"&&Array.isArray(a.lingkup_nik)&&a.lingkup_nik.length>0);
@@ -89,7 +89,7 @@ async function selectAssignment(id){
 }
 async function openPeriod(){
  if(!activeAssignment)throw Error("Pilih penugasan terlebih dahulu.");
- const reference=$("referenceDate").value,derived=derivePeriod(reference);dates=derived.dates;periodStart=derived.start;periodEnd=derived.end;cutoff=reference;periodId=periodKey(periodStart,periodEnd);attendance={};existingRecords.clear();currentPage=0;dirty=false;
+ const reference=$("referenceDate").value,derived=derivePeriod(reference);dates=derived.dates;periodStart=derived.start;periodEnd=derived.end;cutoff=reference;periodId=periodKey(periodStart,periodEnd);attendance={};existingRecords.clear();currentPage=0;dirty=false;dirtyNiks=new Set();
  for(let i=0;i<employees.length;i+=40){
   const part=await Promise.all(employees.slice(i,i+40).map(async e=>{const ref=doc(db,"data_absensi",recordId(e.nik)),snap=await getDoc(ref);if(!snap.exists())return null;return{nik:e.nik,data:snap.data()}}));
   part.filter(Boolean).forEach(x=>{existingRecords.set(x.nik,x.data);const saved=x.data.tanggal_kode||x.data.kode_harian||{};attendance[x.nik]={};dates.forEach(day=>{const v=saved[day];if(v!==undefined&&v!==null&&v!==""&&Object.prototype.hasOwnProperty.call(CODE_MAP,String(v)))attendance[x.nik][day]=String(v)})});
@@ -107,14 +107,15 @@ function renderEmployees(){
  $("employeeGrid").querySelectorAll("select").forEach(el=>el.classList.toggle("filled",!!el.value));
  $("prevBtn").disabled=currentPage===0;$("nextBtn").disabled=currentPage>=pages-1;
 }
-function updateOneSelect(sel){const nik=sel.dataset.nik,v=sel.value;if(!attendance[nik])attendance[nik]={};if(v){if(!Object.prototype.hasOwnProperty.call(CODE_MAP,v)){sel.value="";return}attendance[nik][cutoff]=v}else delete attendance[nik][cutoff];sel.classList.toggle("filled",!!v);dirty=true;$("saveInfo").textContent="Ada perubahan yang belum disimpan."}
+function updateOneSelect(sel){const nik=sel.dataset.nik,v=sel.value;if(!attendance[nik])attendance[nik]={};if(v){if(!Object.prototype.hasOwnProperty.call(CODE_MAP,v)){sel.value="";return}attendance[nik][cutoff]=v}else delete attendance[nik][cutoff];sel.classList.toggle("filled",!!v);dirty=true;dirtyNiks.add(nik);$("saveInfo").textContent="Ada perubahan yang belum disimpan."}
 async function changePage(direction){if(dirty){msg("Simpan absensi terlebih dahulu sebelum berpindah halaman. Isian belum disimpan tetap berada di halaman ini.","bad");return}const rows=filteredEmployees(),pages=Math.max(1,Math.ceil(rows.length/10));currentPage=Math.max(0,Math.min(pages-1,currentPage+direction));renderEmployees()}
 async function saveAttendance(){
  if(!periodLoaded||!activeAssignment)throw Error("Pilih tugas dan tampilkan daftar terlebih dahulu.");
  const btn=$("saveBtn");btn.disabled=true;btn.textContent="MENYIMPAN…";$("saveMessage").textContent="";
  try{
-  const targets=employees.filter(e=>Object.values(attendance[e.nik]||{}).some(Boolean)||existingRecords.has(e.nik));
-  if(!targets.length)throw Error("Belum ada kode absensi yang diinput.");
+  const visible=filteredEmployees().slice(currentPage*10,currentPage*10+10);
+  const targets=visible.filter(e=>dirtyNiks.has(e.nik));
+  if(!targets.length)throw Error("Belum ada perubahan absensi pada halaman ini.");
   let saved=0;
   for(let i=0;i<targets.length;i+=400){
    const batch=writeBatch(db);
@@ -128,7 +129,7 @@ async function saveAttendance(){
    await batch.commit();saved+=targets.slice(i,i+400).length;
   }
   $("saveInfo").textContent=saved+" data karyawan tersimpan."; $("saveMessage").textContent="Berhasil menyimpan absensi tanggal "+displayDate(cutoff)+" untuk "+saved+" karyawan.";
-  targets.forEach(e=>{if(!existingRecords.has(e.nik))existingRecords.set(e.nik,{})});dirty=false;$("periodNotice").textContent="Penyimpanan berhasil. Anda dapat berpindah halaman.";msg("Penyimpanan berhasil. Data tersimpan pada koleksi data_absensi.","good");
+  targets.forEach(e=>{if(!existingRecords.has(e.nik))existingRecords.set(e.nik,{});dirtyNiks.delete(e.nik)});dirty=dirtyNiks.size>0;$("periodNotice").textContent="Penyimpanan berhasil. Anda dapat berpindah halaman.";msg("Penyimpanan berhasil. Data tersimpan pada koleksi data_absensi.","good");
  }catch(error){$("saveMessage").textContent="Gagal menyimpan. "+(error.code||error.message||"Kesalahan tidak diketahui");msg("Penyimpanan gagal. Isian tetap dipertahankan. Kode: "+(error.code||error.message||"error"),"bad")}
  finally{btn.disabled=false;btn.textContent="SIMPAN"}
 }
