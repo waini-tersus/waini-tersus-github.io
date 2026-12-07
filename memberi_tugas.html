@@ -168,7 +168,7 @@ function renderActiveTasks(){
  const q=$("activeTaskSearch").value.trim().toLocaleLowerCase("id");
  const rows=activeTaskRows.filter(x=>[x.nama_tugas,x.nama_karyawan,x.nik].some(v=>String(v||"").toLocaleLowerCase("id").includes(q)));
  $("activeTaskCount").textContent=rows.length+" dari "+activeTaskRows.length+" penugasan aktif";
- $("activeTaskRows").innerHTML=rows.length?rows.map(x=>'<tr><td><strong>'+esc(x.nama_tugas||"—")+'</strong></td><td>'+esc(x.nama_karyawan||"—")+'</td><td>'+esc(x.nik||"—")+'</td><td>'+((Array.isArray(x.lingkup_nik)&&x.lingkup_nik.length?x.lingkup_nik.length+" NIK":(x.lingkup_departemen||x.lingkup_shift||"—")))+'</td><td><span class="pill on">AKTIF</span></td><td><button class="small-btn" type="button" data-edit-assignment="'+esc(x.id)+'">EDIT</button> <a class="small-btn" style="display:inline-block;text-decoration:none" href="riwayat_tugas.html">LIHAT RIWAYAT</a></td></tr>').join(""):'<tr><td colspan="6" class="empty">Tidak ada penugasan aktif yang cocok.</td></tr>';
+ $("activeTaskRows").innerHTML=rows.length?rows.map(x=>'<tr><td><strong>'+esc(x.nama_tugas||"—")+'</strong></td><td>'+esc(x.nama_karyawan||"—")+'</td><td>'+esc(x.nik||"—")+'</td><td>'+((Array.isArray(x.lingkup_nik)&&x.lingkup_nik.length?x.lingkup_nik.length+" NIK":(x.lingkup_departemen||x.lingkup_shift||"—")))+'</td><td><span class="pill on">AKTIF</span></td><td><button class="small-btn" type="button" data-edit-assignment="'+esc(x.id)+'">EDIT</button> <button class="small-btn" type="button" data-revoke-assignment="'+esc(x.id)+'" style="border-color:#b42318;color:#b42318">CABUT</button> <a class="small-btn" style="display:inline-block;text-decoration:none" href="riwayat_tugas.html">LIHAT RIWAYAT</a></td></tr>').join(""):'<tr><td colspan="6" class="empty">Tidak ada penugasan aktif yang cocok.</td></tr>';
 }
 async function editActiveAssignment(id){
  const assignment=activeTaskRows.find(x=>x.id===id);if(!assignment||assignment.aktif!==true)return showMessage("Penugasan aktif tidak ditemukan. Muat ulang daftar.","error");
@@ -188,6 +188,44 @@ async function editActiveAssignment(id){
   $("scopeBuilder").scrollIntoView({behavior:"smooth",block:"start"});showMessage("Mode Edit aktif. Perbaiki peran atau daftar NIK, lalu tekan SIMPAN PERUBAHAN PENUGASAN.","info");
  }catch(e){showMessage("Penugasan tidak dapat dibuka untuk diedit: "+(e.message||e.code||"kesalahan"),"error")}
 }
+async function revokeAssignment(id){
+  const assignment=activeTaskRows.find(x=>x.id===id);
+  if(!assignment||assignment.aktif!==true)return showMessage("Penugasan aktif tidak ditemukan. Muat ulang daftar.","error");
+  const page=String(assignment.halaman_tujuan||"").toLowerCase();
+  const isAbsensi=page==="input_absensi.html";
+  const isCuti=page==="pemeriksaan_cuti.html"||(assignment.nama_tugas||"").toLowerCase().includes("cuti");
+  if(!confirm("Cabut tugas \""+(assignment.nama_tugas||"Tugas")+"\" dari "+(assignment.nama_karyawan||assignment.nik)+"?\n\nAkses lingkup tugas ini akan dinonaktifkan atau dihitung ulang dari penugasan lain yang masih aktif."))return;
+  try{
+   const relatedSnap=(isAbsensi||isCuti)?await getDocs(query(collection(db,"penugasan_karyawan"),where("nik","==",assignment.nik),where("aktif","==",true))):null;
+   const remaining=relatedSnap?relatedSnap.docs.map(d=>({id:d.id,...d.data()})).filter(a=>a.id!==id&&a.aktif===true&&String(a.halaman_tujuan||"").toLowerCase()===page&&a.role_tugas===assignment.role_tugas):[];
+   const profileSnap=await getDoc(doc(db,"pengguna",assignment.nik));
+   if((isAbsensi||isCuti)&&(!profileSnap.exists()||!profileSnap.data().uid_auth))throw Error("Profil penerima atau UID akun tidak ditemukan.");
+   const uid=(isAbsensi||isCuti)?profileSnap.data().uid_auth:null;
+   const accessCollection=isAbsensi?"akses_absensi":(isCuti?"akses_pemeriksaan_cuti":null);
+   const accessRef=accessCollection?doc(db,accessCollection,uid):null;
+   await runTransaction(db,async tx=>{
+    const taskRef=doc(db,"penugasan_karyawan",id);
+    const taskSnap=await tx.get(taskRef);
+    if(!taskSnap.exists()||taskSnap.data().aktif!==true)throw Error("PENUGASAN_SUDAH_BERUBAH");
+    let accessSnap=null;
+    if(accessRef)accessSnap=await tx.get(accessRef);
+    tx.update(taskRef,{aktif:false,updated_at:serverTimestamp(),dicabut_at:serverTimestamp(),dicabut_oleh:currentNik});
+    tx.set(doc(collection(db,"riwayat_penugasan")),{penugasan_id:id,nik:assignment.nik,nama_karyawan:assignment.nama_karyawan||"",role_tugas:assignment.role_tugas||"",menu_id:assignment.menu_id||"",nama_tugas:assignment.nama_tugas||"",lingkup_tipe:assignment.lingkup_tipe||"",lingkup_departemen:assignment.lingkup_departemen||"",lingkup_shift:assignment.lingkup_shift||"",lingkup_nik:Array.isArray(assignment.lingkup_nik)?assignment.lingkup_nik:[],aksi:"DICABUT",oleh:currentNik,created_at:serverTimestamp()});
+    if(accessRef&&accessSnap&&accessSnap.exists()){
+     if(remaining.length){
+      const merged=[...new Set(remaining.flatMap(a=>Array.isArray(a.lingkup_nik)?a.lingkup_nik.map(n=>String(n).trim()):[]).filter(Boolean))];
+      if(merged.length){
+       tx.set(accessRef,{uid_auth:uid,nik:assignment.nik,role_tugas:assignment.role_tugas,penugasan_id:remaining[0].id,menu_id:remaining[0].menu_id||"",aktif:true,lingkup_tipe:"perorangan",lingkup_departemen:"",lingkup_shift:"",lingkup_nik:merged,updated_at:serverTimestamp(),diperbarui_oleh:currentNik},{merge:true});
+      }else tx.update(accessRef,{aktif:false,updated_at:serverTimestamp(),diperbarui_oleh:currentNik});
+     }else tx.update(accessRef,{aktif:false,updated_at:serverTimestamp(),diperbarui_oleh:currentNik});
+    }
+   });
+   showMessage("TUGAS BERHASIL DICABUT. Riwayat pencabutan tersimpan. Akses lingkup tugas terkait sudah dinonaktifkan atau dihitung ulang.","success");
+   await loadActiveTasks();
+  }catch(error){
+   showMessage("GAGAL MENCABUT TUGAS. Tidak ada pencabutan yang boleh dianggap berhasil. Kode: "+(error.code||error.message||"tidak diketahui")+". Periksa izin penugasan_karyawan, riwayat_penugasan, pengguna, dan dokumen akses terkait.","error");
+  }
+ }
 async function loadActiveTasks(){
  $("activeTaskRows").innerHTML='<tr><td colspan="6" class="empty">Memuat penugasan aktif…</td></tr>';
  try{const snap=await getDocs(collection(db,"penugasan_karyawan"));activeTaskRows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.aktif===true).sort((a,b)=>(a.nama_tugas||"").localeCompare(b.nama_tugas||"","id"));renderActiveTasks()}
@@ -236,7 +274,7 @@ $("scopeRows").addEventListener("change",e=>{const c=e.target.closest(".scope-ch
 $("scopePrevBtn").addEventListener("click",()=>{if(scopePage>0){scopePage--;renderScopePage()}});
 $("scopeNextBtn").addEventListener("click",()=>{if((scopePage+1)*7<scopeResults.length){scopePage++;renderScopePage()}});
 $("giveTaskBtn").addEventListener("click",()=>assignToEmployees($("giveTaskBtn")));
-$("activeTaskRows").addEventListener("click",e=>{const b=e.target.closest("[data-edit-assignment]");if(b)editActiveAssignment(b.dataset.editAssignment)});$("activeTaskSearch").addEventListener("input",renderActiveTasks);$("activeTaskRefresh").addEventListener("click",loadActiveTasks);
+$("activeTaskRows").addEventListener("click",e=>{const edit=e.target.closest("[data-edit-assignment]");const revoke=e.target.closest("[data-revoke-assignment]");if(edit)editActiveAssignment(edit.dataset.editAssignment);else if(revoke)revokeAssignment(revoke.dataset.revokeAssignment)});$("activeTaskSearch").addEventListener("input",renderActiveTasks);$("activeTaskRefresh").addEventListener("click",loadActiveTasks);
 let employeeSearchTimer=null;$("employeeSearch").addEventListener("input",()=>{clearTimeout(employeeSearchTimer);employeeSearchTimer=setTimeout(searchEmployees,450)});
 $("backBtn").addEventListener("click",()=>location.href="beranda.html");
 $("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
