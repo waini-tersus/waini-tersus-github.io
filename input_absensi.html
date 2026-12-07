@@ -188,7 +188,7 @@ onAuthStateChanged(auth,async user=>{
  try{
   const p=await getDoc(doc(db,"pengguna",currentNik));if(!p.exists())throw Error("Profil pengguna tidak ditemukan.");
   const profile=p.data(),roles=Array.isArray(profile.roles)?profile.roles:(profile.role?[profile.role]:[]);
-  if(profile.uid_auth!==user.uid||profile.status!=="aktif"||!roles.includes(currentRole)||!["super_admin","leader","admin","petugas"].includes(currentRole))throw Error("Sesi atau peran aktif tidak valid.");
+  if(profile.uid_auth!==user.uid||profile.status!=="aktif"||profile.role_aktif!==currentRole||!roles.includes(currentRole)||!["super_admin","leader","admin","petugas"].includes(currentRole))throw Error("Sesi atau peran aktif tidak valid.");
   await loadAssignments();
  }catch(error){msg("Tidak dapat membuka halaman. "+(error.code||error.message||"Akses tidak valid"),"bad");$("taskPanel").hidden=true}
 });
