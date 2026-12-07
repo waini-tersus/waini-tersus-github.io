@@ -387,7 +387,7 @@ onAuthStateChanged(auth,async user=>{
   const snap=await getDoc(doc(db,"pengguna",nik));
   if(!snap.exists()){throw new Error("Profil tidak ditemukan")}
   const p=snap.data(),allowed=Array.isArray(p.roles)?p.roles:(p.role?[p.role]:[]);
-  if(p.uid_auth!==user.uid||p.status!=="aktif"||!allowed.includes(role)||!roleNames[role])throw new Error("Sesi atau hak akses tidak valid");
+  if(p.uid_auth!==user.uid||p.status!=="aktif"||p.role_aktif!==role||!allowed.includes(role)||!roleNames[role])throw new Error("Sesi atau hak akses tidak valid");
   document.getElementById("accountName").textContent=p.nama||"Pengguna WAINI";
   document.getElementById("accountRole").textContent=roleNames[role];
   await loadDailyTasks(nik,role);
