@@ -324,7 +324,7 @@ function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&"
 function loadDailyTasks(nik,role){
  if(!dailyTasksWall)return;
  const nikAktif=String(nik??"").trim();
- if(role!=="super_admin"&&!["admin","petugas"].includes(role)){
+ if(role!=="super_admin"&&!["leader","admin","petugas"].includes(role)){
   dailyTasksWall.innerHTML='<div class="module"><div class="module-icon"><svg viewBox="0 0 48 48"><rect x="9" y="7" width="30" height="36" rx="3"/><path d="M17 7V4h14v3M16 17h16M16 25h16M16 33h10"/></svg></div><b>Tidak ada daftar tugas</b><small>Daftar penugasan tidak tersedia untuk peran ini.</small></div>';
   return;
  }
