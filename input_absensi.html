@@ -4,181 +4,192 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#c9000b">
-<title>Input Absensi Karyawan | WAINI-TERSUS</title>
+<title>Absensi Karyawan | WAINI-TERSUS</title>
 <style>
-:root{--red:#c9000b;--red2:#e21b2b;--navy:#17213b;--ink:#202b3d;--muted:#687386;--line:#eadfe1;--bg:#f7f8fa;--green:#07865e}
+:root{--red:#c9000b;--navy:#17213b;--ink:#202b3d;--muted:#687386;--line:#e6e9ef;--bg:#f5f6f8;--green:#087c58;--amber:#946200}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif}button,input,select{font:inherit}
-.topbar{height:62px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:12px}.brand{font-weight:900;letter-spacing:.4px}.top-actions{display:flex;align-items:center;gap:8px}.top-actions button{border:1px solid #ffffff65;background:#ffffff14;color:#fff;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:800;cursor:pointer}
-main{max-width:1500px;margin:auto;padding:22px}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:17px}.eyebrow{font-size:10px;font-weight:900;color:var(--red);letter-spacing:1px;text-transform:uppercase}.heading h1{font-size:clamp(23px,3vw,31px);margin:5px 0;color:var(--navy)}.heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.btn{border:0;border-radius:9px;background:var(--red);color:white;padding:11px 15px;font-size:11px;font-weight:900;cursor:pointer}.btn.secondary{background:#fff;color:var(--red);border:1px solid #e6c8cb}.btn:disabled{opacity:.55;cursor:not-allowed}
-.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 18px #17213b0c;margin-bottom:15px;overflow:hidden}.panel-head{padding:14px 17px;border-bottom:1px solid #f0e9ea;display:flex;align-items:center;justify-content:space-between;gap:10px}.panel-head h2{font-size:14px;color:var(--navy);margin:0}.panel-body{padding:16px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field{min-width:0}.field label{display:block;font-size:10px;font-weight:900;color:#586477;margin-bottom:6px}.field input,.field select{width:100%;min-height:42px;border:1px solid #dce1e8;border-radius:9px;background:#fff;padding:9px 10px;color:var(--ink);font-size:12px}.help{font-size:10px;color:var(--muted);line-height:1.5;margin:7px 0 0}.notice{border-radius:10px;padding:11px 13px;font-size:11px;line-height:1.5;background:#fff7e8;border:1px solid #f2dfb5;color:#78551b;margin-bottom:12px}.notice.good{background:#eaf8f1;border-color:#c6ead8;color:#176747}.notice.bad{background:#fff0f1;border-color:#f0c7cb;color:#9d1420}
-.task-select{width:100%;min-height:43px;border:1px solid #dce1e8;border-radius:9px;padding:9px 10px;font-size:12px;background:white}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:13px}.stat{background:#fafbfc;border:1px solid #edf0f4;border-radius:10px;padding:10px}.stat span{display:block;color:var(--muted);font-size:9px;font-weight:800}.stat strong{display:block;margin-top:4px;color:var(--navy);font-size:17px}
-.page-info{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;font-weight:800;margin:0 0 10px}.employee-grid{display:grid;grid-template-columns:1fr;gap:7px}.employee-item{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid #e7eaf0;border-radius:9px;background:#fff;padding:8px 9px}.employee-identity{flex:1;min-width:0}.employee-identity strong{display:block;color:var(--navy);font-size:14px;line-height:1.25;overflow-wrap:anywhere}.employee-identity small{display:block;color:var(--muted);font-size:10px;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}.employee-item select{width:76px;min-width:76px;min-height:37px;border:1px solid #d7dce5;border-radius:7px;background:#fff;padding:5px;font-size:12px;font-weight:800;color:#263449}.employee-item select.filled{border-color:#e0a3a8;background:#fff6f6}.pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}.pager .btn{min-width:84px}.save-state{display:flex;flex-direction:column;gap:4px;margin-top:8px;color:var(--muted);font-size:10px}.code-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.code-item{border:1px solid #edf0f4;border-radius:8px;padding:8px;font-size:10px;line-height:1.4}.code-item b{display:inline-grid;place-items:center;min-width:28px;height:23px;border-radius:6px;background:#fff0f1;color:var(--red);margin-right:5px}
-.tabs{display:flex;gap:8px;margin:0 0 15px;border-bottom:1px solid #e5dadd}.tab-btn{border:0;background:transparent;color:#687386;padding:12px 15px;font-size:12px;font-weight:900;border-bottom:3px solid transparent;cursor:pointer}.tab-btn.active{color:var(--red);border-bottom-color:var(--red)}.recap-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:13px}.recap-table{width:100%;border-collapse:collapse;min-width:1050px;font-size:11px}.recap-table th,.recap-table td{padding:9px 8px;border-bottom:1px solid #edf0f4;text-align:center;white-space:nowrap}.recap-table th{background:#fafbfc;color:#536074;font-size:10px;position:sticky;top:0}.recap-table th:nth-child(1),.recap-table th:nth-child(2),.recap-table td:nth-child(1),.recap-table td:nth-child(2){text-align:left}.recap-table td b{color:var(--navy)}.recap-note{font-size:10px;color:var(--muted);margin:0 0 10px;line-height:1.5}.history-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.history-tools input{flex:1;min-width:180px;min-height:40px;border:1px solid #dce1e8;border-radius:9px;padding:8px 10px;font-size:12px}.history-wrap{overflow:auto}.history-table{width:100%;border-collapse:collapse;min-width:760px;font-size:11px}.history-table th,.history-table td{padding:10px 9px;border-bottom:1px solid #edf0f4;text-align:left;vertical-align:top}.history-table th{background:#fafbfc;color:#536074;font-size:10px}.history-table td b{color:var(--navy)}.history-empty{padding:18px;text-align:center;color:var(--muted);font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.message{font-size:11px;font-weight:750;line-height:1.5;margin-top:10px;white-space:pre-wrap}.footer{text-align:center;color:#8a93a1;font-size:10px;padding:12px}
-@media(max-width:900px){main{padding:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.recap-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tab-btn{padding:11px 9px;font-size:10px}.topbar{padding:0 12px}.top-actions button{padding:7px 8px;font-size:9px}main{padding:10px}.heading{display:block}.heading>.btn{margin-top:10px}.grid{grid-template-columns:1fr 1fr;gap:8px}.panel-body{padding:10px}.panel-head{padding:11px}.code-legend{grid-template-columns:1fr 1fr}.employee-grid{grid-template-columns:1fr}.employee-item{padding:7px}.employee-identity strong{font-size:13px}.employee-item select{width:70px;min-width:70px}}
-@media(orientation:landscape) and (max-height:600px){.employee-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{height:52px}main{padding:10px}.panel{margin-bottom:10px}}
+header{background:var(--red);color:#fff;min-height:58px;padding:10px max(14px,calc((100% - 1420px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:14px;font-weight:900;letter-spacing:.4px}.head-actions{display:flex;gap:7px}.head-actions button{border:1px solid #ffffff70;background:#ffffff15;color:#fff;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:800}
+main{max-width:1420px;margin:auto;padding:18px}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}.eyebrow{font-size:10px;color:var(--red);font-weight:900;letter-spacing:1px}.page-head h1{margin:5px 0;color:var(--navy);font-size:clamp(22px,3vw,30px)}.page-head p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.tabs{display:flex;gap:5px;border-bottom:1px solid #dddfe5;margin-bottom:14px;overflow:auto}.tab{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:900;padding:12px 17px;border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}.tab.active{color:var(--red);border-bottom-color:var(--red)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:13px;overflow:hidden;box-shadow:0 4px 15px #17213b08}.panel-head{padding:13px 15px;border-bottom:1px solid #edf0f3;display:flex;align-items:center;justify-content:space-between;gap:10px}.panel-head h2{margin:0;color:var(--navy);font-size:14px}.panel-body{padding:15px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.field{min-width:0}.field label{display:block;font-size:10px;font-weight:900;color:#596477;margin-bottom:6px}.field input,.field select,.tools input,.tools select{width:100%;min-height:40px;border:1px solid #d9dfe7;border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);font-size:12px}
+.btn{border:0;border-radius:8px;background:var(--red);color:#fff;padding:10px 13px;font-size:10px;font-weight:900;cursor:pointer}.btn.light{background:#fff;color:var(--red);border:1px solid #e8c8cb}.btn:disabled{opacity:.5;cursor:not-allowed}.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tools input{flex:1;min-width:170px}.hint{font-size:10px;line-height:1.5;color:var(--muted);margin:8px 0 0}.notice{padding:10px 12px;border:1px solid #f0dfb7;background:#fff8e9;color:#76561b;border-radius:9px;font-size:11px;line-height:1.5;margin-bottom:12px}.notice.good{border-color:#c8e9d8;background:#edfaf3;color:#176747}.notice.bad{border-color:#f0c9cd;background:#fff1f2;color:#991b26}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:12px}.metric{border:1px solid #edf0f3;border-radius:9px;padding:10px;background:#fafbfc}.metric small{display:block;font-size:9px;font-weight:800;color:var(--muted)}.metric strong{display:block;font-size:19px;color:var(--navy);margin-top:4px}
+.table-wrap{overflow:auto;border:1px solid #edf0f3;border-radius:9px}table{border-collapse:collapse;width:100%;font-size:11px;min-width:780px}th,td{padding:9px 10px;border-bottom:1px solid #edf0f3;text-align:left;vertical-align:middle}th{background:#f8f9fb;color:#586477;font-size:10px;white-space:nowrap}tbody tr:last-child td{border-bottom:0}td strong{color:var(--navy)}td select{min-width:100px;min-height:34px;border:1px solid #d9dfe7;border-radius:7px;padding:5px;font-size:11px;background:white}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:10px;color:var(--muted)}.empty{text-align:center;color:var(--muted);padding:18px}.status-line{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin:10px 0}.tag{display:inline-block;border-radius:20px;background:#f1f3f6;color:#4b5668;padding:4px 8px;font-size:9px;font-weight:800}
+footer{text-align:center;color:#8b93a0;font-size:10px;padding:14px}
+[hidden]{display:none!important}
+@media(max-width:850px){main{padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.panel-body{padding:10px}.panel-head{padding:11px}.tab{padding:11px 10px;font-size:10px}.page-head{display:block}.page-head .btn{margin-top:9px}header{padding:10px 12px}.brand{font-size:12px}.grid{gap:8px}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="brand">WAINI-TERSUS · INPUT ABSENSI</div><div class="top-actions"><button id="backBtn" type="button">← BERANDA</button><button id="logoutBtn" type="button">KELUAR</button></div></header>
+<header><div class="brand">WAINI-TERSUS · ABSENSI KARYAWAN</div><div class="head-actions"><button id="homeBtn" type="button">← BERANDA</button><button id="logoutBtn" type="button">KELUAR</button></div></header>
 <main>
- <div class="heading"><div><div class="eyebrow">Data Umum / Tugas Harian</div><h1>Input Absensi Karyawan</h1><p>Isi absensi harian untuk karyawan dalam lingkup penugasan aktif.</p></div><button class="btn secondary" id="reloadBtn" type="button">MUAT ULANG DATA</button></div>
- <nav class="tabs" aria-label="Menu absensi"><button class="tab-btn active" id="tabInput" type="button">INPUT ABSEN</button><button class="tab-btn" id="tabRecap" type="button">REKAP ABSEN</button><button class="tab-btn" id="tabHistory" type="button">RIWAYAT</button></nav>
- <div id="globalMessage" class="notice">Memeriksa sesi dan penugasan aktif…</div>
- <section class="panel" id="taskPanel" hidden><div class="panel-head"><h2>1. Penugasan Aktif</h2><span class="count" id="taskCount">—</span></div><div class="panel-body"><select id="taskSelect" class="task-select"><option value="">Memuat penugasan…</option></select><p class="help">Daftar karyawan pada tabel di bawah dibatasi oleh lingkup NIK yang diberikan kepada Anda. Anda tidak dapat menambah NIK di luar penugasan.</p></div></section>
- <section class="panel" id="periodPanel" hidden><div class="panel-head"><h2>2. Tanggal Absensi</h2><span class="count">Periode dihitung otomatis</span></div><div class="panel-body"><div class="grid"><div class="field"><label for="referenceDate">TANGGAL ACUAN</label><input id="referenceDate" type="date"></div><div class="field"><label for="employeeSearch">CARI KARYAWAN</label><input id="employeeSearch" type="search" placeholder="Nama atau NIK…"></div></div><p class="help">Tanggal 11 sampai akhir bulan masuk periode bulan berjalan tanggal 11 sampai tanggal 10 bulan berikutnya. Tanggal 1–10 masuk periode tanggal 11 bulan sebelumnya sampai tanggal 10 bulan berjalan.</p><div class="actions" style="margin-top:12px"><button class="btn" id="loadPeriodBtn" type="button">TAMPILKAN DAFTAR</button><span class="count" id="periodInfo">Pilih satu tanggal acuan.</span></div></div></section>
- <section class="panel" id="entryPanel" hidden><div class="panel-head"><h2>3. Input Absensi Harian</h2><span class="count" id="employeeCount">0 karyawan</span></div><div class="panel-body"><div class="notice good" id="periodNotice">Pilih kode kehadiran untuk setiap karyawan. Maksimal 10 karyawan per halaman.</div><div class="page-info"><span id="pageRange">0–0 dari 0 karyawan</span><span id="pageStatus">Halaman 0 dari 0</span></div><div class="employee-grid" id="employeeGrid"></div><div class="pager"><button class="btn secondary" id="prevBtn" type="button" disabled>← BACK</button><button class="btn" id="saveBtn" type="button">SIMPAN</button><button class="btn secondary" id="nextBtn" type="button" disabled>NEXT →</button></div><div class="save-state"><span id="saveInfo">Belum disimpan.</span><span class="message" id="saveMessage" role="status"></span></div></div></section>
- <section class="panel" id="recapPanel" hidden><div class="panel-head"><h2>Rekap Absensi Karyawan</h2><button class="btn secondary" id="refreshRecapBtn" type="button">PERBARUI REKAP</button></div><div class="panel-body"><p class="recap-note" id="recapPeriod">Pilih penugasan dan periode dari tab Input Absen untuk menampilkan rekap.</p><div class="recap-stats"><div class="stat"><span>JUMLAH KARYAWAN</span><strong id="recapEmployees">0</strong></div><div class="stat"><span>TOTAL HARI TERISI</span><strong id="recapFilled">0</strong></div><div class="stat"><span>TOTAL MASUK / DIHITUNG HADIR</span><strong id="recapPresent">0</strong></div><div class="stat"><span>LWOP + MANGKIR</span><strong id="recapDeductions">0</strong></div></div><div class="history-wrap"><table class="recap-table"><thead><tr><th>NIK</th><th>NAMA KARYAWAN</th><th>TERISI</th><th>1 · MASUK</th><th>1A · DINAS</th><th>2 · CUTI</th><th>3 · SAKIT</th><th>4/4A/4B · IZIN</th><th>5 · TERLAMBAT</th><th>6 · LIBUR NASIONAL</th><th>7 · LWOP</th><th>9 · MANGKIR</th></tr></thead><tbody id="recapBody"><tr><td colspan="12" class="history-empty">Belum ada data rekap.</td></tr></tbody></table></div></div></section>
- <section class="panel" id="historyPanel" hidden><div class="panel-head"><h2>Riwayat Perubahan Absensi</h2><button class="btn secondary" id="refreshHistoryBtn" type="button">MUAT ULANG RIWAYAT</button></div><div class="panel-body"><div class="history-tools"><input id="historySearch" type="search" placeholder="Cari nama, NIK, atau tanggal…"><span class="count" id="historyCount">0 perubahan</span></div><div class="history-wrap"><table class="history-table"><thead><tr><th>WAKTU PERUBAHAN</th><th>TANGGAL ABSENSI</th><th>KARYAWAN</th><th>SEBELUMNYA</th><th>MENJADI</th><th>PENGUBAH</th></tr></thead><tbody id="historyBody"><tr><td colspan="6" class="history-empty">Belum ada riwayat dimuat.</td></tr></tbody></table></div><p class="help">Riwayat menampilkan perubahan yang dicatat oleh akun yang sedang login. Perubahan awal/input pertama tidak dianggap sebagai perubahan dari data sebelumnya.</p></div></section>
- <section class="panel" id="legendPanel"><div class="panel-head"><h2>Daftar Kode Absensi Resmi</h2><span class="count">Kode 8 tidak digunakan</span></div><div class="panel-body"><div class="code-legend" id="codeLegend"></div></div></section>
+ <div class="page-head"><div><div class="eyebrow">DATA UMUM / TUGAS HARIAN</div><h1>Absensi Karyawan</h1><p>Input, rekap, dan riwayat menggunakan data absensi serta lingkup penugasan yang sama.</p></div><button class="btn light" id="reloadBtn" type="button">MUAT ULANG</button></div>
+ <nav class="tabs" aria-label="Navigasi absensi"><button class="tab active" data-tab="input" type="button">INPUT ABSEN</button><button class="tab" data-tab="recap" type="button">REKAP ABSEN</button><button class="tab" data-tab="history" type="button">RIWAYAT</button></nav>
+ <div id="message" class="notice">Memeriksa sesi pengguna…</div>
+ <section id="inputView">
+  <section class="panel"><div class="panel-head"><h2>Penugasan dan Periode</h2><span class="tag" id="scopeCount">Belum dipilih</span></div><div class="panel-body">
+   <div class="grid"><div class="field"><label for="assignment">PENUGASAN AKTIF</label><select id="assignment"><option value="">Memuat penugasan…</option></select></div><div class="field"><label for="referenceDate">TANGGAL ACUAN</label><input id="referenceDate" type="date"></div><div class="field"><label for="attendanceDate">TANGGAL INPUT ABSEN</label><select id="attendanceDate" disabled><option value="">Pilih periode dahulu</option></select></div><div class="field"><label for="employeeSearch">CARI KARYAWAN</label><input id="employeeSearch" type="search" placeholder="Nama atau NIK"></div></div>
+   <p class="hint">Periode absensi berjalan dari tanggal 11 sampai tanggal 10 bulan berikutnya. Tanggal 1–10 termasuk periode yang dimulai tanggal 11 bulan sebelumnya. Pemilihan departemen, shift, atau perorangan mengikuti daftar NIK yang sudah dibentuk pada penugasan.</p>
+   <div class="tools" style="margin-top:12px"><button class="btn" id="loadBtn" type="button">BUKA PERIODE</button><span class="hint" id="periodLabel">Pilih penugasan dan tanggal acuan.</span></div>
+  </div></section>
+  <section class="panel" id="entryPanel" hidden><div class="panel-head"><h2>Input Kode Kehadiran</h2><span class="tag" id="employeeCount">0 karyawan</span></div><div class="panel-body">
+   <div class="summary"><div class="metric"><small>DALAM LINGKUP TUGAS</small><strong id="mEmployees">0</strong></div><div class="metric"><small>SUDAH DIISI HARI INI</small><strong id="mFilled">0</strong></div><div class="metric"><small>MASUK / HADIR</small><strong id="mPresent">0</strong></div><div class="metric"><small>BELUM DIISI</small><strong id="mEmpty">0</strong></div></div>
+   <div class="status-line"><span id="rangeLabel">0 karyawan</span><span id="pageLabel">Halaman 1/1</span></div>
+   <div class="table-wrap"><table><thead><tr><th style="width:50px">NO.</th><th>NIK</th><th>NAMA KARYAWAN</th><th>DEPARTEMEN</th><th>SHIFT</th><th>KODE ABSEN</th></tr></thead><tbody id="entryRows"><tr><td colspan="6" class="empty">Buka periode untuk memuat karyawan.</td></tr></tbody></table></div>
+   <div class="pager"><button class="btn light" id="prevBtn" type="button">← SEBELUMNYA</button><span id="saveState">Belum ada perubahan.</span><button class="btn light" id="nextBtn" type="button">BERIKUTNYA →</button></div>
+   <div class="tools" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="saveBtn" type="button">SIMPAN ABSENSI</button></div>
+  </div></section>
+  <section class="panel"><div class="panel-head"><h2>Keterangan Kode Absensi</h2></div><div class="panel-body"><div class="grid" id="codeLegend"></div></div></section>
+ </section>
+ <section id="recapView" hidden>
+  <section class="panel"><div class="panel-head"><h2>Rekap Absensi Periode</h2><button class="btn light" id="refreshRecapBtn" type="button">PERBARUI</button></div><div class="panel-body">
+   <p class="hint" id="recapLabel">Pilih penugasan dan periode pada tab Input Absen terlebih dahulu.</p>
+   <div class="summary"><div class="metric"><small>JUMLAH KARYAWAN</small><strong id="rEmployees">0</strong></div><div class="metric"><small>SEL TERISI</small><strong id="rFilled">0</strong></div><div class="metric"><small>MASUK / DIHITUNG HADIR</small><strong id="rPresent">0</strong></div><div class="metric"><small>LWOP + MANGKIR</small><strong id="rAbsent">0</strong></div></div>
+   <div class="table-wrap"><table><thead><tr><th>NIK</th><th>NAMA</th><th>TERISI</th><th>1 MASUK</th><th>1A DINAS</th><th>2 CUTI</th><th>3 SAKIT</th><th>4/4A/4B IZIN</th><th>5 TERLAMBAT</th><th>6 LIBUR NASIONAL</th><th>7 LWOP</th><th>9 MANGKIR</th></tr></thead><tbody id="recapRows"><tr><td colspan="12" class="empty">Belum ada data rekap.</td></tr></tbody></table></div>
+   <p class="hint">Rekap dihitung dari seluruh kode harian dalam periode yang dipilih. Perubahan yang belum disimpan ditandai sebagai data sementara pada sesi ini.</p>
+  </div></section>
+ </section>
+ <section id="historyView" hidden>
+  <section class="panel"><div class="panel-head"><h2>Riwayat Perubahan Absensi</h2><button class="btn light" id="refreshHistoryBtn" type="button">MUAT ULANG</button></div><div class="panel-body">
+   <div class="tools"><input id="historySearch" type="search" placeholder="Cari nama, NIK, tanggal, atau kode"><span class="tag" id="historyCount">0 riwayat</span></div>
+   <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>WAKTU</th><th>TANGGAL</th><th>NIK / NAMA</th><th>SEBELUMNYA</th><th>MENJADI</th><th>PENGUBAH</th><th>PENUGASAN</th></tr></thead><tbody id="historyRows"><tr><td colspan="7" class="empty">Riwayat belum dimuat.</td></tr></tbody></table></div>
+  </div></section>
+ </section>
 </main>
-<footer class="footer">© WAINI-TERSUS · Divisi Terminal Khusus · TOGETHER STRONGER</footer>
+<footer>© WAINI-TERSUS · Divisi Terminal Khusus · TOGETHER STRONGER</footer>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,doc,getDoc,collection,getDocs,query,where,writeBatch,serverTimestamp,Timestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-const $=id=>document.getElementById(id);
-const CODE_LIST=[
- {code:"1",label:"Masuk"},
- {code:"1A",label:"Perjalanan Dinas"},
- {code:"2",label:"Cuti Roster / Cuti Mingguan / Cuti Tahunan / 13:1"},
- {code:"3",label:"Sakit dengan surat keterangan dokter"},
- {code:"4",label:"Izin resmi sesuai peraturan perundang-undangan"},
- {code:"4A",label:"Izin berkaitan dengan panggilan negara"},
- {code:"4B",label:"Tidak masuk pada libur nasional untuk karyawan roster tanpa hak cuti tahunan"},
- {code:"5",label:"Izin terlambat / pulang cepat yang disetujui pimpinan departemen"},
- {code:"6",label:"Masuk kerja pada libur nasional"},
- {code:"7",label:"LWOP"},
- {code:"9",label:"Mangkir"}
-];
-const CODE_MAP=Object.fromEntries(CODE_LIST.map(x=>[x.code,x.label]));
-let currentUser=null,currentNik="",currentRole="",historyRows=[],activeTab="input",assignments=[],employees=[],activeAssignment=null,attendance={},existingRecords=new Map(),dates=[],periodId="",periodLoaded=false,currentPage=0,dirty=false,dirtyNiks=new Set(),periodStart="",periodEnd="",cutoff="";
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+const CODES=[["1","Masuk"],["1A","Perjalanan dinas"],["2","Cuti roster / mingguan / tahunan / 13:1"],["3","Sakit dengan surat dokter"],["4","Izin resmi"],["4A","Izin panggilan negara"],["4B","Tidak masuk pada libur nasional sesuai ketentuan roster"],["5","Terlambat / pulang cepat disetujui"],["6","Masuk kerja pada libur nasional"],["7","LWOP"],["9","Mangkir"]];
+const CODE_LABEL=Object.fromEntries(CODES);
+let user=null,nik="",role="",assignments=[],assignment=null,employees=[],period=null,periodId="",dates=[],attendance={},original={},dirty=new Set(),history=[],page=0,activeTab="input",historyLoaded=false;
+const label=code=>CODE_LABEL[String(code)]||"";
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function msg(text,type){$("globalMessage").className="notice "+(type||"");$("globalMessage").textContent=text}
-function dateObj(s){if(!s)return null;const p=s.split("-").map(Number);if(p.length!==3)return null;const d=new Date(p[0],p[1]-1,p[2],12,0,0,0);return d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2]?d:null}
+function message(t,type=""){ $("message").className="notice "+type;$("message").textContent=t}
+function localDate(s){if(!s)return null;const a=s.split("-").map(Number);if(a.length!==3)return null;const d=new Date(a[0],a[1]-1,a[2],12);return d.getFullYear()===a[0]&&d.getMonth()===a[1]-1&&d.getDate()===a[2]?d:null}
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function displayDate(s){const d=dateObj(s);return d?String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear():s}
-function dateRange(a,b){const out=[];const d=new Date(a);while(d<=b){out.push(iso(d));d.setDate(d.getDate()+1)}return out}
-function periodKey(a,b){return a.replace(/-/g,"")+ "_"+b.replace(/-/g,"")}
-function recordId(nik){return periodId+"__"+nik.replace(/[^a-zA-Z0-9_-]/g,"_")}
-function countCodes(codes){const counts={};CODE_LIST.forEach(x=>counts[x.code]=0);Object.values(codes||{}).forEach(v=>{if(Object.prototype.hasOwnProperty.call(counts,v))counts[v]++});return counts}
-function derivePeriod(reference){const d=dateObj(reference);if(!d)throw Error("Pilih tanggal acuan.");let y=d.getFullYear(),m=d.getMonth();if(d.getDate()<=10)m--;const start=new Date(y,m,11,12),end=new Date(y,m+1,10,12);return{start:iso(start),end:iso(end),dates:dateRange(start,end)}}
-function renderLegend(){$("codeLegend").innerHTML=CODE_LIST.map(x=>'<div class="code-item"><b>'+esc(x.code)+'</b>'+esc(x.label)+'</div>').join("")}
-function clearInput(){attendance={};existingRecords.clear();dates=[];periodId="";periodLoaded=false;dirty=false;dirtyNiks=new Set();currentPage=0;periodStart="";periodEnd="";cutoff="";$("entryPanel").hidden=true;$("periodInfo").textContent="Pilih satu tanggal acuan.";$("saveMessage").textContent=""}
+function fmt(s){const d=localDate(s);return d?d.toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"}):s||"—"}
+function makePeriod(s){const d=localDate(s);if(!d)throw Error("Tanggal acuan belum dipilih.");let y=d.getFullYear(),m=d.getMonth();if(d.getDate()<=10)m--;const a=new Date(y,m,11,12),b=new Date(y,m+1,10,12),out=[];for(let x=new Date(a);x<=b;x.setDate(x.getDate()+1))out.push(iso(x));return{start:iso(a),end:iso(b),dates:out}}
+function docId(n){return periodId+"__"+String(n).replace(/[^a-zA-Z0-9_-]/g,"_")}
+function counts(map){const out={};CODES.forEach(x=>out[x[0]]=0);Object.values(map||{}).forEach(v=>{if(Object.hasOwn(out,String(v)))out[String(v)]++});return out}
+function legend(){ $("codeLegend").innerHTML=CODES.map(x=>'<div class="metric"><small>'+esc(x[0])+'</small><span style="font-size:11px;font-weight:700">'+esc(x[1])+'</span></div>').join("")}
+function clearPeriod(){period=null;periodId="";dates=[];attendance={};original={};dirty.clear();employees=[];page=0;$("entryPanel").hidden=true;$("attendanceDate").disabled=true;$("attendanceDate").innerHTML='<option value="">Pilih periode dahulu</option>';$("periodLabel").textContent="Pilih tanggal acuan.";$("scopeCount").textContent="Belum dipilih"}
 async function loadAssignments(){
- const snap=await getDocs(query(collection(db,"penugasan_karyawan"),where("nik","==",currentNik),where("aktif","==",true)));
- assignments=snap.docs.map(d=>({id:d.id,...d.data()})).filter(a=>a.role_tugas===currentRole&&String(a.halaman_tujuan||"").toLowerCase()==="input_absensi.html"&&Array.isArray(a.lingkup_nik)&&a.lingkup_nik.length>0);
- $("taskPanel").hidden=false;
- $("taskCount").textContent=assignments.length+" penugasan";
- $("taskSelect").innerHTML=assignments.length?'<option value="">Pilih penugasan…</option>'+assignments.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.nama_tugas||"Input Absensi Karyawan")+' · '+a.lingkup_nik.length+' NIK</option>').join(""):'<option value="">Tidak ada tugas Input Absensi aktif</option>';
- if(!assignments.length){$("periodPanel").hidden=true;$("entryPanel").hidden=true;msg("Tidak ditemukan penugasan aktif Input Absensi untuk akun/peran ini. Pastikan Master Tugas memiliki halaman tujuan input_absensi.html dan penugasan sudah diberikan.","bad");return}
- msg("Sesi valid. Pilih penugasan, lalu tentukan periode absensi yang akan dikerjakan.","good");
+ const s=await getDocs(query(collection(db,"penugasan_karyawan"),where("nik","==",nik),where("aktif","==",true)));
+ assignments=s.docs.map(d=>({id:d.id,...d.data()})).filter(a=>a.role_tugas===role&&String(a.halaman_tujuan||"").toLowerCase()==="input_absensi.html"&&Array.isArray(a.lingkup_nik)&&a.lingkup_nik.length);
+ $("assignment").innerHTML=assignments.length?'<option value="">Pilih penugasan…</option>'+assignments.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.nama_tugas||"Input Absensi")+' · '+a.lingkup_nik.length+' NIK</option>').join(""):'<option value="">Tidak ada penugasan aktif</option>';
+ if(!assignments.length)message("Tidak ditemukan penugasan aktif untuk halaman Input Absensi pada peran ini.","bad");else message("Sesi aktif. Pilih penugasan dan periode absensi.","good");
 }
-async function selectAssignment(id){
- clearInput();activeAssignment=assignments.find(a=>a.id===id)||null;
- if(!activeAssignment){$("periodPanel").hidden=true;return}
- const niks=[...new Set(activeAssignment.lingkup_nik.map(x=>String(x).trim()).filter(Boolean))];
- const loaded=[];
- for(let i=0;i<niks.length;i+=40){
-  const part=await Promise.all(niks.slice(i,i+40).map(async nik=>{const s=await getDoc(doc(db,"data_karyawan",nik));if(!s.exists())return null;const e=s.data();return{nik,nama:e.nama||e.nama_lengkap||nik,divisi:e.divisi||"",departemen:e.departemen||"",jabatan:e.jabatan||"",TMK:e.TMK??e.tmk??null,POH:e.POH||e.poh||"",sistem_cuti:e.sistem_cuti||"",shift_kerja:e.shift_kerja||e.shift||"",status_karyawan:e.status_karyawan||"aktif"}}));
+async function chooseAssignment(id){
+ clearPeriod();assignment=assignments.find(a=>a.id===id)||null;
+ if(!assignment)return;
+ const ids=[...new Set(assignment.lingkup_nik.map(x=>String(x).trim()).filter(Boolean))],loaded=[];
+ for(let i=0;i<ids.length;i+=30){
+  const part=await Promise.all(ids.slice(i,i+30).map(async n=>{const s=await getDoc(doc(db,"data_karyawan",n));if(!s.exists())return null;const x=s.data();return{nik:n,nama:x.nama||x.nama_lengkap||n,departemen:x.departemen||"",divisi:x.divisi||"",jabatan:x.jabatan||"",shift:x.shift_kerja||x.shift||"",TMK:x.TMK??x.tmk??null,POH:x.POH||x.poh||"",sistem_cuti:x.sistem_cuti||""}}));
   loaded.push(...part.filter(Boolean));
  }
- employees=loaded.sort((a,b)=>a.nama.localeCompare(b.nama,"id"));
- if(!employees.length){msg("NIK lingkup penugasan tidak ditemukan di data_karyawan. Periksa data karyawan dan lingkup tugas.","bad");$("periodPanel").hidden=true;return}
- $("periodPanel").hidden=false;$("entryPanel").hidden=true;$("employeeCount").textContent=employees.length+" karyawan";$("periodInfo").textContent=employees.length+" karyawan sesuai lingkup tugas.";msg("Penugasan dimuat. "+employees.length+" karyawan berada dalam lingkup tugas ini.","good");
+ employees=loaded.sort((a,b)=>a.nama.localeCompare(b.nama,"id"));$("scopeCount").textContent=employees.length+" karyawan dalam lingkup";
+ if(!employees.length)message("NIK pada lingkup penugasan tidak ditemukan di data karyawan.","bad");else message("Penugasan dimuat. Data karyawan dibatasi sesuai daftar NIK pada lingkup tugas.","good");
 }
 async function openPeriod(){
- if(!activeAssignment)throw Error("Pilih penugasan terlebih dahulu.");
- const reference=$("referenceDate").value,derived=derivePeriod(reference);dates=derived.dates;periodStart=derived.start;periodEnd=derived.end;cutoff=reference;periodId=periodKey(periodStart,periodEnd);attendance={};existingRecords.clear();currentPage=0;dirty=false;dirtyNiks=new Set();
- for(let i=0;i<employees.length;i+=40){
-  const part=await Promise.all(employees.slice(i,i+40).map(async e=>{const ref=doc(db,"data_absensi",recordId(e.nik)),snap=await getDoc(ref);if(!snap.exists())return null;return{nik:e.nik,data:snap.data()}}));
-  part.filter(Boolean).forEach(x=>{existingRecords.set(x.nik,x.data);const saved=x.data.tanggal_kode||x.data.kode_harian||{};attendance[x.nik]={};dates.forEach(day=>{const v=saved[day];if(v!==undefined&&v!==null&&v!==""&&Object.prototype.hasOwnProperty.call(CODE_MAP,String(v)))attendance[x.nik][day]=String(v)})});
+ if(!assignment)throw Error("Pilih penugasan aktif terlebih dahulu.");
+ period=makePeriod($("referenceDate").value);dates=period.dates;periodId=period.start.replaceAll("-","")+"_"+period.end.replaceAll("-","");attendance={};original={};dirty.clear();page=0;
+ for(let i=0;i<employees.length;i+=30){
+  const part=await Promise.all(employees.slice(i,i+30).map(async e=>{const s=await getDoc(doc(db,"data_absensi",docId(e.nik)));return s.exists()?{nik:e.nik,data:s.data()}:null}));
+  part.filter(Boolean).forEach(x=>{original[x.nik]=x.data;const saved=x.data.tanggal_kode||x.data.kode_harian||{};attendance[x.nik]={};dates.forEach(d=>{const v=saved[d];if(v!==undefined&&v!==null&&v!==""&&Object.hasOwn(CODE_LABEL,String(v)))attendance[x.nik][d]=String(v)})});
  }
  employees.forEach(e=>{if(!attendance[e.nik])attendance[e.nik]={}});
- periodLoaded=true;$("entryPanel").hidden=false;$("periodInfo").textContent=displayDate(periodStart)+" s.d. "+displayDate(periodEnd)+" · Tanggal acuan "+displayDate(cutoff);
- $("saveInfo").textContent=existingRecords.size+" data periode ditemukan.";renderEmployees();renderRecap();msg("Periode berhasil dibuka. Isi absensi untuk tanggal acuan "+displayDate(cutoff)+".","good");
+ $("attendanceDate").disabled=false;$("attendanceDate").innerHTML=dates.map(d=>'<option value="'+d+'">'+fmt(d)+'</option>').join("");$("attendanceDate").value=$("referenceDate").value;
+ $("periodLabel").textContent=fmt(period.start)+" s.d. "+fmt(period.end);$("entryPanel").hidden=false;renderEntry();renderRecap();message("Periode berhasil dimuat. Input, rekap, dan riwayat terhubung ke data periode ini.","good");
 }
-function filteredEmployees(){const q=$("employeeSearch").value.trim().toLocaleLowerCase("id");if(!q)return employees;return employees.filter(e=>e.nik.toLowerCase().includes(q)||e.nama.toLocaleLowerCase("id").includes(q)||e.jabatan.toLocaleLowerCase("id").includes(q))}
-function renderEmployees(){
- if(!periodLoaded)return;const rows=filteredEmployees(),pages=Math.max(1,Math.ceil(rows.length/10));if(currentPage>=pages)currentPage=pages-1;
- const from=currentPage*10,visible=rows.slice(from,from+10),day=cutoff;
- $("employeeCount").textContent=rows.length+" karyawan";$("pageRange").textContent=(rows.length?from+1:0)+"–"+Math.min(from+10,rows.length)+" dari "+rows.length+" karyawan";$("pageStatus").textContent="Halaman "+(currentPage+1)+" dari "+pages;
- $("employeeGrid").innerHTML=visible.map(e=>{const value=(attendance[e.nik]||{})[day]||"";return '<div class="employee-item"><div class="employee-identity"><strong>'+esc(e.nama)+'</strong><small>'+esc(e.nik)+' | '+esc(e.jabatan||"—")+'</small></div><select data-nik="'+esc(e.nik)+'" aria-label="Absensi '+esc(e.nama)+'"><option value="">—</option>'+CODE_LIST.map(x=>'<option value="'+esc(x.code)+'" '+(value===x.code?"selected":"")+'>'+esc(x.code)+'</option>').join("")+'</select></div>'}).join("")||'<div class="notice">Tidak ada karyawan sesuai pencarian.</div>';
- $("employeeGrid").querySelectorAll("select").forEach(el=>el.classList.toggle("filled",!!el.value));
- $("prevBtn").disabled=currentPage===0;$("nextBtn").disabled=currentPage>=pages-1;
-}
-function updateOneSelect(sel){const nik=sel.dataset.nik,v=sel.value;if(!attendance[nik])attendance[nik]={};if(v){if(!Object.prototype.hasOwnProperty.call(CODE_MAP,v)){sel.value="";return}attendance[nik][cutoff]=v}else delete attendance[nik][cutoff];sel.classList.toggle("filled",!!v);dirty=true;dirtyNiks.add(nik);$("saveInfo").textContent="Ada perubahan yang belum disimpan."}
-async function changePage(direction){if(dirty){msg("Simpan absensi terlebih dahulu sebelum berpindah halaman. Isian belum disimpan tetap berada di halaman ini.","bad");return}const rows=filteredEmployees(),pages=Math.max(1,Math.ceil(rows.length/10));currentPage=Math.max(0,Math.min(pages-1,currentPage+direction));renderEmployees()}
-function showTab(tab){
- activeTab=tab;
- $("tabInput").classList.toggle("active",tab==="input");$("tabRecap").classList.toggle("active",tab==="recap");$("tabHistory").classList.toggle("active",tab==="history");
- const inputIds=["taskPanel","periodPanel","entryPanel","legendPanel"];
- inputIds.forEach(id=>$(id).hidden=tab!=="input"||(id==="entryPanel"&&!periodLoaded)||(id==="periodPanel"&&!activeAssignment)||(id==="taskPanel"&&!assignments.length));
- $("recapPanel").hidden=tab!=="recap";$("historyPanel").hidden=tab!=="history";
- if(tab==="recap")renderRecap();
- if(tab==="history")loadHistory().catch(e=>{$("historyBody").innerHTML='<tr><td colspan="6" class="history-empty">Gagal memuat riwayat: '+esc(e.code||e.message||"error")+'</td></tr>';$("historyCount").textContent="Gagal dimuat"});
+function selectedDate(){return $("attendanceDate").value}
+function filtered(){const q=$("employeeSearch").value.trim().toLocaleLowerCase("id");return !q?employees:employees.filter(e=>e.nik.toLowerCase().includes(q)||e.nama.toLocaleLowerCase("id").includes(q)||e.departemen.toLocaleLowerCase("id").includes(q))}
+function renderEntry(){
+ if(!period)return;const rows=filtered(),max=Math.max(1,Math.ceil(rows.length/10));page=Math.min(page,max-1);const start=page*10,view=rows.slice(start,start+10),day=selectedDate();
+ const filled=employees.filter(e=>attendance[e.nik]?.[day]).length,present=employees.filter(e=>["1","1A","2","4A","6"].includes(attendance[e.nik]?.[day])).length;
+ $("mEmployees").textContent=employees.length;$("mFilled").textContent=filled;$("mPresent").textContent=present;$("mEmpty").textContent=employees.length-filled;$("employeeCount").textContent=rows.length+" karyawan";
+ $("rangeLabel").textContent=(rows.length?start+1:0)+"–"+Math.min(start+10,rows.length)+" dari "+rows.length+" karyawan";$("pageLabel").textContent="Halaman "+(page+1)+"/"+max;
+ $("entryRows").innerHTML=view.length?view.map((e,i)=>'<tr><td>'+(start+i+1)+'</td><td>'+esc(e.nik)+'</td><td><strong>'+esc(e.nama)+'</strong></td><td>'+esc(e.departemen||"—")+'</td><td>'+esc(e.shift||"—")+'</td><td><select data-nik="'+esc(e.nik)+'"><option value="">— Pilih kode —</option>'+CODES.map(x=>'<option value="'+esc(x[0])+'" '+(attendance[e.nik]?.[day]===x[0]?"selected":"")+'>'+esc(x[0]+" · "+x[1])+'</option>').join("")+'</select></td></tr>').join(""):'<tr><td colspan="6" class="empty">Tidak ada karyawan sesuai pencarian.</td></tr>';
+ $("prevBtn").disabled=page===0;$("nextBtn").disabled=page>=max-1;$("saveState").textContent=dirty.size?dirty.size+" karyawan berubah, belum disimpan":"Tidak ada perubahan yang menunggu disimpan.";
 }
 function renderRecap(){
- const body=$("recapBody");
- if(!activeAssignment||!periodLoaded){$("recapPeriod").textContent="Pilih penugasan dan periode dari tab Input Absen untuk menampilkan rekap.";$("recapEmployees").textContent="0";$("recapFilled").textContent="0";$("recapPresent").textContent="0";$("recapDeductions").textContent="0";body.innerHTML='<tr><td colspan="12" class="history-empty">Belum ada periode yang dimuat. Buka tab Input Absen terlebih dahulu.</td></tr>';return}
- $("recapPeriod").textContent=(activeAssignment.nama_tugas||"Penugasan")+" · "+displayDate(periodStart)+" s.d. "+displayDate(periodEnd)+" · Rekap mengikuti lingkup NIK penugasan. Perubahan yang belum disimpan ikut terlihat sebagai draf.";
- let totalFilled=0,totalPresent=0,totalDeduction=0;
- const rows=employees.map(e=>{const codes=countCodes((attendance[e.nik]||{}));const filled=Object.values(codes).reduce((a,b)=>a+b,0);const present=codes["1"]+codes["1A"]+codes["2"]+codes["4A"]+codes["6"];const deduction=codes["7"]+codes["9"];totalFilled+=filled;totalPresent+=present;totalDeduction+=deduction;const permit=codes["4"]+codes["4A"]+codes["4B"];return '<tr><td>'+esc(e.nik)+'</td><td><b>'+esc(e.nama)+'</b></td><td>'+filled+'</td><td>'+codes["1"]+'</td><td>'+codes["1A"]+'</td><td>'+codes["2"]+'</td><td>'+codes["3"]+'</td><td>'+permit+'</td><td>'+codes["5"]+'</td><td>'+codes["6"]+'</td><td>'+codes["7"]+'</td><td>'+codes["9"]+'</td></tr>'});
- $("recapEmployees").textContent=employees.length;$("recapFilled").textContent=totalFilled;$("recapPresent").textContent=totalPresent;$("recapDeductions").textContent=totalDeduction;
- body.innerHTML=rows.join("")||'<tr><td colspan="12" class="history-empty">Tidak ada karyawan dalam lingkup penugasan.</td></tr>';
+ if(!period||!assignment){$("recapLabel").textContent="Pilih penugasan dan periode pada tab Input Absen terlebih dahulu.";$("recapRows").innerHTML='<tr><td colspan="12" class="empty">Belum ada periode aktif.</td></tr>';["rEmployees","rFilled","rPresent","rAbsent"].forEach(id=>$(id).textContent="0");return}
+ $("recapLabel").textContent=(assignment.nama_tugas||"Penugasan")+" · "+fmt(period.start)+" s.d. "+fmt(period.end)+" · "+employees.length+" karyawan dalam lingkup.";
+ let filled=0,present=0,absent=0;
+ const rows=employees.map(e=>{const c=counts(attendance[e.nik]);const n=Object.values(c).reduce((a,b)=>a+b,0),p=c["1"]+c["1A"]+c["2"]+c["4A"]+c["6"],a=c["7"]+c["9"];filled+=n;present+=p;absent+=a;return '<tr><td>'+esc(e.nik)+'</td><td><strong>'+esc(e.nama)+'</strong></td><td>'+n+'</td><td>'+c["1"]+'</td><td>'+c["1A"]+'</td><td>'+c["2"]+'</td><td>'+c["3"]+'</td><td>'+(c["4"]+c["4A"]+c["4B"])+'</td><td>'+c["5"]+'</td><td>'+c["6"]+'</td><td>'+c["7"]+'</td><td>'+c["9"]+'</td></tr>'});
+ $("rEmployees").textContent=employees.length;$("rFilled").textContent=filled;$("rPresent").textContent=present;$("rAbsent").textContent=absent;$("recapRows").innerHTML=rows.join("")||'<tr><td colspan="12" class="empty">Tidak ada karyawan pada lingkup tugas.</td></tr>';
 }
-function renderHistory(){const q=$("historySearch").value.trim().toLocaleLowerCase("id");const rows=historyRows.filter(x=>[x.nama_karyawan,x.nik,x.tanggal_absensi,x.kode_sebelumnya,x.kode_baru,x.diubah_oleh].some(v=>String(v??"").toLocaleLowerCase("id").includes(q)));$("historyCount").textContent=rows.length+" perubahan";$("historyBody").innerHTML=rows.length?rows.map(x=>{const t=x.waktu_perubahan?.toDate?x.waktu_perubahan.toDate():x.waktu_perubahan?.seconds?new Date(x.waktu_perubahan.seconds*1000):null;const when=t?t.toLocaleString("id-ID"):"—";return '<tr><td>'+esc(when)+'</td><td>'+esc(displayDate(x.tanggal_absensi||"—"))+'</td><td><b>'+esc(x.nama_karyawan||"—")+'</b><br>'+esc(x.nik||"—")+'</td><td>'+esc((x.kode_sebelumnya||"—")+" "+(x.label_sebelumnya||""))+'</td><td><b>'+esc((x.kode_baru||"—")+" "+(x.label_baru||""))+'</b></td><td>'+esc(x.diubah_oleh||"—")+'<br>'+esc(x.role_pengubah||"") +'</td></tr>'}).join(""):'<tr><td colspan="6" class="history-empty">Tidak ada riwayat perubahan yang cocok.</td></tr>'}
-async function loadHistory(){const body=$("historyBody");body.innerHTML='<tr><td colspan="6" class="history-empty">Memuat riwayat…</td></tr>';const snap=await getDocs(query(collection(db,"riwayat_perubahan_absensi"),where("diubah_oleh","==",currentNik)));historyRows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{const ta=a.waktu_perubahan?.seconds||0,tb=b.waktu_perubahan?.seconds||0;return tb-ta});renderHistory()}
-async function saveAttendance(){
- if(!periodLoaded||!activeAssignment)throw Error("Pilih tugas dan tampilkan daftar terlebih dahulu.");
- const btn=$("saveBtn");btn.disabled=true;btn.textContent="MENYIMPAN…";$("saveMessage").textContent="";
+function timeText(v){const d=v?.toDate?v.toDate():v?.seconds?new Date(v.seconds*1000):null;return d?d.toLocaleString("id-ID"):"—"}
+function renderHistory(){
+ const q=$("historySearch").value.trim().toLocaleLowerCase("id"),rows=history.filter(x=>[x.nik,x.nama_karyawan,x.tanggal_absensi,x.kode_sebelumnya,x.kode_baru,x.diubah_oleh,x.nama_tugas].some(v=>String(v??"").toLocaleLowerCase("id").includes(q)));
+ $("historyCount").textContent=rows.length+" riwayat";
+ $("historyRows").innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(timeText(x.waktu_perubahan))+'</td><td>'+esc(fmt(x.tanggal_absensi))+'</td><td><strong>'+esc(x.nama_karyawan||"—")+'</strong><br>'+esc(x.nik||"—")+'</td><td>'+esc((x.kode_sebelumnya||"—")+" "+label(x.kode_sebelumnya))+'</td><td><strong>'+esc((x.kode_baru||"—")+" "+label(x.kode_baru))+'</strong></td><td>'+esc(x.diubah_oleh||"—")+'<br>'+esc(x.role_pengubah||"")+'</td><td>'+esc(x.nama_tugas||x.penugasan_id||"—")+'</td></tr>').join(""):'<tr><td colspan="7" class="empty">Tidak ada riwayat yang cocok.</td></tr>';
+}
+async function loadHistory(){
+ $("historyRows").innerHTML='<tr><td colspan="7" class="empty">Memuat riwayat…</td></tr>';
+ const s=await getDocs(query(collection(db,"riwayat_perubahan_absensi"),where("diubah_oleh","==",nik)));
+ history=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.waktu_perubahan?.seconds||0)-(a.waktu_perubahan?.seconds||0));historyLoaded=true;renderHistory();
+}
+async function save(){
+ if(!period||!assignment)throw Error("Pilih penugasan dan buka periode terlebih dahulu.");
+ const changed=employees.filter(e=>dirty.has(e.nik));if(!changed.length)throw Error("Tidak ada perubahan untuk disimpan.");
+ const day=selectedDate();if(!period.dates.includes(day))throw Error("Tanggal absensi tidak termasuk periode yang aktif.");
+ $("saveBtn").disabled=true;$("saveBtn").textContent="MENYIMPAN…";
  try{
-  const visible=filteredEmployees().slice(currentPage*10,currentPage*10+10);
-  const targets=visible.filter(e=>dirtyNiks.has(e.nik));
-  if(!targets.length)throw Error("Belum ada perubahan absensi pada halaman ini.");
-  let saved=0;const audit=[];
-  targets.forEach(e=>{const old=existingRecords.get(e.nik),oldMap=old?.tanggal_kode||old?.kode_harian||{},before=oldMap[cutoff]??"",after=(attendance[e.nik]||{})[cutoff]||"";if(old&&String(before)!==String(after)){audit.push({absensi_id:recordId(e.nik),periode_id:periodId,tanggal_absensi:cutoff,nik:e.nik,nama_karyawan:e.nama,kode_sebelumnya:String(before||""),label_sebelumnya:CODE_MAP[String(before)]||"",kode_baru:String(after||""),label_baru:CODE_MAP[String(after)]||"",diubah_oleh:currentNik,role_pengubah:currentRole,penugasan_id:activeAssignment.id,menu_id:activeAssignment.menu_id||"",waktu_perubahan:serverTimestamp()})}});
-  for(let i=0;i<targets.length;i+=400){
-   const batch=writeBatch(db);
-   targets.slice(i,i+400).forEach(e=>{
-    const codes={};dates.forEach(d=>{const v=(attendance[e.nik]||{})[d];if(v&&Object.prototype.hasOwnProperty.call(CODE_MAP,v))codes[d]=v});
-    const counts=countCodes(codes),filled=Object.values(counts).reduce((a,b)=>a+b,0),present=counts["1"]+counts["1A"]+counts["2"]+counts["4A"]+counts["6"],deductions=counts["7"]+counts["9"];
-    const ref=doc(db,"data_absensi",recordId(e.nik)),old=existingRecords.get(e.nik);
-    const payload={periode_id:periodId,periode_mulai:periodStart,periode_selesai:periodEnd,cut_off_date:cutoff,tanggal_mulai:Timestamp.fromDate(dateObj(periodStart)),tanggal_selesai:Timestamp.fromDate(dateObj(periodEnd)),tanggal_cut_off:Timestamp.fromDate(dateObj(cutoff)),nik:e.nik,nama_karyawan:e.nama,divisi:e.divisi,departemen:e.departemen,jabatan:e.jabatan,TMK:e.TMK??null,POH:e.POH,sistem_cuti:e.sistem_cuti,shift_kerja:e.shift_kerja,tanggal_kode:codes,rekap_kode:counts,jumlah_hari_periode:dates.length,jumlah_kode_terisi:filled,kehadiran_kerja:present,persentase_kehadiran:dates.length?present/dates.length:0,potongan_absensi:deductions,insentif_tanggal_merah:counts["6"],penugasan_id:activeAssignment.id,menu_id:activeAssignment.menu_id,nama_tugas:activeAssignment.nama_tugas,diinput_oleh:currentNik,role_penginput:currentRole,updated_at:serverTimestamp()};
+  let total=0,historyCreated=0;
+  for(let i=0;i<changed.length;i+=200){
+   const batch=writeBatch(db),chunk=changed.slice(i,i+200),audit=[];
+   chunk.forEach(e=>{
+    const old=original[e.nik]||null,oldCodes=old?.tanggal_kode||old?.kode_harian||{},before=String(oldCodes[day]??""),after=String(attendance[e.nik]?.[day]??"");
+    const codes={};dates.forEach(d=>{const v=attendance[e.nik]?.[d];if(v&&Object.hasOwn(CODE_LABEL,v))codes[d]=v});
+    const c=counts(codes),filled=Object.values(c).reduce((a,b)=>a+b,0),present=c["1"]+c["1A"]+c["2"]+c["4A"]+c["6"];
+    const ref=doc(db,"data_absensi",docId(e.nik)),payload={periode_id:periodId,periode_mulai:period.start,periode_selesai:period.end,cut_off_date:day,tanggal_mulai:Timestamp.fromDate(localDate(period.start)),tanggal_selesai:Timestamp.fromDate(localDate(period.end)),tanggal_cut_off:Timestamp.fromDate(localDate(day)),nik:e.nik,nama_karyawan:e.nama,divisi:e.divisi,departemen:e.departemen,jabatan:e.jabatan,TMK:e.TMK??null,POH:e.POH,sistem_cuti:e.sistem_cuti,shift_kerja:e.shift,tanggal_kode:codes,rekap_kode:c,jumlah_hari_periode:dates.length,jumlah_kode_terisi:filled,kehadiran_kerja:present,persentase_kehadiran:dates.length?present/dates.length:0,potongan_absensi:c["7"]+c["9"],insentif_tanggal_merah:c["6"],penugasan_id:assignment.id,menu_id:assignment.menu_id,nama_tugas:assignment.nama_tugas,diinput_oleh:nik,role_penginput:role,updated_at:serverTimestamp()};
     if(!old)payload.created_at=serverTimestamp();batch.set(ref,payload,{merge:true});
+    if(old&&before!==after){const row={absensi_id:docId(e.nik),periode_id:periodId,tanggal_absensi:day,nik:e.nik,nama_karyawan:e.nama,kode_sebelumnya:before,kode_baru:after,label_sebelumnya:label(before),label_baru:label(after),diubah_oleh:nik,role_pengubah:role,penugasan_id:assignment.id,menu_id:assignment.menu_id||"",nama_tugas:assignment.nama_tugas||"",waktu_perubahan:serverTimestamp()};batch.set(doc(collection(db,"riwayat_perubahan_absensi")),row);audit.push(row)}
    });
-   await batch.commit();saved+=targets.slice(i,i+400).length;
+   await batch.commit();total+=chunk.length;historyCreated+=audit.length;
+   chunk.forEach(e=>{const codes={};dates.forEach(d=>{const v=attendance[e.nik]?.[d];if(v)codes[d]=v});original[e.nik]={...(original[e.nik]||{}),tanggal_kode:codes};dirty.delete(e.nik)});
   }
-  let auditWarning="";if(audit.length){try{for(let i=0;i<audit.length;i+=400){const logBatch=writeBatch(db);audit.slice(i,i+400).forEach(row=>logBatch.set(doc(collection(db,"riwayat_perubahan_absensi")),row));await logBatch.commit()}}catch(logError){auditWarning=" Data absensi tersimpan, tetapi pencatatan riwayat ditolak Firestore ("+(logError.code||logError.message)+"). Rules koleksi riwayat_perubahan_absensi perlu mengizinkan petugas membuat catatan."}}
-  $("saveInfo").textContent=saved+" data karyawan tersimpan."; $("saveMessage").textContent="Berhasil menyimpan absensi tanggal "+displayDate(cutoff)+" untuk "+saved+" karyawan."+(audit.length?" "+audit.length+" perubahan dicatat.":"") +auditWarning;
-  targets.forEach(e=>{const codes={};dates.forEach(d=>{const v=(attendance[e.nik]||{})[d];if(v)codes[d]=v});existingRecords.set(e.nik,{...(existingRecords.get(e.nik)||{}),tanggal_kode:codes});dirtyNiks.delete(e.nik)});dirty=dirtyNiks.size>0;$("periodNotice").textContent="Penyimpanan berhasil. Anda dapat berpindah halaman.";renderRecap();msg("Penyimpanan berhasil. Data tersimpan pada koleksi data_absensi.","good");
- }catch(error){$("saveMessage").textContent="Gagal menyimpan. "+(error.code||error.message||"Kesalahan tidak diketahui");msg("Penyimpanan gagal. Isian tetap dipertahankan. Kode: "+(error.code||error.message||"error"),"bad")}
- finally{btn.disabled=false;btn.textContent="SIMPAN"}
+  renderEntry();renderRecap();if(activeTab==="history")await loadHistory();
+  message("Absensi tersimpan untuk "+total+" karyawan. "+historyCreated+" perubahan dicatat pada riwayat.","good");
+ }catch(e){message("Gagal menyimpan. Tidak semua data dapat dipastikan tersimpan. Kode: "+(e.code||e.message||"error"),"bad");throw e}
+ finally{$("saveBtn").disabled=false;$("saveBtn").textContent="SIMPAN ABSENSI"}
 }
-$("tabInput").addEventListener("click",()=>showTab("input"));$("tabRecap").addEventListener("click",()=>showTab("recap"));$("tabHistory").addEventListener("click",()=>showTab("history"));$("refreshRecapBtn").addEventListener("click",renderRecap);$("refreshHistoryBtn").addEventListener("click",()=>loadHistory().catch(e=>msg("Gagal memuat riwayat: "+(e.code||e.message||"error"),"bad")));$("historySearch").addEventListener("input",renderHistory);
-$("taskSelect").addEventListener("change",async()=>{try{await selectAssignment($("taskSelect").value)}catch(e){msg("Gagal memuat lingkup penugasan: "+(e.code||e.message||"error"),"bad")}});
-$("loadPeriodBtn").addEventListener("click",async()=>{try{$("loadPeriodBtn").disabled=true;$("loadPeriodBtn").textContent="MEMUAT…";await openPeriod()}catch(e){msg(e.message||"Gagal membuka daftar.","bad")}finally{$("loadPeriodBtn").disabled=false;$("loadPeriodBtn").textContent="TAMPILKAN DAFTAR"}});
-$("employeeGrid").addEventListener("change",e=>{if(e.target.matches("select[data-nik]"))updateOneSelect(e.target)});
-$("employeeSearch").addEventListener("input",()=>{currentPage=0;renderEmployees()});
-$("prevBtn").addEventListener("click",()=>changePage(-1));
-$("nextBtn").addEventListener("click",()=>changePage(1));
-$("saveBtn").addEventListener("click",saveAttendance);
-$("backBtn").addEventListener("click",()=>location.href="beranda.html");
-$("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
-$("reloadBtn").addEventListener("click",async()=>{try{if(currentUser){await loadAssignments();activeAssignment=null;employees=[];clearInput();$("periodPanel").hidden=true}}catch(e){msg("Gagal memuat ulang: "+(e.code||e.message||"error"),"bad")}});
-renderLegend();showTab("input");
-onAuthStateChanged(auth,async user=>{
- currentUser=user;currentNik=sessionStorage.getItem("wt_nik")||"";currentRole=sessionStorage.getItem("wt_role")||"";
- if(!user||!currentNik||!currentRole){if(user)await signOut(auth).catch(()=>{});location.replace("index.html");return}
+function showTab(name){
+ activeTab=name;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+ $("inputView").hidden=name!=="input";$("recapView").hidden=name!=="recap";$("historyView").hidden=name!=="history";
+ if(name==="recap")renderRecap();if(name==="history"&&!historyLoaded)loadHistory().catch(e=>message("Riwayat tidak dapat dimuat: "+(e.code||e.message),"bad"));
+}
+$("assignment").addEventListener("change",async e=>{try{await chooseAssignment(e.target.value)}catch(x){message("Gagal memuat lingkup penugasan: "+(x.code||x.message),"bad")}});
+$("loadBtn").addEventListener("click",async()=>{const b=$("loadBtn");b.disabled=true;try{await openPeriod()}catch(e){message(e.message||e.code||"Gagal membuka periode","bad")}finally{b.disabled=false}});
+$("attendanceDate").addEventListener("change",()=>{page=0;renderEntry()});
+$("employeeSearch").addEventListener("input",()=>{page=0;renderEntry()});
+$("entryRows").addEventListener("change",e=>{const s=e.target;if(!s.matches("select[data-nik]"))return;const n=s.dataset.nik,d=selectedDate();if(!attendance[n])attendance[n]={};if(s.value)attendance[n][d]=s.value;else delete attendance[n][d];dirty.add(n);renderEntry();renderRecap()});
+$("prevBtn").addEventListener("click",()=>{if(dirty.size){message("Simpan perubahan sebelum berpindah halaman.","bad");return}page=Math.max(0,page-1);renderEntry()});
+$("nextBtn").addEventListener("click",()=>{if(dirty.size){message("Simpan perubahan sebelum berpindah halaman.","bad");return}page++;renderEntry()});
+$("saveBtn").addEventListener("click",()=>save().catch(()=>{}));
+$("refreshRecapBtn").addEventListener("click",renderRecap);
+$("refreshHistoryBtn").addEventListener("click",()=>loadHistory().catch(e=>message("Gagal memuat riwayat: "+(e.code||e.message),"bad")));
+$("historySearch").addEventListener("input",renderHistory);
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+$("homeBtn").addEventListener("click",()=>location.href="beranda.html");
+$("logoutBtn").addEventListener("click",async()=>{await signOut(auth);sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")});
+$("reloadBtn").addEventListener("click",async()=>{try{clearPeriod();assignment=null;await loadAssignments()}catch(e){message("Gagal memuat ulang: "+(e.code||e.message),"bad")}});
+legend();showTab("input");$("referenceDate").value=iso(new Date());
+onAuthStateChanged(auth,async u=>{
+ user=u;nik=sessionStorage.getItem("wt_nik")||"";role=sessionStorage.getItem("wt_role")||"";
+ if(!u||!nik||!role){if(u)await signOut(auth).catch(()=>{});location.replace("index.html");return}
  try{
-  const p=await getDoc(doc(db,"pengguna",currentNik));if(!p.exists())throw Error("Profil pengguna tidak ditemukan.");
-  const profile=p.data(),roles=Array.isArray(profile.roles)?profile.roles:(profile.role?[profile.role]:[]);
-  if(profile.uid_auth!==user.uid||profile.status!=="aktif"||profile.role_aktif!==currentRole||!roles.includes(currentRole)||!["super_admin","leader","admin","petugas"].includes(currentRole))throw Error("Sesi atau peran aktif tidak valid.");
+  const s=await getDoc(doc(db,"pengguna",nik));if(!s.exists())throw Error("Profil pengguna tidak ditemukan.");
+  const p=s.data(),roles=Array.isArray(p.roles)?p.roles:(p.role?[p.role]:[]);
+  if(p.uid_auth!==u.uid||p.status!=="aktif"||p.role_aktif!==role||!roles.includes(role)||!["super_admin","leader","admin","petugas"].includes(role))throw Error("Sesi atau peran aktif tidak valid.");
   await loadAssignments();
- }catch(error){msg("Tidak dapat membuka halaman. "+(error.code||error.message||"Akses tidak valid"),"bad");$("taskPanel").hidden=true}
+ }catch(e){message("Akses halaman ditolak: "+(e.code||e.message||"profil tidak valid"),"bad")}
 });
 </script>
 </body>
