@@ -93,7 +93,7 @@ async function selectAssignment(id){
  const niks=[...new Set(activeAssignment.lingkup_nik.map(x=>String(x).trim()).filter(Boolean))];
  const loaded=[];
  for(let i=0;i<niks.length;i+=40){
-  const part=await Promise.all(niks.slice(i,i+40).map(async nik=>{const s=await getDoc(doc(db,"data_karyawan",nik));if(!s.exists())return null;const e=s.data();return{nik,nama:e.nama||e.nama_lengkap||nik,divisi:e.divisi||"",departemen:e.departemen||"",jabatan:e.jabatan||"",TMK:e.TMK??e.tmk??null,POH:e.POH||e.poh||"",sistem_cuti:e.sistem_cuti||"",shift_kerja:e.shift_kerja||e.shift||"",status_karyawan:e.status_karyawan||"aktif"}})));
+  const part=await Promise.all(niks.slice(i,i+40).map(async nik=>{const s=await getDoc(doc(db,"data_karyawan",nik));if(!s.exists())return null;const e=s.data();return{nik,nama:e.nama||e.nama_lengkap||nik,divisi:e.divisi||"",departemen:e.departemen||"",jabatan:e.jabatan||"",TMK:e.TMK??e.tmk??null,POH:e.POH||e.poh||"",sistem_cuti:e.sistem_cuti||"",shift_kerja:e.shift_kerja||e.shift||"",status_karyawan:e.status_karyawan||"aktif"}}));
   loaded.push(...part.filter(Boolean));
  }
  employees=loaded.sort((a,b)=>a.nama.localeCompare(b.nama,"id"));
