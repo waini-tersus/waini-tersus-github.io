@@ -337,7 +337,7 @@ function loadDailyTasks(nik,role){
  const tugasQuery=role==="super_admin"
   ? query(collection(db,"penugasan_karyawan"))
   : query(collection(db,"penugasan_karyawan"),where("nik","==",nikAktif));
- onSnapshot(tugasQuery,snap=>{
+ onSnapshot(tugasQuery,async snap=>{
   let items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.aktif===true);
   if(role!=="super_admin")items=items.filter(t=>String(t.nik??"").trim()===nikAktif);
   items.sort((a,b)=>(a.nama_tugas||"").localeCompare(b.nama_tugas||"","id"));
@@ -348,22 +348,32 @@ function loadDailyTasks(nik,role){
    dailyTasksWall.innerHTML='<div class="module"><div class="module-icon"><svg viewBox="0 0 48 48"><rect x="9" y="7" width="30" height="36" rx="3"/><path d="M17 7V4h14v3M16 17h16M16 25h16M16 33h10"/></svg></div><b>Belum ada tugas</b><small>'+escapeHtml(msg)+'</small></div>';
    return;
   }
-  dailyTasksWall.innerHTML=items.map(t=>{
-   const title=escapeHtml(t.nama_tugas||"Tugas tanpa nama");
-   const desc=escapeHtml(t.deskripsi||"Tugas diberikan oleh Super Admin.");
-   const destination=String(t.halaman_tujuan||"").trim();
-   const safeDestination=/^[a-zA-Z0-9_-]+\.html$/.test(destination)?destination:"";
-   const penerima=role==="super_admin"
-    ? '<small>Petugas: '+escapeHtml(t.nama_karyawan||t.nik||"—")+'</small>'
-    : '<small>Peran tugas: '+escapeHtml(roleNames[t.role_tugas]||t.role_tugas||"—")+'</small>';
-   const body='<span class="pin" aria-hidden="true"></span><div class="module-icon"><svg viewBox="0 0 48 48"><rect x="9" y="7" width="30" height="36" rx="3"/><path d="M17 7V4h14v3M16 17h16M16 25h16M16 33h10"/></svg></div><b>'+title+'</b><small>'+desc+'</small>'+penerima;
-   return safeDestination
-    ? '<a class="task-module" href="'+escapeHtml(safeDestination)+'">'+body+'<small class="task-open-label">BUKA TUGAS →</small></a>'
-    : '<div class="task-module">'+body+'<small>Halaman pelaksanaan belum ditentukan pada Master Tugas.</small></div>';
-  }).join("");
+  try{
+   const masterById=new Map();
+   await Promise.all(items.map(async t=>{
+    const menuId=String(t.menu_id||"").trim();
+    if(!menuId||masterById.has(menuId))return;
+    const masterSnap=await getDoc(doc(db,"menu_tugas",menuId));
+    masterById.set(menuId,masterSnap.exists()?masterSnap.data():null);
+   }));
+   dailyTasksWall.innerHTML=items.map(t=>{
+    const master=masterById.get(String(t.menu_id||"").trim())||{};
+    const title=escapeHtml(master.nama_tugas||t.nama_tugas||"Tugas tanpa nama");
+    const descText=String(master.deskripsi??t.deskripsi??"").trim();
+    const desc=escapeHtml(descText||"Deskripsi tugas belum diisi.");
+    const destination=String(master.halaman_tujuan||t.halaman_tujuan||"").trim();
+    const safeDestination=/^[a-zA-Z0-9_-]+\\.html$/.test(destination)?destination:"";
+    const body='<span class="pin" aria-hidden="true"></span><div class="module-icon"><svg viewBox="0 0 48 48"><rect x="9" y="7" width="30" height="36" rx="3"/><path d="M17 7V4h14v3M16 17h16M16 25h16M16 33h10"/></svg></div><b>'+title+'</b><small class="task-description">'+desc+'</small>';
+    return safeDestination
+     ? '<a class="task-module" href="'+escapeHtml(safeDestination)+'">'+body+'<small class="task-open-label">KERJAKAN TUGAS →</small></a>'
+     : '<div class="task-module">'+body+'<small>Halaman pelaksanaan belum ditentukan pada Master Tugas.</small></div>';
+   }).join("");
+  }catch(error){
+   dailyTasksWall.innerHTML='<div class="module"><div class="module-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M24 14v12M24 33h.02"/></svg></div><b>Deskripsi tugas belum dapat dimuat</b><small>Gagal membaca master tugas ('+escapeHtml(error.code||"error")+').</small></div>';
+  }
  },error=>{
   dailyTasksWall.innerHTML='<div class="module"><div class="module-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M24 14v12M24 33h.02"/></svg></div><b>Tugas belum dapat dimuat</b><small>Gagal membaca penugasan ('+escapeHtml(error.code||"error")+'). Periksa izin baca koleksi penugasan_karyawan untuk peran '+escapeHtml(role)+'.</small></div>';
- });
+ }););
 }
 document.getElementById("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
 // Kembali ke pemilihan peran tanpa mengakhiri sesi Firebase atau menghapus NIK.
