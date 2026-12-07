@@ -98,7 +98,7 @@ button{font:inherit}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,collection,getDocs,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),rolesEl=document.getElementById("roles");
 await setPersistence(auth,browserLocalPersistence);
@@ -151,7 +151,7 @@ onAuthStateChanged(auth,async(user)=>{
    const strong=document.createElement("strong"),span=document.createElement("span"),arrow=document.createElement("i");span.className="description";arrow.className="role-arrow";arrow.textContent="›";
    strong.textContent=item.nama||role;span.textContent=item.deskripsi||"Akses sesuai peran yang diberikan.";
    b.append(icon,strong,span,arrow);
-   b.addEventListener("click",()=>{sessionStorage.setItem("wt_role",role);location.href="beranda.html";});
+   b.addEventListener("click",async()=>{if(b.disabled)return;const buttons=[...rolesEl.querySelectorAll("button.role")];buttons.forEach(x=>x.disabled=true);const oldText=strong.textContent;strong.textContent="Menyimpan peran…";try{await updateDoc(doc(db,"pengguna",nik),{role_aktif:role,updated_at:serverTimestamp()});sessionStorage.setItem("wt_role",role);location.href="beranda.html"}catch(error){buttons.forEach(x=>x.disabled=false);strong.textContent=oldText;showDiagnostic("ROLE_SYNC_FAILED ("+(error.code||"unknown")+")","Peran tidak berhasil disinkronkan ke Firestore. Tidak dialihkan ke Beranda. Detail: "+(error.message||String(error)));}});
    rolesEl.appendChild(b);
   });
   if(!rolesEl.children.length){
