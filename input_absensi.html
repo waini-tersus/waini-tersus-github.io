@@ -120,6 +120,7 @@ function renderEntry(){
  $("prevBtn").disabled=page===0;$("nextBtn").disabled=page>=max-1;$("saveState").textContent=dirty.size?dirty.size+" karyawan berubah, belum disimpan":"Tidak ada perubahan yang menunggu disimpan.";
 }
 function renderRecap(){
+ $("exportRecapBtn").disabled=!period||!assignment||!employees.length;
  if(!period||!assignment){$("recapLabel").textContent="Pilih penugasan dan periode pada tab Input Absen terlebih dahulu.";$("recapRows").innerHTML='<tr><td colspan="12" class="empty">Belum ada periode aktif.</td></tr>';["rEmployees","rFilled","rPresent","rAbsent"].forEach(id=>$(id).textContent="0");return}
  $("recapLabel").textContent=(assignment.nama_tugas||"Penugasan")+" · "+fmt(period.start)+" s.d. "+fmt(period.end)+" · "+employees.length+" karyawan dalam lingkup.";
  let filled=0,present=0,absent=0;
