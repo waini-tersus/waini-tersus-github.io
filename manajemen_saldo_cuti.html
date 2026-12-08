@@ -27,6 +27,20 @@ main{max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);min-height:ca
 .formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:10px;font-weight:800;color:#4c566a}.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid #dfe3e9;border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);font:inherit;font-size:12px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px #c9000b12}.field small{font-size:9px;color:var(--muted);line-height:1.45}.field.full{grid-column:1/-1}.preview{background:#f6f8fc;border:1px solid #e2e8f2;border-radius:11px;padding:12px;margin-top:13px;font-size:11px;line-height:1.6}.preview b{color:var(--navy)}.preview .muted{color:var(--muted)}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.pill{display:inline-block;border-radius:99px;padding:4px 8px;background:#eef5ff;color:#34578c;font-size:9px;font-weight:800}.warning{background:#fff8e9;border:1px solid #f0dfb5;color:#765316;border-radius:9px;padding:10px;font-size:10px;line-height:1.5;margin-top:10px}
 @media(max-width:650px){.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.form-actions{flex-direction:column}.form-actions .btn{width:100%}.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tab{padding:10px 7px}.tabs.subtabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tabs.subtabs .tab{min-width:0;padding:10px 3px;font-size:9px;white-space:nowrap}}
 </style>
+<style>
+/* WAINI-TERSUS shared visual refinement — CSS only */
+:root{--wt-red:#c9000b;--wt-navy:#101b36;--wt-line:#ebe8ef;--wt-bg:#f8f6fc}
+body{font-family:Arial,"Segoe UI",sans-serif}
+h1,h2,h3{letter-spacing:-.35px}
+.panel,.card,.content-card,.section-card{border-color:var(--wt-line)}
+button,.btn{transition:background-color .16s,border-color .16s,box-shadow .16s,transform .16s}
+button:hover:not(:disabled),.btn:hover:not(:disabled){box-shadow:0 5px 14px #101b3612}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wt-red);box-shadow:0 0 0 3px #c9000b12}
+table th{background:#fff5f6}
+tbody tr:hover td{background:#fffafb}
+footer,.footer{background:#f1eef5}
+@media(max-width:650px){button,.btn{max-width:100%}}
+</style>
 </head>
 <body>
 <header class="topbar">
