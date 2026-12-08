@@ -226,14 +226,6 @@ let savedEvaluations=[],currentEvaluationId=null,savedEvaluationsLoaded=false;
 function setTab(tab){document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll('[data-form-panel="1"]').forEach(p=>p.hidden=tab!=="form");$("rekapPanel").hidden=tab!=="rekap";$("historyPanel").hidden=tab!=="history";if(tab==="rekap"||tab==="history")loadSavedEvaluations()}
 document.querySelectorAll(".tab-btn").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
 function setFormReadOnly(readOnly){$("saveBtn").disabled=readOnly;$("editBtn").disabled=!currentEvaluationId||!readOnly}
-function periodFromEvaluationDate(value){
- if(!value)return "";
- const match=String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
- if(!match)return "";
- let year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
- if(day<=10){month--;if(month===0){month=12;year--}}
- return String(year).padStart(4,"0")+"-"+String(month).padStart(2,"0");
-}
 async function openSavedEvaluationForSelection(){
  const nik=$("nik").value,period=$("period").value;
  if(!nik||!period||currentEvaluationId)return;
@@ -306,16 +298,6 @@ function renderHistory(){const sorted=[...savedEvaluations].sort((a,b)=>(b.data.
 async function loadSavedEvaluations(){try{const snap=await getDocs(collection(db,evaluationCollection));savedEvaluations=snap.docs.map(x=>({id:x.id,data:x.data()}));savedEvaluationsLoaded=true;fillFilter("filterDivision",savedEvaluations.map(x=>x.data.divisi),"Semua Divisi");fillFilter("filterDepartment",savedEvaluations.map(x=>x.data.departemen),"Semua Departemen");fillFilter("filterGrade",savedEvaluations.map(x=>x.data.grade),"Semua Grade");fillFilter("filterStatus",savedEvaluations.map(x=>x.data.statusKpi),"Semua Status");fillFilter("filterYear",savedEvaluations.map(x=>(x.data.period||"").slice(0,4)),"Semua Tahun");renderRekap();renderHistory()}catch(err){$("rekapTable").innerHTML='<p class="notice bad">Gagal membaca penilaian tersimpan ('+(err.code||"error")+'). Periksa izin Firestore.</p>';$("historyTable").innerHTML='<p class="muted">Riwayat tidak dapat dimuat.</p>'}}
 ["filterDivision","filterDepartment","filterGrade","filterStatus","filterYear","filterMonth"].forEach(id=>$(id).addEventListener("change",renderRekap));
 $("period").addEventListener("change",openSavedEvaluationForSelection);
-$("date").addEventListener("change",()=>{
- const nextPeriod=periodFromEvaluationDate($("date").value);
- if(!nextPeriod)return;
- if(currentEvaluationId&&nextPeriod!==$("period").value){
-  $("saveMessage").textContent="Tanggal tersebut masuk periode "+nextPeriod+". Untuk memindahkan penilaian tersimpan ke periode baru, batalkan edit dan buat penilaian baru agar riwayat lama tetap aman.";
-  return;
- }
- $("period").value=nextPeriod;
- $("saveMessage").textContent="Periode otomatis disesuaikan menjadi "+nextPeriod+" berdasarkan siklus absensi tanggal 11–10.";
-});
 $("saveBtn").addEventListener("click",saveEvaluation);$("editBtn").addEventListener("click",()=>{if(currentEvaluationId){setFormReadOnly(false);$("saveMessage").textContent="Mode edit aktif. Setelah selesai, klik SIMPAN untuk memperbarui catatan yang sama."}});
 $("printBtn").onclick=()=>{document.body.classList.remove("printing-rekap");window.print()};$("printRekapBtn").onclick=()=>{document.body.classList.add("printing-rekap");window.addEventListener("afterprint",()=>document.body.classList.remove("printing-rekap"),{once:true});window.print()};$("previewRekapBtn").addEventListener("click",showExcelPreview);$("closeExcelPreviewBtn").addEventListener("click",closeExcelPreview);$("cancelExcelPreviewBtn").addEventListener("click",closeExcelPreview);$("confirmExportRekapBtn").addEventListener("click",exportRekapExcel);$("excelPreviewModal").addEventListener("click",e=>{if(e.target===$("excelPreviewModal"))closeExcelPreview()});
 $("resetBtn").onclick=()=>{if(confirm("Kosongkan seluruh isian formulir?")){currentEvaluationId=null;setFormReadOnly(false);["employeeSearch","assessorSearch","period"].forEach(id=>$(id).value="");clearEmployeeIdentity();clearAssessorIdentity();$("employeeSearchMeta").textContent="Ketik nama untuk mencari karyawan.";$("assessorSearchMeta").textContent="Pilih orang yang benar-benar melakukan penilaian dari data_karyawan.";$("date").value="";$("position").value="";$("saveMessage").textContent="Penilaian baru belum disimpan.";render()}};
