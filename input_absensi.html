@@ -207,8 +207,8 @@ function buildTemplateExport(){
  var divs=[...new Set(rows.map(function(x){return x.employee.divisi||"Tidak diisi"}))].sort();divs.forEach(function(d,i){if(i<4){put(footer+2+i,2,d);put(footer+2+i,3,rows.filter(function(x){return x.employee.divisi===d&&(x.employee.status_karyawan||"aktif")==="aktif"}).length)}});
  var merges=["A1:H1","A2:H2","J1:Q1","A3:B3","C3:H3","A4:B4","C4:H4","A5:B5","C5:D5","A14:A17","B14:B17","C14:C17","D14:D17","E14:E17","F14:F17","G14:G17","H14:H17","I14:I17","J14:J17","AR15:BC15","BE14:BH15","BJ14:BW14","BJ15:BJ16","BK15:BK16","BL15:BL16","BM15:BR15","BS15:BU15","BV15:BV16","BW15:BW16"];
   for(var k=0;k<11;k++)merges.push("K"+(k+2)+":Q"+(k+2));
-  months.forEach(function(m){var a=12+m.start,b=12+m.end;merges.push(XLSX.utils.encode_range({s:{r:13,c:a-1},e:{r:14,c:b-1}}))});
-  for(var z=0;z<10;z++)merges.push(XLSX.utils.encode_range({s:{r:13,c:z},e:{r:16,c:z}}));
+  months.forEach(function(m){var a=12+m.start,b=12+m.end;merges.push(window.XLSX.utils.encode_range({s:{r:13,c:a-1},e:{r:14,c:b-1}}))});
+  for(var z=0;z<10;z++)merges.push(window.XLSX.utils.encode_range({s:{r:13,c:z},e:{r:16,c:z}}));
   return{grid:grid,rows:rows,merges:merges,footer:footer};
 }
 function makeTemplateWorkbook(model){
@@ -243,7 +243,7 @@ function makeTemplateWorkbook(model){
   formula(57,"SUM(AR"+rr+":BC"+rr+")");formula(58,"SUM(AR"+rr+":AZ"+rr+")");formula(59,"SUM(BA"+rr+":BC"+rr+")");formula(60,"AZ"+rr);
   formula(62,"COUNT($L$16:$AP$16)");formula(63,"SUM(AR"+rr+",AS"+rr+",AT"+rr+",AW"+rr+",AZ"+rr+")");formula(64,"IFERROR(BK"+rr+"/BJ"+rr+",0)");
   formula(65,"G"+rr);formula(66,"$C$5");formula(67,"DAYS360(BM"+rr+",BN"+rr+",TRUE)");formula(68,"FLOOR(BO"+rr+"/360,1)");formula(69,"MOD(BO"+rr+",360)/30");formula(70,"FLOOR(BQ"+rr+",1)");
-  formula(71,"IF(AND(BP"+rr+"=0,OR(BR"+rr+"<3)),0,IF(BL"+rr+"=100%,242000,0))");formula(72,"IF(OR(BL"+rr+"<100%,AND(BP"+rr+"=0,OR(BR"+rr+"<3))),0%,100%)");formula(73,"ROUND(BT"+rr+"*BS"+rr+",-2)");formula(75,"BU"+rr+"+BV"+rr);
+  formula(71,"IF(BM"+rr+"=\"\",0,IF(AND(BP"+rr+"=0,OR(BR"+rr+"<3)),0,IF(BL"+rr+"=100%,242000,0)))");formula(72,"IF(OR(BL"+rr+"<100%,AND(BP"+rr+"=0,OR(BR"+rr+"<3))),0%,100%)");formula(73,"ROUND(BT"+rr+"*BS"+rr+",-2)");formula(75,"BU"+rr+"+BV"+rr);
  }
  var wb=X.utils.book_new();wb.Workbook={CalcPr:{calcMode:"auto",fullCalcOnLoad:true,forceFullCalc:true}};X.utils.book_append_sheet(wb,ws,"Summary Absensi");return wb;
 }
