@@ -220,7 +220,7 @@ async function save(){
 function showTab(name){
  activeTab=name;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
  $("inputView").hidden=name!=="input";$("recapView").hidden=name!=="recap";$("historyView").hidden=name!=="history";
- if(name==="recap"){renderRecap();refreshSavedRecapData().then(renderRecap).catch(e=>message("Rekap gagal disegarkan dari Firestore: "+(e.code||e.message),"bad"))}if(name==="history"&&!historyLoaded)loadHistory().catch(e=>message("Riwayat tidak dapat dimuat: "+(e.code||e.message),"bad"));
+ if(name==="recap"){renderRecap();if(period&&assignment){refreshSavedRecapData().then(renderRecap).catch(e=>message("Rekap gagal disegarkan dari Firestore: "+(e.code||e.message),"bad"))}else{message("Pilih penugasan pada tab Input Absen, tentukan tanggal acuan, lalu tekan BUKA PERIODE. Setelah periode dimuat, rekap dapat diperbarui.","")}}if(name==="history"&&!historyLoaded)loadHistory().catch(e=>message("Riwayat tidak dapat dimuat: "+(e.code||e.message),"bad"));
 }
 $("assignment").addEventListener("change",async e=>{try{await chooseAssignment(e.target.value)}catch(x){message("Gagal memuat lingkup penugasan: "+(x.code||x.message),"bad")}});
 $("loadBtn").addEventListener("click",async()=>{const b=$("loadBtn");b.disabled=true;try{await openPeriod()}catch(e){message(e.message||e.code||"Gagal membuka periode","bad")}finally{b.disabled=false}});
@@ -230,7 +230,7 @@ $("entryRows").addEventListener("change",e=>{const s=e.target;if(!s.matches("sel
 $("prevBtn").addEventListener("click",()=>{if(dirty.size){message("Simpan perubahan sebelum berpindah halaman.","bad");return}page=Math.max(0,page-1);renderEntry()});
 $("nextBtn").addEventListener("click",()=>{if(dirty.size){message("Simpan perubahan sebelum berpindah halaman.","bad");return}page++;renderEntry()});
 $("saveBtn").addEventListener("click",()=>save().catch(()=>{}));
-$("refreshRecapBtn").addEventListener("click",async()=>{const b=$("refreshRecapBtn");b.disabled=true;b.textContent="MEMUAT…";try{await refreshSavedRecapData();renderRecap();message("Rekap diperbarui dari data absensi tersimpan di Firestore.","good")}catch(e){message("Gagal memperbarui rekap: "+(e.code||e.message),"bad")}finally{b.disabled=false;b.textContent="PERBARUI"}});
+$("refreshRecapBtn").addEventListener("click",async()=>{const b=$("refreshRecapBtn");b.disabled=true;b.textContent="MEMUAT…";try{if(!period){if(!assignment||!employees.length)throw Error("Pilih penugasan pada tab Input Absen terlebih dahulu.");await openPeriod()}await refreshSavedRecapData();renderRecap();message("Rekap diperbarui dari data absensi tersimpan di Firestore.","good")}catch(e){message("Gagal memperbarui rekap: "+(e.code||e.message),"bad")}finally{b.disabled=false;b.textContent="PERBARUI"}});
 $("exportRecapBtn").addEventListener("click",()=>{try{openExport()}catch(e){message("Ekspor gagal: "+(e.message||e),"bad")}});
 document.querySelectorAll("[data-export-mode]").forEach(b=>b.addEventListener("click",()=>setExportMode(b.dataset.exportMode)));
 $("exportFilterSelect").addEventListener("change",e=>{exportSelection=e.target.value;$("previewExportBtn").disabled=!exportSelection;$("exportPreview").hidden=true;$("exportActions").hidden=true});
