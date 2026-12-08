@@ -180,7 +180,7 @@ function excelDate(v){
 function days360(a,b){if(!a||!b)return 0;var d1=a.getDate(),d2=b.getDate();if(d1===31)d1=30;if(d2===31&&d1===30)d2=30;return(b.getFullYear()-a.getFullYear())*360+(b.getMonth()-a.getMonth())*30+d2-d1}
 function buildTemplateExport(){
  var rows=buildExportRows();if(!rows.length)throw Error("Tidak ada karyawan untuk pilihan tersebut.");
- var grid=Array.from({length:18+rows.length+2},function(){return Array(77).fill("")}),put=function(r,c,v){grid[r-1][c-1]=v==null?"":v};
+ var grid=Array.from({length:18+rows.length+5},function(){return Array(77).fill("")}),put=function(r,c,v){grid[r-1][c-1]=v==null?"":v};
  put(1,1,"PT. WELL HARVEST WINNING ALUMINA REFINERY");put(2,1,"SUMMARY ABSENSI");
  put(3,1,"PERIODE");put(3,3,dates.map(function(d){return localDate(d).toLocaleDateString("id-ID",{month:"long",year:"numeric"}).toUpperCase()}).filter(function(v,i,a){return a.indexOf(v)===i}).join(" / "));
  put(4,1,"RENTANG WAKTU");put(4,3,fmt(period.start).toUpperCase()+" S.D "+fmt(period.end).toUpperCase());put(5,1,"CUT-OFF DATE");put(5,3,localDate(period.end));
@@ -215,12 +215,12 @@ function makeTemplateWorkbook(model){
  var X=window.XLSX,ws=X.utils.aoa_to_sheet(model.grid);
  ws["!merges"]=model.merges.map(function(x){return X.utils.decode_range(x)});
  ws["!cols"]=Array.from({length:77},function(_,i){return{wch:i===0?5.5:i===1?16:i===2?25:i===3?19:i===4?22:i===5?23:i===6||i===7?13:i===8?12:i===9?5.5:i===10?11.5:i>=11&&i<=41?5.2:i===42?2.5:i>=43&&i<=54?8:i===55?2.5:i>=56&&i<=59?9:i===60?2.5:i>=61&&i<=63?10:i===64||i===65?12:i===66?2.5:i>=67&&i<=69?9:i>=70&&i<=73?10:11}});
- ws["!rows"]=Array.from({length:model.footer+2},function(_,i){return{hpt:i===0?29:i===1?21:i>=13&&i<=16?32:i>=17&&i<model.footer?36:22}});
- ws["!printArea"]="A1:BW"+(model.footer+2);
+ ws["!rows"]=Array.from({length:model.footer+5},function(_,i){return{hpt:i===0?29:i===1?21:i>=13&&i<=16?32:i>=17&&i<model.footer?36:22}});
+ ws["!printArea"]="A1:BW"+(model.footer+5);
  var navy="17213B",teal="167C80",gold="D5A43B",pale="DCE8F4",line="B8C3D1",white="FFFFFF",ink="202B3D";
  var border={top:{style:"thin",color:{rgb:line}},bottom:{style:"thin",color:{rgb:line}},left:{style:"thin",color:{rgb:line}},right:{style:"thin",color:{rgb:line}}};
  function st(fill,color,bold,align,size){return{fill:{patternType:"solid",fgColor:{rgb:fill}},font:{name:"Arial",sz:size||9,bold:!!bold,color:{rgb:color}},alignment:{horizontal:align||"center",vertical:"center",wrapText:true},border:border}}
- for(var r=1;r<=model.footer+2;r++)for(var c=1;c<=77;c++){
+ for(var r=1;r<=model.footer+5;r++)for(var c=1;c<=77;c++){
   var address=X.utils.encode_cell({r:r-1,c:c-1}),cell=ws[address];if(!cell){cell={t:"s",v:""};ws[address]=cell;}
   if(r===1)cell.s=st(navy,white,true,"left",12);
   else if(r===2)cell.s=st(teal,white,true,"left",12);
