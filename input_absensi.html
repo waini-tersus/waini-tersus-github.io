@@ -192,7 +192,7 @@ function buildTemplateExport(){
  put(14,57,"Total Potongan Absensi & Insentif Tanggal Merah");put(15,62,"Hari kerja");put(15,63,"Kehadiran kerja");put(15,64,"Kehadiran kerja\n(%)");put(15,65,"Masa Kerja");
  put(15,71,"Bonus Kehadiran Pribadi");put(15,74,"Bonus Kehadiran Team");put(15,75,"Total Bonus Kehadiran");
  ["Hari kerja","Masuk Kerja","Potongan Absensi","Insentif Tanggal Merah"].forEach(function(v,i){put(16,57+i,v)});
- ["TMK","Cut-Off Date","Days Amount","Tahun","Mth","Bulan","Amount","%","Total"].forEach(function(v,i){put(16,65+i,v)});
+ put(16,65,"TMK");put(16,66,"Cut-Off Date");put(16,68,"Tahun");put(16,70,"Bulan");put(16,71,"Amount");put(16,72,"%");put(16,73,"Total");
  dates.forEach(function(d,i){var dt=localDate(d);put(16,12+i,dt.getDate());put(17,12+i,dt.toLocaleDateString("id-ID",{weekday:"short"}))});
  rows.forEach(function(item,i){
   var e=item.employee,c=Object.fromEntries(EXPORT_CODES.map(function(code){return[code,0]})),r=18+i,joined=excelDate(e.TMK),cut=localDate(period.end),ten=days360(joined,cut),yr=Math.floor(ten/360),mo=Math.floor((ten%360)/30),wd=dates.length,p=item.codes?Object.values(item.codes).filter(function(v){return ["1","1A","2","4A","6"].includes(String(v))}).length:0,pct=wd?p/wd:0,personal=(pct===1&&(yr>0||mo>=3))?242000:0;Object.values(item.codes||{}).forEach(function(code){if(Object.hasOwn(c,String(code)))c[String(code)]++});
@@ -200,7 +200,7 @@ function buildTemplateExport(){
   dates.forEach(function(d,j){put(r,12+j,item.codes[d]||"")});
   EXPORT_CODES.forEach(function(code,j){put(r,44+j,c[code]||0)});
   put(r,57,Object.values(c).reduce(function(a,b){return a+b},0));put(r,58,c["1"]+c["1A"]+c["2"]+c["3"]+c["4"]+c["4A"]+c["4B"]+c["5"]+c["6"]);put(r,59,c["7"]+c["8"]+c["9"]);put(r,60,c["6"]);
-  put(r,62,wd);put(r,63,p);put(r,64,pct);put(r,65,joined);put(r,66,cut);put(r,67,ten);put(r,68,yr);put(r,69,(ten%360)/30);put(r,70,mo);put(r,71,personal);put(r,72,personal?1:0);put(r,73,personal);put(r,74,e.bonus_team??"");put(r,75,personal+(Number(e.bonus_team)||0));
+  put(r,62,wd);put(r,63,p);put(r,64,pct);put(r,65,joined);put(r,66,cut);put(r,68,yr);put(r,70,mo);put(r,71,personal);put(r,72,personal?1:0);put(r,73,personal);put(r,74,e.bonus_team??"");put(r,75,personal+(Number(e.bonus_team)||0));
  });
  var footer=18+rows.length;put(footer,2,"Jumlah Karyawan Aktif");put(footer+1,2,"Divisi");
  var active=rows.filter(function(x){return(x.employee.status_karyawan||"aktif")==="aktif"});put(footer+1,3,active.length);
@@ -214,7 +214,7 @@ function buildTemplateExport(){
 function makeTemplateWorkbook(model){
  var X=window.XLSX,ws=X.utils.aoa_to_sheet(model.grid);
  ws["!merges"]=model.merges.map(function(x){return X.utils.decode_range(x)});
- ws["!cols"]=Array.from({length:77},function(_,i){return{wch:i===0?5.5:i===1?16:i===2?25:i===3?19:i===4?22:i===5?23:i===6||i===7?13:i===8?12:i===9?5.5:i===10?11.5:i>=11&&i<=41?5.2:i===42?2.5:i>=43&&i<=54?8:i===55?2.5:i>=56&&i<=59?9:i===60?2.5:i>=61&&i<=63?10:i===64||i===65?12:i===66?2.5:i>=67&&i<=69?9:i>=70&&i<=73?10:11}});
+ ws["!cols"]=Array.from({length:77},function(_,i){return{wch:i===0?5.5:i===1?16:i===2?25:i===3?19:i===4?22:i===5?23:i===6||i===7?13:i===8?12:i===9?5.5:i===10?11.5:i>=11&&i<=41?5.2:i===42?2.5:i>=43&&i<=54?8:i===55?2.5:i>=56&&i<=59?9:i===60?2.5:i>=61&&i<=63?10:i===64||i===65?12:i===66||i===68?0:i===67||i===69?9:i>=70&&i<=73?10:11,hidden:i===66||i===68}});
  ws["!rows"]=Array.from({length:model.footer+5},function(_,i){return{hpt:i===0?29:i===1?21:i>=13&&i<=16?32:i>=17&&i<model.footer?36:22}});
  ws["!printArea"]="A1:BW"+(model.footer+5);
  var navy="17213B",teal="167C80",gold="D5A43B",pale="DCE8F4",line="B8C3D1",white="FFFFFF",ink="202B3D";
