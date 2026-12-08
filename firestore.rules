@@ -110,8 +110,8 @@ service cloud.firestore {
    allow update,delete: if false;
   }
   match /data_absensi/{id}{
-   allow get: if superAdminAktif()||(aksesAbsensiAktif()&&(!exists(/databases/$(database)/documents/data_absensi/$(id))||absensiBolehBaca(resource.data)));
-   allow list: if superAdminAktif()||(aksesAbsensiAktif()&&resource.data.nik is string&&nikDalamLingkupAbsensi(resource.data.nik));
+   allow get: if superAdminAktif()||(penggunaLoginAktif()&&resource.data.nik==request.auth.token.email.split("@")[0].upper())||(aksesAbsensiAktif()&&(!exists(/databases/$(database)/documents/data_absensi/$(id))||absensiBolehBaca(resource.data)));
+   allow list: if superAdminAktif()||(penggunaLoginAktif()&&resource.data.nik==request.auth.token.email.split("@")[0].upper())||(aksesAbsensiAktif()&&resource.data.nik is string&&nikDalamLingkupAbsensi(resource.data.nik));
    allow create: if absensiBolehSimpan(request.resource.data)&&!exists(/databases/$(database)/documents/data_absensi/$(id));
    allow update: if absensiBolehSimpan(request.resource.data)&&resource.data.nik==request.resource.data.nik&&resource.data.periode_id==request.resource.data.periode_id&&resource.data.diinput_oleh==request.resource.data.diinput_oleh&&resource.data.role_penginput==request.resource.data.role_penginput;
    allow delete: if false;
