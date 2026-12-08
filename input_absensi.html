@@ -187,18 +187,18 @@ function buildTemplateExport(){
  put(4,1,"RENTANG WAKTU");put(4,3,fmt(exportPeriod.start).toUpperCase()+" S.D "+fmt(exportPeriod.end).toUpperCase());put(5,1,"CUT-OFF DATE");put(5,3,localDate(exportPeriod.end));
  put(1,10,"CATATAN KODE ABSENSI");CODES.forEach(function(x,i){put(i+2,10,x[0]);put(i+2,11,x[1])});
  ["No","NIK","Nama","Divisi","Dept","Position","Date of Joint","POH","Roster / Lokal","Description"].forEach(function(v,i){put(14,i+1,v)});
- var months=[];exportDates.forEach(function(d,i){var dt=localDate(d),name=dt.toLocaleDateString("id-ID",{month:"long",year:"numeric"}).toUpperCase();if(!months.length||months[months.length-1].name!==name)months.push({name:name,start:i,end:i});else months[months.length-1].end=i});
+ var isMonthly=$("exportPeriodType").value==="monthly",months=[];if(isMonthly)exportDates.forEach(function(d,i){var dt=localDate(d),name=dt.toLocaleDateString("id-ID",{month:"long",year:"numeric"}).toUpperCase();if(!months.length||months[months.length-1].name!==name)months.push({name:name,start:i,end:i});else months[months.length-1].end=i});
  months.forEach(function(m){put(14,12+m.start,m.name)});
  put(15,44,"Absence Code");EXPORT_CODES.forEach(function(x,i){put(16,44+i,x)});
  put(14,57,"Total Potongan Absensi & Insentif Tanggal Merah");put(15,62,"Hari kerja");put(15,63,"Kehadiran kerja");put(15,64,"Kehadiran kerja\n(%)");put(15,65,"Masa Kerja");
  put(15,71,"Bonus Kehadiran Pribadi");put(15,74,"Bonus Kehadiran Team");put(15,75,"Total Bonus Kehadiran");
  ["Hari kerja","Masuk Kerja","Potongan Absensi","Insentif Tanggal Merah"].forEach(function(v,i){put(16,57+i,v)});
  put(16,65,"TMK");put(16,66,"Cut-Off Date");put(16,68,"Tahun");put(16,70,"Bulan");put(16,71,"Amount");put(16,72,"%");put(16,73,"Total");
- dates.forEach(function(d,i){var dt=localDate(d);put(16,12+i,dt.getDate());put(17,12+i,dt.toLocaleDateString("id-ID",{weekday:"short"}))});
+ if(isMonthly)exportDates.forEach(function(d,i){var dt=localDate(d);put(16,12+i,dt.getDate());put(17,12+i,dt.toLocaleDateString("id-ID",{weekday:"short"}))});
  rows.forEach(function(item,i){
   var e=item.employee,c=Object.fromEntries(EXPORT_CODES.map(function(code){return[code,0]})),r=18+i,joined=excelDate(e.TMK),cut=localDate(exportPeriod.end),ten=days360(joined,cut),yr=Math.floor(ten/360),mo=Math.floor((ten%360)/30),wd=exportDates.length,p=item.codes?Object.values(item.codes).filter(function(v){return ["1","1A","2","4A","6"].includes(String(v))}).length:0,pct=wd?p/wd:0,personal=(pct===1&&(yr>0||mo>=3))?242000:0;Object.values(item.codes||{}).forEach(function(code){if(Object.hasOwn(c,String(code)))c[String(code)]++});
   [i+1,e.nik,e.nama,e.divisi,e.departemen,e.jabatan,joined,e.POH,e.sistem_cuti,e.description||e.deskripsi||""].forEach(function(v,j){put(r,j+1,v)});
-  exportDates.forEach(function(d,j){put(r,12+j,item.codes[d]||"")});
+  if(isMonthly)exportDates.forEach(function(d,j){put(r,12+j,item.codes[d]||"")});
   EXPORT_CODES.forEach(function(code,j){put(r,44+j,c[code]||0)});
   put(r,57,Object.values(c).reduce(function(a,b){return a+b},0));put(r,58,c["1"]+c["1A"]+c["2"]+c["3"]+c["4"]+c["4A"]+c["4B"]+c["5"]+c["6"]);put(r,59,c["7"]+c["8"]+c["9"]);put(r,60,c["6"]);
   put(r,62,wd);put(r,63,p);put(r,64,pct);put(r,65,joined);put(r,66,cut);put(r,68,yr);put(r,70,mo);put(r,71,personal);put(r,72,personal?1:0);put(r,73,personal);put(r,74,e.bonus_team??"");put(r,75,personal+(Number(e.bonus_team)||0));
@@ -210,7 +210,7 @@ function buildTemplateExport(){
   for(var k=0;k<11;k++)merges.push("K"+(k+2)+":Q"+(k+2));
   months.forEach(function(m){var a=12+m.start,b=12+m.end;merges.push(window.XLSX.utils.encode_range({s:{r:13,c:a-1},e:{r:14,c:b-1}}))});
   for(var z=0;z<10;z++)merges.push(window.XLSX.utils.encode_range({s:{r:13,c:z},e:{r:16,c:z}}));
-  return{grid:grid,rows:rows,merges:merges,footer:footer};
+  return{grid:grid,rows:rows,merges:merges,footer:footer,isMonthly:isMonthly};
 }
 function makeTemplateWorkbook(model){
  var X=window.XLSX,ws=X.utils.aoa_to_sheet(model.grid);
@@ -240,10 +240,10 @@ function makeTemplateWorkbook(model){
  for(var i=0;i<model.rows.length;i++){
   var rr=18+i;
   function formula(col,f){var a=X.utils.encode_cell({r:rr-1,c:col-1});ws[a]={t:"n",f:f,s:ws[a]&&ws[a].s||{}}}
-  EXPORT_CODES.forEach(function(x,j){var a=X.utils.encode_cell({r:rr-1,c:43+j}),col=X.utils.encode_col(43+j);ws[a]={t:"n",f:"COUNTIF($L"+rr+":$AP"+rr+","+col+"$16)",s:ws[a]&&ws[a].s||{}}});
+  if(model.isMonthly)EXPORT_CODES.forEach(function(x,j){var a=X.utils.encode_cell({r:rr-1,c:43+j}),col=X.utils.encode_col(43+j);ws[a]={t:"n",f:"COUNTIF($L"+rr+":$AP"+rr+","+col+"$16)",s:ws[a]&&ws[a].s||{}}});
   formula(57,"SUM(AR"+rr+":BC"+rr+")");formula(58,"SUM(AR"+rr+":AZ"+rr+")");formula(59,"SUM(BA"+rr+":BC"+rr+")");formula(60,"AZ"+rr);
-  formula(62,"COUNT($L$16:$AP$16)");formula(63,"SUM(AR"+rr+",AS"+rr+",AT"+rr+",AW"+rr+",AZ"+rr+")");formula(64,"IFERROR(BK"+rr+"/BJ"+rr+",0)");
-  formula(65,"G"+rr);formula(66,"$C$5");formula(67,"DAYS360(BM"+rr+",BN"+rr+",TRUE)");formula(68,"FLOOR(BO"+rr+"/360,1)");formula(69,"MOD(BO"+rr+",360)/30");formula(70,"FLOOR(BQ"+rr+",1)");
+  if(model.isMonthly)formula(62,"COUNT($L$16:$AP$16)");formula(63,"SUM(AR"+rr+",AS"+rr+",AT"+rr+",AW"+rr+",AZ"+rr+")");formula(64,"IFERROR(BK"+rr+"/BJ"+rr+",0)");
+  formula(65,"G"+rr);formula(66,"$C$5");formula(68,"IF(OR(BM"+rr+"=\"\",BN"+rr+"=\"\"),0,FLOOR(DAYS360(BM"+rr+",BN"+rr+",TRUE)/360,1))");formula(70,"IF(OR(BM"+rr+"=\"\",BN"+rr+"=\"\"),0,FLOOR(MOD(DAYS360(BM"+rr+",BN"+rr+",TRUE),360)/30,1))");
   formula(71,"IF(BM"+rr+"=\"\",0,IF(AND(BP"+rr+"=0,OR(BR"+rr+"<3)),0,IF(BL"+rr+"=100%,242000,0)))");formula(72,"IF(OR(BL"+rr+"<100%,AND(BP"+rr+"=0,OR(BR"+rr+"<3))),0%,100%)");formula(73,"ROUND(BT"+rr+"*BS"+rr+",-2)");formula(75,"BU"+rr+"+BV"+rr);
  }
  var wb=X.utils.book_new();wb.Workbook={CalcPr:{calcMode:"auto",fullCalcOnLoad:true,forceFullCalc:true}};X.utils.book_append_sheet(wb,ws,"Summary Absensi");return wb;
@@ -251,7 +251,7 @@ function makeTemplateWorkbook(model){
 function renderExportPreview(){
  if(!window.XLSX)throw Error("Komponen Excel belum termuat. Periksa koneksi internet.");
  var model=buildTemplateExport(),previewSheet=window.XLSX.utils.aoa_to_sheet(model.grid);previewSheet["!merges"]=model.merges.map(function(x){return window.XLSX.utils.decode_range(x)});var html=window.XLSX.utils.sheet_to_html(previewSheet,{id:"templatePreviewTable"});
- $("exportPreview").innerHTML='<style>#templatePreviewTable{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:980px;font-size:9px}#templatePreviewTable td{border:1px solid #b8c3d1;padding:3px 4px;text-align:center;vertical-align:middle;white-space:nowrap;color:#202b3d}#templatePreviewTable tr:first-child td{background:#17213b;color:#fff;font-weight:900}#templatePreviewTable tr:nth-child(2) td{background:#167c80;color:#fff;font-weight:800}#templatePreviewTable tr:nth-child(n+14):nth-child(-n+17) td{background:#17213b;color:#fff;font-weight:800}#sjs-L14,#sjs-AG14{background:#167c80!important;color:#fff!important}#sjs-AR15{background:#d5a43b!important;color:#17213b!important}#templatePreviewTable tr:nth-child(n+18) td{background:#fff;color:#202b3d;font-weight:400}#templatePreviewTable tr:nth-child(even):nth-child(n+18) td{background:#f5f8fc}#templatePreviewTable tr:nth-child(16) td{background:#dce8f4;color:#17213b;font-weight:800}</style><div class="preview-tools"><button type="button" id="previewZoomOut">−</button><span class="preview-zoom-label" id="previewZoomLabel">100%</span><button type="button" id="previewZoomIn">+</button><button type="button" id="previewZoomReset">RESET</button><span class="hint">Cubit dua jari untuk zoom · geser satu jari untuk berpindah</span></div><div class="preview-viewport" id="previewViewport"><div class="preview-canvas" id="previewCanvas"><div class="preview-sheet" style="width:max-content;background:#fff;border:1px solid #b8c3d1">'+html+'</div></div></div>';
+ $("exportPreview").innerHTML='<style>#templatePreviewTable{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:980px;font-size:9px}#templatePreviewTable td:nth-child(67),#templatePreviewTable td:nth-child(69){display:none}#templatePreviewTable td{border:1px solid #b8c3d1;padding:3px 4px;text-align:center;vertical-align:middle;white-space:nowrap;color:#202b3d}#templatePreviewTable tr:first-child td{background:#17213b;color:#fff;font-weight:900}#templatePreviewTable tr:nth-child(2) td{background:#167c80;color:#fff;font-weight:800}#templatePreviewTable tr:nth-child(n+14):nth-child(-n+17) td{background:#17213b;color:#fff;font-weight:800}#sjs-L14,#sjs-AG14{background:#167c80!important;color:#fff!important}#sjs-AR15{background:#d5a43b!important;color:#17213b!important}#templatePreviewTable tr:nth-child(n+18) td{background:#fff;color:#202b3d;font-weight:400}#templatePreviewTable tr:nth-child(even):nth-child(n+18) td{background:#f5f8fc}#templatePreviewTable tr:nth-child(16) td{background:#dce8f4;color:#17213b;font-weight:800}</style><div class="preview-tools"><button type="button" id="previewZoomOut">−</button><span class="preview-zoom-label" id="previewZoomLabel">100%</span><button type="button" id="previewZoomIn">+</button><button type="button" id="previewZoomReset">RESET</button><span class="hint">Cubit dua jari untuk zoom · geser satu jari untuk berpindah</span></div><div class="preview-viewport" id="previewViewport"><div class="preview-canvas" id="previewCanvas"><div class="preview-sheet" style="width:max-content;background:#fff;border:1px solid #b8c3d1">'+html+'</div></div></div>';
  $("exportPreview").hidden=false;setupPreviewPanZoom();$("exportActions").hidden=false;$("exportStatus").textContent="Preview template siap · "+model.rows.length+" karyawan · rekap AR:BC mengikuti kode header baris 16.";
 }
 function downloadExport(){
@@ -324,6 +324,9 @@ $("saveBtn").addEventListener("click",()=>save().catch(()=>{}));
 $("refreshRecapBtn").addEventListener("click",async()=>{const b=$("refreshRecapBtn");b.disabled=true;b.textContent="MEMUAT…";try{if(!period){if(!assignment||!employees.length)throw Error("Pilih penugasan pada tab Input Absen terlebih dahulu.");await openPeriod()}await refreshSavedRecapData();renderRecap();message("Rekap diperbarui dari data absensi tersimpan di Firestore.","good")}catch(e){message("Gagal memperbarui rekap: "+(e.code||e.message),"bad")}finally{b.disabled=false;b.textContent="PERBARUI"}});
 $("exportRecapBtn").addEventListener("click",()=>{try{openExport()}catch(e){message("Ekspor gagal: "+(e.message||e),"bad")}});
 document.querySelectorAll("[data-export-mode]").forEach(b=>b.addEventListener("click",()=>setExportMode(b.dataset.exportMode)));
+$("exportPeriodType").addEventListener("change",updateExportPeriodChoices);
+$("exportPeriodYear").addEventListener("change",updateExportPeriodChoices);
+$("exportPeriodSelect").addEventListener("change",selectExportPeriod);
 $("exportFilterSelect").addEventListener("change",e=>{exportSelection=e.target.value;$("previewExportBtn").disabled=!exportSelection;$("exportPreview").hidden=true;$("exportActions").hidden=true});
 $("previewExportBtn").addEventListener("click",async()=>{const b=$("previewExportBtn");b.disabled=true;b.textContent="MEMUAT DATA TERSIMPAN…";$("exportStatus").textContent="Mengambil ulang hasil SIMPAN ABSENSI dari Firestore…";try{await refreshSavedExportData();renderExportPreview()}catch(e){$("exportStatus").textContent="Gagal membaca data input absensi: "+(e.code||e.message)}finally{b.textContent="TAMPILKAN PREVIEW";b.disabled=!exportSelection}});
 $("downloadExportBtn").addEventListener("click",async()=>{const b=$("downloadExportBtn");b.disabled=true;b.textContent="MENYIAPKAN…";try{await refreshSavedExportData();renderExportPreview();downloadExport()}catch(e){$("exportStatus").textContent="Ekspor gagal membaca data tersimpan: "+(e.code||e.message)}finally{b.disabled=false;b.textContent="↓ DOWNLOAD EXCEL"}});
