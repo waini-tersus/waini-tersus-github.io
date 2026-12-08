@@ -234,7 +234,8 @@ function makeTemplateWorkbook(model){
   else if(r>=18&&r<model.footer&&!model.isMonthly&&c>=12&&c<=42){cell.s=st("17213B","17213B",false,"center",8)}
   else if(r>=18&&r<model.footer){cell.s=st((r%2)?"FFFFFF":"F5F8FC",ink,false,(c>=3&&c<=6)?"left":"center",8)}
   else cell.s=st("EAF0F6",navy,r===model.footer,"left",8);
-  if(r>=18&&r<model.footer&&(c===7||c===65||c===66))cell.z="dd-mmm-yyyy";
+  if((cell.v instanceof Date||cell.t==="d")||((r>=18&&r<model.footer)&&(c===7||c===65||c===66)))cell.z="dd--mm-yyyy";
+  if(r===5&&c===3)cell.z="dd--mm-yyyy";
   if(r>=18&&r<model.footer&&(c===64||c===72))cell.z="0%";
   if(r>=18&&r<model.footer&&(c===71||c===73||c===75))cell.z='"Rp" #,##0';
  }
