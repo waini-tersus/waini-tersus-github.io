@@ -47,6 +47,7 @@ footer{text-align:center;color:#8b93a0;font-size:10px;padding:14px}
  </section>
  <section id="recapView" hidden>
   <section class="panel"><div class="panel-head"><h2>Rekap Absensi Periode</h2><button class="btn light" id="refreshRecapBtn" type="button">PERBARUI</button></div><div class="panel-body">
+   <div class="grid" style="margin-bottom:12px"><div class="field"><label for="recapAssignment">PENUGASAN</label><select id="recapAssignment"><option value="">Pilih penugasan…</option></select></div><div class="field" style="align-self:end"><button class="btn" id="recapOpenPeriodBtn" type="button">BUKA / MUAT ULANG PERIODE</button></div></div>
    <p class="hint" id="recapLabel">Pilih penugasan dan periode pada tab Input Absen terlebih dahulu.</p>
    <div class="summary"><div class="metric"><small>JUMLAH KARYAWAN</small><strong id="rEmployees">0</strong></div><div class="metric"><small>SEL TERISI</small><strong id="rFilled">0</strong></div><div class="metric"><small>MASUK / DIHITUNG HADIR</small><strong id="rPresent">0</strong></div><div class="metric"><small>LWOP + MANGKIR</small><strong id="rAbsent">0</strong></div></div>
    <div class="table-wrap"><table><thead><tr><th>NIK</th><th>NAMA</th><th>TERISI</th><th>1 MASUK</th><th>1A DINAS</th><th>2 CUTI</th><th>3 SAKIT</th><th>4/4A/4B IZIN</th><th>5 TERLAMBAT</th><th>6 LIBUR NASIONAL</th><th>7 LWOP</th><th>9 MANGKIR</th></tr></thead><tbody id="recapRows"><tr><td colspan="12" class="empty">Belum ada data rekap.</td></tr></tbody></table></div>
@@ -87,10 +88,11 @@ async function loadAssignments(){
  const s=await getDocs(query(collection(db,"penugasan_karyawan"),where("nik","==",nik),where("aktif","==",true)));
  assignments=s.docs.map(d=>({id:d.id,...d.data()})).filter(a=>a.role_tugas===role&&String(a.halaman_tujuan||"").toLowerCase()==="input_absensi.html"&&Array.isArray(a.lingkup_nik)&&a.lingkup_nik.length);
  $("assignment").innerHTML=assignments.length?'<option value="">Pilih penugasan…</option>'+assignments.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.nama_tugas||"Input Absensi")+' · '+a.lingkup_nik.length+' NIK</option>').join(""):'<option value="">Tidak ada penugasan aktif</option>';
+ $("recapAssignment").innerHTML=assignments.length?'<option value="">Pilih penugasan…</option>'+assignments.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.nama_tugas||"Input Absensi")+' · '+a.lingkup_nik.length+' NIK</option>').join(""):'<option value="">Tidak ada penugasan aktif</option>';
  if(!assignments.length)message("Tidak ditemukan penugasan aktif untuk halaman Input Absensi pada peran ini.","bad");else message("Sesi aktif. Pilih penugasan dan periode absensi.","good");
 }
 async function chooseAssignment(id){
- clearPeriod();assignment=assignments.find(a=>a.id===id)||null;
+ clearPeriod();assignment=assignments.find(a=>a.id===id)||null;$("assignment").value=assignment?.id||"";$("recapAssignment").value=assignment?.id||"";
  if(!assignment)return;
  const ids=[...new Set(assignment.lingkup_nik.map(x=>String(x).trim()).filter(Boolean))],loaded=[];
  for(let i=0;i<ids.length;i+=30){
@@ -223,6 +225,8 @@ function showTab(name){
  if(name==="recap"){renderRecap();if(period&&assignment){refreshSavedRecapData().then(renderRecap).catch(e=>message("Rekap gagal disegarkan dari Firestore: "+(e.code||e.message),"bad"))}else{message("Pilih penugasan pada tab Input Absen, tentukan tanggal acuan, lalu tekan BUKA PERIODE. Setelah periode dimuat, rekap dapat diperbarui.","")}}if(name==="history"&&!historyLoaded)loadHistory().catch(e=>message("Riwayat tidak dapat dimuat: "+(e.code||e.message),"bad"));
 }
 $("assignment").addEventListener("change",async e=>{try{await chooseAssignment(e.target.value)}catch(x){message("Gagal memuat lingkup penugasan: "+(x.code||x.message),"bad")}});
+$("recapAssignment").addEventListener("change",async e=>{try{await chooseAssignment(e.target.value);if(assignment)message("Penugasan dimuat. Tekan BUKA / MUAT ULANG PERIODE untuk menyiapkan rekap.","good")}catch(x){message("Gagal memuat lingkup penugasan: "+(x.code||x.message),"bad")}});
+$("recapOpenPeriodBtn").addEventListener("click",async()=>{const b=$("recapOpenPeriodBtn");b.disabled=true;try{if(!assignment)throw Error("Pilih penugasan terlebih dahulu.");await openPeriod();showTab("recap")}catch(e){message("Gagal membuka periode rekap: "+(e.code||e.message),"bad")}finally{b.disabled=false}});
 $("loadBtn").addEventListener("click",async()=>{const b=$("loadBtn");b.disabled=true;try{await openPeriod()}catch(e){message(e.message||e.code||"Gagal membuka periode","bad")}finally{b.disabled=false}});
 $("attendanceDate").addEventListener("change",()=>{page=0;renderEntry()});
 $("employeeSearch").addEventListener("input",()=>{page=0;renderEntry()});
