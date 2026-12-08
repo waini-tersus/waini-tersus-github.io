@@ -247,17 +247,23 @@ function makeTemplateWorkbook(model){
   if(model.isMonthly)EXPORT_CODES.forEach(function(x,j){var a=X.utils.encode_cell({r:rr-1,c:43+j}),col=X.utils.encode_col(43+j);ws[a]={t:"n",f:"COUNTIF($L"+rr+":$AP"+rr+","+col+"$16)",s:ws[a]&&ws[a].s||{}}});
   formula(57,"SUM(AR"+rr+":BC"+rr+")");formula(58,"SUM(AR"+rr+":AZ"+rr+")");formula(59,"SUM(BA"+rr+":BC"+rr+")");formula(60,"AZ"+rr);
   if(model.isMonthly)formula(62,"COUNT($L$16:$AP$16)");formula(63,"SUM(AR"+rr+",AS"+rr+",AT"+rr+",AW"+rr+",AZ"+rr+")");formula(64,"IFERROR(BK"+rr+"/BJ"+rr+",0)");
-  formula(65,"G"+rr);formula(66,"$C$5");
   formula(71,"IF(BM"+rr+"=\"\",0,IF(AND(BP"+rr+"=0,OR(BR"+rr+"<3)),0,IF(BL"+rr+"=100%,242000,0)))");formula(72,"IF(OR(BL"+rr+"<100%,AND(BP"+rr+"=0,OR(BR"+rr+"<3))),0%,100%)");formula(73,"ROUND(BT"+rr+"*BS"+rr+",-2)");formula(75,"BU"+rr+"+BV"+rr);
  }
  function excelSerialDate(d){return(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/86400000}
-  for(var dr=18;dr<model.footer;dr++){
-   var joinedDate=excelDate(model.rows[dr-18].employee.TMK),cutoffDate=localDate(exportPeriod.end);
-   [[7,joinedDate],[65,joinedDate],[66,cutoffDate]].forEach(function(pair){
-    var dc=pair[0],dateValue=pair[1],da=X.utils.encode_cell({r:dr-1,c:dc-1}),oldCell=ws[da]||{};
-    ws[da]=dateValue?{t:"n",v:excelSerialDate(dateValue),s:Object.assign({},oldCell.s||{},{numFmt:"dd-mm-yyyy"})}:{t:"s",v:"",s:Object.assign({},oldCell.s||{},{numFmt:"dd-mm-yyyy"})};
-   });
-  }
+ var dateFormat="dd--mm-yyyy";
+ for(var dr=18;dr<model.footer;dr++){
+  var employee=model.rows[dr-18].employee,joinedDate=excelDate(employee.TMK),cutoffDate=localDate(exportPeriod.end);
+  [[7,joinedDate],[65,joinedDate],[66,cutoffDate]].forEach(function(pair){
+   var dc=pair[0],dateValue=pair[1],da=X.utils.encode_cell({r:dr-1,c:dc-1}),oldCell=ws[da]||{},cellStyle=Object.assign({},oldCell.s||{});
+   cellStyle.numFmt=dateFormat;
+   if(dateValue){
+    var serial=excelSerialDate(dateValue);
+    ws[da]={t:"n",v:serial,z:dateFormat,s:cellStyle};
+   }else{
+    ws[da]={t:"s",v:"",z:dateFormat,s:cellStyle};
+   }
+  });
+ }
  var wb=X.utils.book_new();wb.Workbook={CalcPr:{calcMode:"auto",fullCalcOnLoad:true,forceFullCalc:true}};X.utils.book_append_sheet(wb,ws,"Summary Absensi");return wb;
 }
 function renderExportPreview(){
