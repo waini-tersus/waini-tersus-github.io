@@ -53,7 +53,8 @@ service cloud.firestore {
    allow delete: if false;
   }
   match /menu_tugas/{taskId}{
-   allow get,list: if superAdminAktif();
+   // Metadata master tugas dibutuhkan dashboard pengguna untuk menampilkan deskripsi tugas yang ditugaskan.
+   allow get,list: if superAdminAktif()||penggunaLoginAktif();
    allow create: if superAdminAktif()&&request.resource.data.keys().hasAll(["nama_tugas","deskripsi","halaman_tujuan","perlu_lingkup_karyawan","aktif","dibuat_oleh","created_at","updated_at"])&&request.resource.data.keys().hasOnly(["nama_tugas","deskripsi","halaman_tujuan","perlu_lingkup_karyawan","aktif","dibuat_oleh","created_at","updated_at"])&&request.resource.data.perlu_lingkup_karyawan is bool&&request.resource.data.nama_tugas is string&&request.resource.data.nama_tugas.size()>0&&request.resource.data.nama_tugas.size()<=90&&request.resource.data.deskripsi is string&&request.resource.data.deskripsi.size()<=700&&request.resource.data.halaman_tujuan is string&&request.resource.data.halaman_tujuan.size()<=100&&request.resource.data.aktif==true&&request.resource.data.dibuat_oleh=="28B03150560"&&request.resource.data.created_at==request.time&&request.resource.data.updated_at==request.time;
    allow update: if superAdminAktif()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(["nama_tugas","deskripsi","halaman_tujuan","perlu_lingkup_karyawan","updated_at","aktif"])&&request.resource.data.perlu_lingkup_karyawan is bool&&request.resource.data.nama_tugas is string&&request.resource.data.nama_tugas.size()>0&&request.resource.data.nama_tugas.size()<=90&&request.resource.data.deskripsi is string&&request.resource.data.deskripsi.size()<=700&&request.resource.data.halaman_tujuan is string&&request.resource.data.halaman_tujuan.size()<=100&&request.resource.data.aktif is bool&&request.resource.data.updated_at==request.time;
    allow delete: if false;
