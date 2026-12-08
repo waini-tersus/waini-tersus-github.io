@@ -216,6 +216,20 @@
     .admin-tab-content b{color:var(--navy)}
     @media(max-width:1050px){.super-admin-menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}\n    @media(max-width:760px){.super-admin-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.admin-entry{min-height:155px!important;padding:13px 8px!important}.admin-entry .module-icon{width:43px;height:43px}.admin-entry b{font-size:12px!important}.admin-entry small{font-size:10px!important}.admin-tabs-panel{padding:12px}.admin-tabs{gap:6px}.admin-tab{padding:9px 10px;font-size:10px}}
   </style>
+<style>
+/* WAINI-TERSUS shared visual refinement — CSS only */
+:root{--wt-red:#c9000b;--wt-navy:#101b36;--wt-line:#ebe8ef;--wt-bg:#f8f6fc}
+body{font-family:Arial,"Segoe UI",sans-serif}
+h1,h2,h3{letter-spacing:-.35px}
+.panel,.card,.content-card,.section-card{border-color:var(--wt-line)}
+button,.btn{transition:background-color .16s,border-color .16s,box-shadow .16s,transform .16s}
+button:hover:not(:disabled),.btn:hover:not(:disabled){box-shadow:0 5px 14px #101b3612}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wt-red);box-shadow:0 0 0 3px #c9000b12}
+table th{background:#fff5f6}
+tbody tr:hover td{background:#fffafb}
+footer,.footer{background:#f1eef5}
+@media(max-width:650px){button,.btn{max-width:100%}}
+</style>
 </head>
 <body>
 <div class="layout">
