@@ -105,6 +105,7 @@ function chooseEmployee(record){
 function renderEmployeeNikResults(){
  const q=$("nik").value.trim(),box=$("employeeResults");
  if(!q){box.hidden=true;box.innerHTML="";return}
+ currentEvaluationId=null;setFormReadOnly(false);["employee","employeeGrade","employeePoh","employeePosition","employeeDepartment","employeeDivision"].forEach(id=>$(id).value="");
  const matches=employeeRecords.filter(r=>String(r.nik).toLowerCase().includes(q.toLowerCase())).slice(0,12);
  if(matches.length===1&&String(matches[0].nik)===q){chooseEmployee(matches[0]);return}
  box.innerHTML="";
