@@ -69,7 +69,7 @@ const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomai
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 const CODES=[["1","Masuk"],["1A","Perjalanan dinas"],["2","Cuti roster / mingguan / tahunan / 13:1"],["3","Sakit dengan surat dokter"],["4","Izin resmi"],["4A","Izin panggilan negara"],["4B","Tidak masuk pada libur nasional sesuai ketentuan roster"],["5","Terlambat / pulang cepat disetujui"],["6","Masuk kerja pada libur nasional"],["7","LWOP"],["9","Mangkir"]];
 const CODE_LABEL=Object.fromEntries(CODES);
-let user=null,nik="",role="",assignments=[],assignment=null,employees=[],period=null,periodId="",dates=[],attendance={},original={},dirty=new Set(),history=[],page=0,activeTab="input",historyLoaded=false;
+let user=null,nik="",role="",assignments=[],assignment=null,employees=[],period=null,periodId="",dates=[],attendance={},original={},recapSavedData={},dirty=new Set(),history=[],page=0,activeTab="input",historyLoaded=false;
 const label=code=>CODE_LABEL[String(code)]||"";
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function message(t,type=""){ $("message").className="notice "+type;$("message").textContent=t}
@@ -80,7 +80,7 @@ function makePeriod(s){const d=localDate(s);if(!d)throw Error("Tanggal acuan bel
 function docId(n){return periodId+"__"+String(n).replace(/[^a-zA-Z0-9_-]/g,"_")}
 function counts(map){const out={};CODES.forEach(x=>out[x[0]]=0);Object.values(map||{}).forEach(v=>{if(Object.hasOwn(out,String(v)))out[String(v)]++});return out}
 function legend(){ $("codeLegend").innerHTML=CODES.map(x=>'<div class="metric"><small>'+esc(x[0])+'</small><span style="font-size:11px;font-weight:700">'+esc(x[1])+'</span></div>').join("")}
-function clearPeriod(){period=null;periodId="";dates=[];attendance={};original={};dirty.clear();employees=[];page=0;$("entryPanel").hidden=true;$("attendanceDate").disabled=true;$("attendanceDate").innerHTML='<option value="">Pilih periode dahulu</option>';$("periodLabel").textContent="Pilih tanggal acuan.";$("scopeCount").textContent="Belum dipilih"}
+function clearPeriod(){period=null;periodId="";dates=[];attendance={};original={};recapSavedData={};dirty.clear();employees=[];page=0;$("entryPanel").hidden=true;$("attendanceDate").disabled=true;$("attendanceDate").innerHTML='<option value="">Pilih periode dahulu</option>';$("periodLabel").textContent="Pilih tanggal acuan.";$("scopeCount").textContent="Belum dipilih"}
 async function loadAssignments(){
  const s=await getDocs(query(collection(db,"penugasan_karyawan"),where("nik","==",nik),where("aktif","==",true)));
  assignments=s.docs.map(d=>({id:d.id,...d.data()})).filter(a=>a.role_tugas===role&&String(a.halaman_tujuan||"").toLowerCase()==="input_absensi.html"&&Array.isArray(a.lingkup_nik)&&a.lingkup_nik.length);
@@ -100,10 +100,10 @@ async function chooseAssignment(id){
 }
 async function openPeriod(){
  if(!assignment)throw Error("Pilih penugasan aktif terlebih dahulu.");
- period=makePeriod($("referenceDate").value);dates=period.dates;periodId=period.start.replaceAll("-","")+"_"+period.end.replaceAll("-","");attendance={};original={};dirty.clear();page=0;
+ period=makePeriod($("referenceDate").value);dates=period.dates;periodId=period.start.replaceAll("-","")+"_"+period.end.replaceAll("-","");attendance={};original={};recapSavedData={};dirty.clear();page=0;
  for(let i=0;i<employees.length;i+=30){
   const part=await Promise.all(employees.slice(i,i+30).map(async e=>{const s=await getDoc(doc(db,"data_absensi",docId(e.nik)));return s.exists()?{nik:e.nik,data:s.data()}:null}));
-  part.filter(Boolean).forEach(x=>{original[x.nik]=x.data;const saved=x.data.tanggal_kode||x.data.kode_harian||{};attendance[x.nik]={};dates.forEach(d=>{const v=saved[d];if(v!==undefined&&v!==null&&v!==""&&Object.hasOwn(CODE_LABEL,String(v)))attendance[x.nik][d]=String(v)})});
+  part.filter(Boolean).forEach(x=>{if(x.data.periode_id!==periodId)return;original[x.nik]=x.data;recapSavedData[x.nik]=x.data;const saved=x.data.tanggal_kode||x.data.kode_harian||{};attendance[x.nik]={};dates.forEach(d=>{const v=saved[d];if(v!==undefined&&v!==null&&v!==""&&Object.hasOwn(CODE_LABEL,String(v)))attendance[x.nik][d]=String(v)})});
  }
  employees.forEach(e=>{if(!attendance[e.nik])attendance[e.nik]={}});
  $("attendanceDate").disabled=false;$("attendanceDate").innerHTML=dates.map(d=>'<option value="'+d+'">'+fmt(d)+'</option>').join("");$("attendanceDate").value=$("referenceDate").value;
@@ -119,12 +119,32 @@ function renderEntry(){
  $("entryRows").innerHTML=view.length?view.map((e,i)=>'<tr><td>'+(start+i+1)+'</td><td>'+esc(e.nik)+'</td><td><strong>'+esc(e.nama)+'</strong></td><td>'+esc(e.departemen||"—")+'</td><td>'+esc(e.shift||"—")+'</td><td><select data-nik="'+esc(e.nik)+'"><option value="">— Pilih kode —</option>'+CODES.map(x=>'<option value="'+esc(x[0])+'" '+(attendance[e.nik]?.[day]===x[0]?"selected":"")+'>'+esc(x[0]+" · "+x[1])+'</option>').join("")+'</select></td></tr>').join(""):'<tr><td colspan="6" class="empty">Tidak ada karyawan sesuai pencarian.</td></tr>';
  $("prevBtn").disabled=page===0;$("nextBtn").disabled=page>=max-1;$("saveState").textContent=dirty.size?dirty.size+" karyawan berubah, belum disimpan":"Tidak ada perubahan yang menunggu disimpan.";
 }
+function recapCodes(e){const data=recapSavedData[e.nik]||{},src=data.tanggal_kode||data.kode_harian||{},out={};dates.forEach(d=>{const v=src[d];if(v!==undefined&&v!==null&&v!==""&&Object.hasOwn(CODE_LABEL,String(v)))out[d]=String(v)});return out}
+async function refreshSavedRecapData(){
+ if(!period||!assignment)throw Error("Periode absensi belum aktif.");
+ const fresh={};
+ for(let i=0;i<employees.length;i+=30){
+  const chunk=employees.slice(i,i+30);
+  const results=await Promise.all(chunk.map(async e=>{
+   const snap=await getDoc(doc(db,"data_absensi",docId(e.nik)));
+   if(!snap.exists())return[e.nik,null];
+   const data=snap.data();
+   if(data.periode_id!==periodId)return[e.nik,null];
+   return[e.nik,data];
+  }));
+  results.forEach(([n,data])=>{fresh[n]=data});
+ }
+ employees.forEach(e=>{fresh[e.nik]=fresh[e.nik]||{}});
+ recapSavedData=fresh;
+ return employees.length;
+}
 function renderRecap(){
  $("exportRecapBtn").disabled=!period||!assignment||!employees.length;
  if(!period||!assignment){$("recapLabel").textContent="Pilih penugasan dan periode pada tab Input Absen terlebih dahulu.";$("recapRows").innerHTML='<tr><td colspan="12" class="empty">Belum ada periode aktif.</td></tr>';["rEmployees","rFilled","rPresent","rAbsent"].forEach(id=>$(id).textContent="0");return}
- $("recapLabel").textContent=(assignment.nama_tugas||"Penugasan")+" · "+fmt(period.start)+" s.d. "+fmt(period.end)+" · "+employees.length+" karyawan dalam lingkup.";
+ const pending=dirty.size;
+ $("recapLabel").textContent=(assignment.nama_tugas||"Penugasan")+" · "+fmt(period.start)+" s.d. "+fmt(period.end)+" · "+employees.length+" karyawan · sumber: data tersimpan di Firestore"+(pending?" · "+pending+" karyawan masih memiliki perubahan belum disimpan":"");
  let filled=0,present=0,absent=0;
- const rows=employees.map(e=>{const c=counts(attendance[e.nik]);const n=Object.values(c).reduce((a,b)=>a+b,0),p=c["1"]+c["1A"]+c["2"]+c["4A"]+c["6"],a=c["7"]+c["9"];filled+=n;present+=p;absent+=a;return '<tr><td>'+esc(e.nik)+'</td><td><strong>'+esc(e.nama)+'</strong></td><td>'+n+'</td><td>'+c["1"]+'</td><td>'+c["1A"]+'</td><td>'+c["2"]+'</td><td>'+c["3"]+'</td><td>'+(c["4"]+c["4A"]+c["4B"])+'</td><td>'+c["5"]+'</td><td>'+c["6"]+'</td><td>'+c["7"]+'</td><td>'+c["9"]+'</td></tr>'});
+ const rows=employees.map(e=>{const c=counts(recapCodes(e));const n=Object.values(c).reduce((a,b)=>a+b,0),p=c["1"]+c["1A"]+c["2"]+c["4A"]+c["6"],a=c["7"]+c["9"];filled+=n;present+=p;absent+=a;return '<tr><td>'+esc(e.nik)+'</td><td><strong>'+esc(e.nama)+'</strong></td><td>'+n+'</td><td>'+c["1"]+'</td><td>'+c["1A"]+'</td><td>'+c["2"]+'</td><td>'+c["3"]+'</td><td>'+(c["4"]+c["4A"]+c["4B"])+'</td><td>'+c["5"]+'</td><td>'+c["6"]+'</td><td>'+c["7"]+'</td><td>'+c["9"]+'</td></tr>'});
  $("rEmployees").textContent=employees.length;$("rFilled").textContent=filled;$("rPresent").textContent=present;$("rAbsent").textContent=absent;$("recapRows").innerHTML=rows.join("")||'<tr><td colspan="12" class="empty">Tidak ada karyawan pada lingkup tugas.</td></tr>';
 }
 let exportMode="",exportSelection="",exportSavedData={};
@@ -175,7 +195,7 @@ async function save(){
     if(old&&before!==after){const row={absensi_id:docId(e.nik),periode_id:periodId,tanggal_absensi:day,nik:e.nik,nama_karyawan:e.nama,kode_sebelumnya:before,kode_baru:after,label_sebelumnya:label(before),label_baru:label(after),diubah_oleh:nik,role_pengubah:role,penugasan_id:assignment.id,menu_id:assignment.menu_id||"",waktu_perubahan:serverTimestamp()};batch.set(doc(collection(db,"riwayat_perubahan_absensi")),row);audit.push(row)}
    });
    await batch.commit();total+=chunk.length;historyCreated+=audit.length;
-   chunk.forEach(e=>{const codes={};dates.forEach(d=>{const v=attendance[e.nik]?.[d];if(v)codes[d]=v});original[e.nik]={...(original[e.nik]||{}),tanggal_kode:codes};dirty.delete(e.nik)});
+   chunk.forEach(e=>{const codes={};dates.forEach(d=>{const v=attendance[e.nik]?.[d];if(v)codes[d]=v});const updated={...(original[e.nik]||{}),periode_id:periodId,tanggal_kode:codes};original[e.nik]=updated;recapSavedData[e.nik]=updated;dirty.delete(e.nik)});
   }
   renderEntry();renderRecap();if(activeTab==="history")await loadHistory();
   message("Absensi tersimpan untuk "+total+" karyawan. "+historyCreated+" perubahan dicatat pada riwayat.","good");
@@ -185,7 +205,7 @@ async function save(){
 function showTab(name){
  activeTab=name;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
  $("inputView").hidden=name!=="input";$("recapView").hidden=name!=="recap";$("historyView").hidden=name!=="history";
- if(name==="recap")renderRecap();if(name==="history"&&!historyLoaded)loadHistory().catch(e=>message("Riwayat tidak dapat dimuat: "+(e.code||e.message),"bad"));
+ if(name==="recap"){renderRecap();refreshSavedRecapData().then(renderRecap).catch(e=>message("Rekap gagal disegarkan dari Firestore: "+(e.code||e.message),"bad"))}if(name==="history"&&!historyLoaded)loadHistory().catch(e=>message("Riwayat tidak dapat dimuat: "+(e.code||e.message),"bad"));
 }
 $("assignment").addEventListener("change",async e=>{try{await chooseAssignment(e.target.value)}catch(x){message("Gagal memuat lingkup penugasan: "+(x.code||x.message),"bad")}});
 $("loadBtn").addEventListener("click",async()=>{const b=$("loadBtn");b.disabled=true;try{await openPeriod()}catch(e){message(e.message||e.code||"Gagal membuka periode","bad")}finally{b.disabled=false}});
@@ -195,7 +215,7 @@ $("entryRows").addEventListener("change",e=>{const s=e.target;if(!s.matches("sel
 $("prevBtn").addEventListener("click",()=>{if(dirty.size){message("Simpan perubahan sebelum berpindah halaman.","bad");return}page=Math.max(0,page-1);renderEntry()});
 $("nextBtn").addEventListener("click",()=>{if(dirty.size){message("Simpan perubahan sebelum berpindah halaman.","bad");return}page++;renderEntry()});
 $("saveBtn").addEventListener("click",()=>save().catch(()=>{}));
-$("refreshRecapBtn").addEventListener("click",renderRecap);
+$("refreshRecapBtn").addEventListener("click",async()=>{const b=$("refreshRecapBtn");b.disabled=true;b.textContent="MEMUAT…";try{await refreshSavedRecapData();renderRecap();message("Rekap diperbarui dari data absensi tersimpan di Firestore.","good")}catch(e){message("Gagal memperbarui rekap: "+(e.code||e.message),"bad")}finally{b.disabled=false;b.textContent="PERBARUI"}});
 $("exportRecapBtn").addEventListener("click",()=>{try{openExport()}catch(e){message("Ekspor gagal: "+(e.message||e),"bad")}});
 document.querySelectorAll("[data-export-mode]").forEach(b=>b.addEventListener("click",()=>setExportMode(b.dataset.exportMode)));
 $("exportFilterSelect").addEventListener("change",e=>{exportSelection=e.target.value;$("previewExportBtn").disabled=!exportSelection;$("exportPreview").hidden=true;$("exportActions").hidden=true});
