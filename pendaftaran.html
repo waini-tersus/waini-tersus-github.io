@@ -13,6 +13,20 @@ main{width:min(100% - 28px,560px);margin:28px auto;flex:1}.back{border:1px solid
 .card{margin-top:17px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 22px #17213b0d;overflow:hidden}.head{padding:22px 22px 17px;border-bottom:1px solid #f2e8e9}.eyebrow{font-size:10px;letter-spacing:1px;font-weight:900;color:var(--red);text-transform:uppercase}.head h1{font-size:25px;color:var(--navy);margin:7px 0}.head p{font-size:12px;line-height:1.6;color:var(--muted);margin:0}.body{padding:22px}.field{margin-bottom:16px}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:7px;color:#485368}.field input{width:100%;height:48px;border:1px solid #dfe3e9;border-radius:11px;padding:0 13px;font-size:15px;outline:none}.field input:focus{border-color:var(--red);box-shadow:0 0 0 3px #c9000b12}.password-wrap{position:relative}.password-wrap input{padding-right:54px}.toggle-password{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:40px;height:38px;border:0;border-radius:9px;background:transparent;color:#687386;display:grid;place-items:center;cursor:pointer}.toggle-password:hover{background:#f5f5f7;color:var(--red)}.toggle-password svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.hint{font-size:10px;color:var(--muted);line-height:1.6;margin-top:6px}.submit{width:100%;height:49px;border:0;border-radius:28px;background:var(--red);color:white;font-size:14px;font-weight:900;cursor:pointer}.submit:disabled{opacity:.6;cursor:wait}.message{display:none;margin-top:14px;padding:12px;border-radius:10px;font-size:12px;line-height:1.6}.message.show{display:block}.message.error{background:#fff0f0;color:#a40008;border:1px solid #ffd4d6}.message.info{background:#eef5ff;color:#244d7b;border:1px solid #d8e7fa}.notice{padding:13px 14px;background:#fff8e9;border:1px solid #f4dfb5;border-radius:11px;color:#77551b;font-size:11px;line-height:1.65;margin-bottom:18px}.footer{text-align:center;padding:17px;background:#f1eef5;color:#6b7280;font-size:10px}.footer b{color:var(--red);font-style:italic}
 @media(max-width:420px){main{margin:18px auto}.head,.body{padding:17px}.head h1{font-size:22px}}
 </style>
+<style>
+/* WAINI-TERSUS shared visual refinement — CSS only */
+:root{--wt-red:#c9000b;--wt-navy:#101b36;--wt-line:#ebe8ef;--wt-bg:#f8f6fc}
+body{font-family:Arial,"Segoe UI",sans-serif}
+h1,h2,h3{letter-spacing:-.35px}
+.panel,.card,.content-card,.section-card{border-color:var(--wt-line)}
+button,.btn{transition:background-color .16s,border-color .16s,box-shadow .16s,transform .16s}
+button:hover:not(:disabled),.btn:hover:not(:disabled){box-shadow:0 5px 14px #101b3612}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wt-red);box-shadow:0 0 0 3px #c9000b12}
+table th{background:#fff5f6}
+tbody tr:hover td{background:#fffafb}
+footer,.footer{background:#f1eef5}
+@media(max-width:650px){button,.btn{max-width:100%}}
+</style>
 </head>
 <body><div class="page">
 <header class="top"><div class="mark">WT</div><div><b>WAINI-TERSUS</b><small>Wadah Informasi Internal · Terminal Khusus</small></div></header>
