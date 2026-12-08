@@ -297,8 +297,8 @@ function showExcelPreview(){
  if(!table||!table.querySelector("tbody tr")){$("rekapCount").textContent="Tidak ada data rekap untuk dipreview.";return}
  const report=buildRekapExcelHtml(table);
  $("excelPreviewContent").innerHTML=report.slice(report.indexOf("<body>")+6,report.indexOf("</body>"));
- const styleMatch=report.match(/<style>([\\s\\S]*?)<\\/style>/);
- if(styleMatch){const previewStyle=document.createElement("style");previewStyle.textContent=styleMatch[1];$("excelPreviewContent").prepend(previewStyle)}
+ const styleStart=report.indexOf("<style>"),styleEnd=report.indexOf("</style>");const styleText=styleStart>=0&&styleEnd>styleStart?report.slice(styleStart+7,styleEnd):"";
+ if(styleText){const previewStyle=document.createElement("style");previewStyle.textContent=styleText;$("excelPreviewContent").prepend(previewStyle)}
  $("excelPreviewInfo").textContent=table.querySelectorAll("tbody tr").length+" baris pada preview.";
  $("excelPreviewModal").hidden=false;
 }
