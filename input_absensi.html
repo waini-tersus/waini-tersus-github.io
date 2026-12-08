@@ -250,6 +250,7 @@ function makeTemplateWorkbook(model){
   formula(65,"G"+rr);formula(66,"$C$5");
   formula(71,"IF(BM"+rr+"=\"\",0,IF(AND(BP"+rr+"=0,OR(BR"+rr+"<3)),0,IF(BL"+rr+"=100%,242000,0)))");formula(72,"IF(OR(BL"+rr+"<100%,AND(BP"+rr+"=0,OR(BR"+rr+"<3))),0%,100%)");formula(73,"ROUND(BT"+rr+"*BS"+rr+",-2)");formula(75,"BU"+rr+"+BV"+rr);
  }
+ for(var dr=18;dr<model.footer;dr++){[7,65,66].forEach(function(dc){var da=X.utils.encode_cell({r:dr-1,c:dc-1});if(ws[da])ws[da].z="dd-mm-yyyy";});}
  var wb=X.utils.book_new();wb.Workbook={CalcPr:{calcMode:"auto",fullCalcOnLoad:true,forceFullCalc:true}};X.utils.book_append_sheet(wb,ws,"Summary Absensi");return wb;
 }
 function renderExportPreview(){
