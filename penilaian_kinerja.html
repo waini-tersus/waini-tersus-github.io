@@ -323,7 +323,7 @@ function showExcelPreview(){
  const table=$("rekapTable").querySelector("table");
  if(!table||!table.querySelector("tbody tr")){$("rekapCount").textContent="Tidak ada data rekap untuk dipreview.";return}
  const report=buildRekapExcelHtml(table);
- const bodyMatch=report.match(/<body[^>]*>([\\s\\S]*?)<\\/body>/i);
+ const bodyMatch=report.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
  $("excelPreviewContent").innerHTML=bodyMatch?bodyMatch[1]:report;
  const styleStart=report.indexOf("<style>"),styleEnd=report.indexOf("</style>");const styleText=styleStart>=0&&styleEnd>styleStart?report.slice(styleStart+7,styleEnd):"";
  if(styleText){const previewStyle=document.createElement("style");previewStyle.textContent=styleText;$("excelPreviewContent").prepend(previewStyle)}
