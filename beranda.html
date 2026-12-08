@@ -419,6 +419,14 @@ onAuthStateChanged(auth,async user=>{
     });
   }
 
+  // Monitoring & Evaluasi hanya untuk Leader (Atasan) dan Super Admin.
+  document.querySelectorAll(".menu-group").forEach(group=>{
+    const heading=group.querySelector(".group-title");
+    if(heading&&heading.textContent.trim()==="Monitoring & Evaluasi"){
+      group.hidden=!["leader","super_admin"].includes(role);
+    }
+  });
+
   // PEMBATASAN TAMPILAN DASHBOARD BERDASARKAN PERAN AKTIF
   if(role==="karyawan"){
     document.querySelectorAll(".menu-group").forEach(group=>{
