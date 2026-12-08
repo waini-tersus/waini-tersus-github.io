@@ -250,7 +250,14 @@ function makeTemplateWorkbook(model){
   formula(65,"G"+rr);formula(66,"$C$5");
   formula(71,"IF(BM"+rr+"=\"\",0,IF(AND(BP"+rr+"=0,OR(BR"+rr+"<3)),0,IF(BL"+rr+"=100%,242000,0)))");formula(72,"IF(OR(BL"+rr+"<100%,AND(BP"+rr+"=0,OR(BR"+rr+"<3))),0%,100%)");formula(73,"ROUND(BT"+rr+"*BS"+rr+",-2)");formula(75,"BU"+rr+"+BV"+rr);
  }
- for(var dr=18;dr<model.footer;dr++){[7,65,66].forEach(function(dc){var da=X.utils.encode_cell({r:dr-1,c:dc-1});if(ws[da]){ws[da].z="dd-mm-yyyy";ws[da].s=Object.assign({},ws[da].s||{},{numFmt:"dd-mm-yyyy"});}});}
+ function excelSerialDate(d){return(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/86400000}
+  for(var dr=18;dr<model.footer;dr++){
+   var joinedDate=excelDate(model.rows[dr-18].employee.TMK),cutoffDate=localDate(exportPeriod.end);
+   [[7,joinedDate],[65,joinedDate],[66,cutoffDate]].forEach(function(pair){
+    var dc=pair[0],dateValue=pair[1],da=X.utils.encode_cell({r:dr-1,c:dc-1}),oldCell=ws[da]||{};
+    ws[da]=dateValue?{t:"n",v:excelSerialDate(dateValue),s:Object.assign({},oldCell.s||{},{numFmt:"dd-mm-yyyy"})}:{t:"s",v:"",s:Object.assign({},oldCell.s||{},{numFmt:"dd-mm-yyyy"})};
+   });
+  }
  var wb=X.utils.book_new();wb.Workbook={CalcPr:{calcMode:"auto",fullCalcOnLoad:true,forceFullCalc:true}};X.utils.book_append_sheet(wb,ws,"Summary Absensi");return wb;
 }
 function renderExportPreview(){
