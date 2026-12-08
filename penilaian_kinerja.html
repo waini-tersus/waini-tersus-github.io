@@ -288,8 +288,8 @@ function buildRekapExcelHtml(table){
  const division=$("filterDivision").selectedOptions[0]?.textContent||"Semua Divisi",department=$("filterDepartment").selectedOptions[0]?.textContent||"Semua Departemen",grade=$("filterGrade").selectedOptions[0]?.textContent||"Semua Grade";
  const monthNames=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
  let periodLabel="Semua Periode";
- if(/^\\d{4}$/.test(year)){
-  if(/^\\d{2}$/.test(monthValue)&&Number(monthValue)>=1&&Number(monthValue)<=12){
+ if(year.length===4&&Number.isInteger(Number(year))){
+  if(monthValue.length===2&&Number.isInteger(Number(monthValue))&&Number(monthValue)>=1&&Number(monthValue)<=12){
    const m=Number(monthValue),lastDay=new Date(Number(year),m,0).getDate();
    periodLabel="1 "+monthNames[m-1]+" "+year+" s.d. "+lastDay+" "+monthNames[m-1]+" "+year;
   }else{
