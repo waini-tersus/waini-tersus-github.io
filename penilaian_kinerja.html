@@ -311,7 +311,7 @@ function buildRekapExcelHtml(table){
  const periodRow=addMergedRow('<b style="font-size:10pt">PERIODE : '+escapeHtml(periodLabel)+'</b>',{extraStyle:"padding-top:5px;padding-bottom:8px;"});
  const tableTitleRow=addMergedRow('<b style="font-size:11pt">REKAP NILAI KINERJA</b>',{extraStyle:"padding-top:8px;padding-bottom:8px;"});
  const thead=clone.querySelector("thead");
- thead.parentNode.insertBefore(titleRow,thead);thead.parentNode.insertBefore(subtitleRow,thead);thead.parentNode.insertBefore(periodRow,thead);thead.parentNode.insertBefore(tableTitleRow,thead);
+ thead.insertBefore(titleRow,thead.firstChild);thead.insertBefore(subtitleRow,thead.firstChild);thead.insertBefore(periodRow,thead.firstChild);thead.insertBefore(tableTitleRow,thead.firstChild);
  Array.from(clone.querySelectorAll("th")).forEach(th=>{th.setAttribute("bgcolor","#C9000B");th.style.cssText="background-color:#C9000B;color:#FFFFFF;font-family:Arial,sans-serif;font-size:8pt;font-weight:bold;text-align:center;vertical-align:middle;border:1px solid #A90009;padding:7px 4px;white-space:normal;"});
  Array.from(clone.querySelectorAll("tbody tr")).forEach((tr,ri)=>{Array.from(tr.cells).forEach((td,ci)=>{td.setAttribute("bgcolor",ri%2?"#FFF3F4":"#FFFFFF");td.style.cssText="background-color:"+(ri%2?"#FFF3F4":"#FFFFFF")+";color:#263247;font-family:Arial,sans-serif;font-size:8pt;border:1px solid #D6BFC1;padding:6px 4px;vertical-align:top;text-align:"+(ci===2||ci===3||ci===4||td.classList.contains("rekap-keterangan")?"left":"center")+";white-space:normal;word-wrap:break-word;";if(ci===1)td.style.msoNumberFormat="\\@";if(td.classList.contains("rekap-keterangan"))td.style.width="230px"})});
  const foot=document.createElement("tfoot"),footRow=addMergedRow('<span style="font-size:8pt;color:#687386">Dicetak '+escapeHtml(generated)+'</span>',{extraStyle:"border-top:2px solid #C9000B;padding-top:9px;padding-bottom:5px;"});
@@ -322,7 +322,8 @@ function showExcelPreview(){
  const table=$("rekapTable").querySelector("table");
  if(!table||!table.querySelector("tbody tr")){$("rekapCount").textContent="Tidak ada data rekap untuk dipreview.";return}
  const report=buildRekapExcelHtml(table);
- $("excelPreviewContent").innerHTML=report.slice(report.indexOf("<body>")+6,report.indexOf("</body>"));
+ const bodyMatch=report.match(/<body[^>]*>([\\s\\S]*?)<\\/body>/i);
+ $("excelPreviewContent").innerHTML=bodyMatch?bodyMatch[1]:report;
  const styleStart=report.indexOf("<style>"),styleEnd=report.indexOf("</style>");const styleText=styleStart>=0&&styleEnd>styleStart?report.slice(styleStart+7,styleEnd):"";
  if(styleText){const previewStyle=document.createElement("style");previewStyle.textContent=styleText;$("excelPreviewContent").prepend(previewStyle)}
  $("excelPreviewInfo").textContent=table.querySelectorAll("tbody tr").length+" baris pada preview.";
