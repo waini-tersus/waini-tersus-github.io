@@ -253,7 +253,7 @@ function renderRekap(){
  rows.forEach(r=>{const d=r.data;if(!byEmployee.has(d.nik))byEmployee.set(d.nik,{d,months:{}});byEmployee.get(d.nik).months[d.period]=d});
  const monthKeys=year?(month?[year+"-"+month]:["01","02","03","04","05","06","07","08","09","10","11","12"].map(m=>year+"-"+m)):[...new Set(rows.map(r=>r.data.period).filter(Boolean))].sort();
  const dateLabel=value=>{if(!value)return "";const v=String(value);const m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"/"+m[2]+"/"+m[1]:v};
- let html='<table class="data-table rekap-sheet"><thead><tr><th rowspan="2">No.</th><th rowspan="2">NIK</th><th rowspan="2">Nama</th><th rowspan="2">Divisi</th><th rowspan="2">Departemen</th><th rowspan="2">Grade</th><th rowspan="2">Jabatan</th><th rowspan="2">Date of Joint / TMK</th>'+monthKeys.map(m=>'<th colspan="2">'+(year?monthNames[Number(m.slice(5,7))-1]+" "+year:escapeHtml(m))+'</th>').join("")+'<th rowspan="2">AVERAGE</th><th rowspan="2">HURUF</th><th rowspan="2">STATUS KPI</th><th rowspan="2">STATUS KARYAWAN</th></tr><tr>'+monthKeys.map(()=>'<th>Nilai</th><th>Huruf</th>').join("")+'</tr></thead><tbody>';
+ let html='<table class="data-table rekap-sheet"><thead><tr><th rowspan="2">No.</th><th rowspan="2">NIK</th><th rowspan="2">Nama</th><th rowspan="2">Divisi</th><th rowspan="2">Departemen</th><th rowspan="2">Grade</th><th rowspan="2">Jabatan</th><th rowspan="2">Date of Joint / TMK</th>'+monthKeys.map(m=>'<th colspan="2">'+(year?monthNames[Number(m.slice(5,7))-1]+" "+year:escapeHtml(m))+'</th>').join("")+'<th rowspan="2">AVERAGE</th><th rowspan="2">HURUF</th><th rowspan="2">STATUS KPI</th><th rowspan="2">STATUS KARYAWAN</th><th rowspan="2">KETERANGAN</th></tr><tr>'+monthKeys.map(()=>'<th>Nilai</th><th>Huruf</th>').join("")+'</tr></thead><tbody>';
  let n=0;
  byEmployee.forEach(({d,months})=>{
   const emp=employeeRecords.find(x=>x.nik===d.nik)?.data||{};
@@ -264,7 +264,8 @@ function renderRekap(){
   const employeeStatus=String(d.status||emp.status_karyawan||"").toLowerCase()==="resign"?"Resign":(d.status||emp.status_karyawan?"Aktif":"—");
   html+='<tr><td>'+ ++n+'</td><td>'+escapeHtml(d.nik||"")+'</td><td>'+escapeHtml(d.nama||"")+'</td><td>'+escapeHtml(d.divisi||"")+'</td><td>'+escapeHtml(d.departemen||"")+'</td><td>'+escapeHtml(d.grade||"")+'</td><td>'+escapeHtml(d.jabatan||"")+'</td><td>'+escapeHtml(dateLabel(tmk))+'</td>';
   html+=monthKeys.map(m=>{const item=months[m];return item?'<td>'+escapeHtml(String(item.total??""))+'</td><td>'+escapeHtml(item.gradeResult||"—")+'</td>':'<td>—</td><td>—</td>'}).join("");
-  html+='<td>'+(avg===null?"—":avg.toFixed(2).replace(".",","))+'</td><td>'+letter+'</td><td>'+escapeHtml(d.statusKpi||"")+'</td><td>'+escapeHtml(employeeStatus)+'</td></tr>';
+  const keterangan=monthKeys.flatMap(m=>{const item=months[m];if(!item)return[];const reasons=(item.events||[]).filter(e=>e&&e.checked&&String(e.reason||"").trim()).map(e=>String(e.reason).trim());return reasons.length?['<b>'+escapeHtml(monthNames[Number(m.slice(5,7))-1]||m)+'</b>: '+reasons.map(escapeHtml).join('; ')]:[]}).join('<br>');
+  html+='<td>'+(avg===null?"—":avg.toFixed(2).replace(".",","))+'</td><td>'+letter+'</td><td>'+escapeHtml(d.statusKpi||"")+'</td><td>'+escapeHtml(employeeStatus)+'</td><td class="rekap-keterangan">'+(keterangan||"—")+'</td></tr>';
  });
  if(!n)html+='<tr><td colspan="'+(12+monthKeys.length*2)+'">Tidak ada data untuk filter ini.</td></tr>';
  html+='</tbody></table>';
@@ -273,7 +274,7 @@ function renderRekap(){
 }
 function buildRekapExcelHtml(table){
  const year=$("filterYear").value||"semua-tahun",month=$("filterMonth").selectedOptions[0]?.textContent||"Semua Bulan";
- const style='<style>table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:10pt}th,td{border:1px solid #555;padding:5px;text-align:center}th{background:#e9edf3;font-weight:bold}td:nth-child(3),td:nth-child(7){text-align:left}</style>';
+ const style='<style>table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:10pt}th,td{border:1px solid #555;padding:5px;text-align:center}th{background:#e9edf3;font-weight:bold}td:nth-child(3),td:nth-child(7),td.rekap-keterangan{text-align:left;white-space:normal;min-width:180px;vertical-align:top}th:last-child{min-width:180px}</style>';
  return '<!doctype html><html><head><meta charset="utf-8">'+style+'</head><body><h2>Penilaian Kinerja Bulanan - WAINI-TERSUS</h2><p>Tahun: '+escapeHtml(year)+' · Bulan: '+escapeHtml(month)+'</p>'+table.outerHTML+'</body></html>';
 }
 function showExcelPreview(){
