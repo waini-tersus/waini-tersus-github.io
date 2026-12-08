@@ -194,7 +194,7 @@ function buildTemplateExport(){
  put(15,71,"Bonus Kehadiran Pribadi");put(15,74,"Bonus Kehadiran Team");put(15,75,"Total Bonus Kehadiran");
  ["Hari kerja","Masuk Kerja","Potongan Absensi","Insentif Tanggal Merah"].forEach(function(v,i){put(16,57+i,v)});
  put(16,65,"TMK");put(16,66,"Cut-Off Date");put(16,68,"Tahun");put(16,70,"Bulan");put(16,71,"Amount");put(16,72,"%");put(16,73,"Total");
- if(isMonthly)exportDates.forEach(function(d,i){var dt=localDate(d);put(16,12+i,dt.getDate());put(17,12+i,dt.toLocaleDateString("id-ID",{weekday:"short"}))});
+ if(isMonthly)exportDates.forEach(function(d,i){var dt=localDate(d);put(16,12+i,dt.getDate());put(17,12+i,dt.toLocaleDateString("id-ID",{weekday:"short"}))});else put(14,12,"DETAIL ABSENSI HARIAN");
  rows.forEach(function(item,i){
   var e=item.employee,c=Object.fromEntries(EXPORT_CODES.map(function(code){return[code,0]})),r=18+i,joined=excelDate(e.TMK),cut=localDate(exportPeriod.end),ten=tenureYM(joined,cut),yr=ten.years,mo=ten.months,wd=exportDates.length,p=item.codes?Object.values(item.codes).filter(function(v){return ["1","1A","2","4A","6"].includes(String(v))}).length:0,pct=wd?p/wd:0,personal=(pct===1&&(yr>0||mo>=3))?242000:0;Object.values(item.codes||{}).forEach(function(code){if(Object.hasOwn(c,String(code)))c[String(code)]++});
   [i+1,e.nik,e.nama,e.divisi,e.departemen,e.jabatan,joined,e.POH,e.sistem_cuti,e.description||e.deskripsi||""].forEach(function(v,j){put(r,j+1,v)});
@@ -208,7 +208,7 @@ function buildTemplateExport(){
  var divs=[...new Set(rows.map(function(x){return x.employee.divisi||"Tidak diisi"}))].sort();divs.forEach(function(d,i){if(i<4){put(footer+2+i,2,d);put(footer+2+i,3,rows.filter(function(x){return x.employee.divisi===d&&(x.employee.status_karyawan||"aktif")==="aktif"}).length)}});
  var merges=["A1:H1","A2:H2","J1:Q1","A3:B3","C3:H3","A4:B4","C4:H4","A5:B5","C5:D5","A14:A17","B14:B17","C14:C17","D14:D17","E14:E17","F14:F17","G14:G17","H14:H17","I14:I17","J14:J17","AR15:BC15","BE14:BH15","BJ14:BW14","BJ15:BJ16","BK15:BK16","BL15:BL16","BM15:BR15","BS15:BU15","BV15:BV16","BW15:BW16"];
   for(var k=0;k<11;k++)merges.push("K"+(k+2)+":Q"+(k+2));
-  months.forEach(function(m){var a=12+m.start,b=12+m.end;merges.push(window.XLSX.utils.encode_range({s:{r:13,c:a-1},e:{r:14,c:b-1}}))});
+  if(isMonthly)months.forEach(function(m){var a=12+m.start,b=12+m.end;merges.push(window.XLSX.utils.encode_range({s:{r:13,c:a-1},e:{r:14,c:b-1}}))});else merges.push("L14:AP16");
   for(var z=0;z<10;z++)merges.push(window.XLSX.utils.encode_range({s:{r:13,c:z},e:{r:16,c:z}}));
   return{grid:grid,rows:rows,merges:merges,footer:footer,isMonthly:isMonthly};
 }
@@ -231,6 +231,7 @@ function makeTemplateWorkbook(model){
   else if(r>=14&&r<=15&&c>=12&&c<=42)cell.s=st(teal,white,true,"center",9);
   else if(r>=14&&r<=16&&c>=44&&c<=54)cell.s=st(gold,navy,true,"center",8);
   else if(r>=14&&r<=16&&c>=57&&c<=77)cell.s=st(navy,white,true,"center",8);
+  else if(r>=18&&r<model.footer&&!model.isMonthly&&c>=12&&c<=42){cell.s=st("17213B","17213B",false,"center",8)}
   else if(r>=18&&r<model.footer){cell.s=st((r%2)?"FFFFFF":"F5F8FC",ink,false,(c>=3&&c<=6)?"left":"center",8)}
   else cell.s=st("EAF0F6",navy,r===model.footer,"left",8);
   if(r>=18&&r<model.footer&&(c===7||c===65||c===66))cell.z="dd-mmm-yyyy";
@@ -252,8 +253,9 @@ function renderExportPreview(){
  if(!window.XLSX)throw Error("Komponen Excel belum termuat. Periksa koneksi internet.");
  var X=window.XLSX,model=buildTemplateExport(),hiddenCols=[66,68],previewGrid=model.grid.map(function(row){return row.filter(function(_,i){return hiddenCols.indexOf(i)<0})}),previewSheet=X.utils.aoa_to_sheet(previewGrid);
  previewSheet["!merges"]=model.merges.map(function(ref){var rg=X.utils.decode_range(ref),removedBefore=function(c){return hiddenCols.filter(function(h){return h<c}).length};rg.s.c-=removedBefore(rg.s.c);rg.e.c-=removedBefore(rg.e.c);return rg});
- var html=X.utils.sheet_to_html(previewSheet,{id:"templatePreviewTable"});
+ var html=X.utils.sheet_to_html(previewSheet,{id:"templatePreviewTable"}),blackPreviewCss="";if(!model.isMonthly)for(var br=18;br<model.footer;br++)for(var bc=12;bc<=42;bc++)blackPreviewCss+="#sjs-"+X.utils.encode_cell({r:br-1,c:bc-1})+", ";
  $("exportPreview").innerHTML='<style>#templatePreviewTable{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:980px;font-size:9px}#templatePreviewTable td{border:1px solid #b8c3d1;padding:3px 4px;text-align:center;vertical-align:middle;white-space:nowrap;color:#202b3d}#templatePreviewTable tr:first-child td{background:#17213b;color:#fff;font-weight:900}#templatePreviewTable tr:nth-child(2) td{background:#167c80;color:#fff;font-weight:800}#templatePreviewTable tr:nth-child(n+14):nth-child(-n+17) td{background:#17213b;color:#fff;font-weight:800}#sjs-L14,#sjs-AG14{background:#167c80!important;color:#fff!important}#sjs-AR15{background:#d5a43b!important;color:#17213b!important}#templatePreviewTable tr:nth-child(n+18) td{background:#fff;color:#202b3d;font-weight:400}#templatePreviewTable tr:nth-child(even):nth-child(n+18) td{background:#f5f8fc}#templatePreviewTable tr:nth-child(16) td{background:#dce8f4;color:#17213b;font-weight:800}</style><div class="preview-tools"><button type="button" id="previewZoomOut">−</button><span class="preview-zoom-label" id="previewZoomLabel">100%</span><button type="button" id="previewZoomIn">+</button><button type="button" id="previewZoomReset">RESET</button><span class="hint">Cubit dua jari untuk zoom · geser satu jari untuk berpindah</span></div><div class="preview-viewport" id="previewViewport"><div class="preview-canvas" id="previewCanvas"><div class="preview-sheet" style="width:max-content;background:#fff;border:1px solid #b8c3d1">'+html+'</div></div></div>';
+ if(blackPreviewCss)$("exportPreview").querySelector("style").textContent+=blackPreviewCss.slice(0,-2)+"{background:#17213b!important;color:#17213b!important;border-color:#17213b!important}";
  $("exportPreview").hidden=false;setupPreviewPanZoom();$("exportActions").hidden=false;$("exportStatus").textContent="Preview template siap · "+model.rows.length+" karyawan · kolom BO dan BQ disembunyikan · rekap AR:BC mengikuti kode header baris 16.";
 }
 function downloadExport(){
