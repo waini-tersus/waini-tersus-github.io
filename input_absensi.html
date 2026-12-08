@@ -245,11 +245,11 @@ function makeTemplateWorkbook(model){
   formula(65,"G"+rr);formula(66,"$C$5");formula(67,"DAYS360(BM"+rr+",BN"+rr+",TRUE)");formula(68,"FLOOR(BO"+rr+"/360,1)");formula(69,"MOD(BO"+rr+",360)/30");formula(70,"FLOOR(BQ"+rr+",1)");
   formula(71,"IF(AND(BP"+rr+"=0,OR(BR"+rr+"<3)),0,IF(BL"+rr+"=100%,242000,0))");formula(72,"IF(OR(BL"+rr+"<100%,AND(BP"+rr+"=0,OR(BR"+rr+"<3))),0%,100%)");formula(73,"ROUND(BT"+rr+"*BS"+rr+",-2)");formula(75,"BU"+rr+"+BV"+rr);
  }
- var wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"Summary Absensi");return wb;
+ var wb=X.utils.book_new();wb.Workbook={CalcPr:{calcMode:"auto",fullCalcOnLoad:true,forceFullCalc:true}};X.utils.book_append_sheet(wb,ws,"Summary Absensi");return wb;
 }
 function renderExportPreview(){
  if(!window.XLSX)throw Error("Komponen Excel belum termuat. Periksa koneksi internet.");
- var model=buildTemplateExport(),wb=makeTemplateWorkbook(model),html=window.XLSX.utils.sheet_to_html(wb.Sheets["Summary Absensi"],{id:"templatePreviewTable"});
+ var model=buildTemplateExport(),previewSheet=window.XLSX.utils.aoa_to_sheet(model.grid);previewSheet["!merges"]=model.merges.map(function(x){return window.XLSX.utils.decode_range(x)});var html=window.XLSX.utils.sheet_to_html(previewSheet,{id:"templatePreviewTable"});
  $("exportPreview").innerHTML='<div class="preview-tools"><button type="button" id="previewZoomOut">−</button><span class="preview-zoom-label" id="previewZoomLabel">100%</span><button type="button" id="previewZoomIn">+</button><button type="button" id="previewZoomReset">RESET</button><span class="hint">Cubit dua jari untuk zoom · geser satu jari untuk berpindah</span></div><div class="preview-viewport" id="previewViewport"><div class="preview-canvas" id="previewCanvas"><div class="preview-sheet" style="width:max-content;background:#fff;border:1px solid #b8c3d1">'+html+'</div></div></div>';
  $("exportPreview").hidden=false;setupPreviewPanZoom();$("exportActions").hidden=false;$("exportStatus").textContent="Preview template siap · "+model.rows.length+" karyawan · rekap AR:BC mengikuti kode header baris 16.";
 }
