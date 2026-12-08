@@ -121,6 +121,15 @@ service cloud.firestore {
    allow create: if aksesAbsensiAktif()&&request.resource.data.keys().hasAll(["absensi_id","periode_id","tanggal_absensi","nik","nama_karyawan","kode_sebelumnya","label_sebelumnya","kode_baru","label_baru","diubah_oleh","role_pengubah","penugasan_id","menu_id","waktu_perubahan"])&&request.resource.data.keys().hasOnly(["absensi_id","periode_id","tanggal_absensi","nik","nama_karyawan","kode_sebelumnya","label_sebelumnya","kode_baru","label_baru","diubah_oleh","role_pengubah","penugasan_id","menu_id","waktu_perubahan"])&&request.resource.data.absensi_id is string&&request.resource.data.periode_id is string&&request.resource.data.tanggal_absensi is string&&request.resource.data.nik is string&&nikDalamLingkupAbsensi(request.resource.data.nik)&&request.resource.data.nama_karyawan is string&&request.resource.data.kode_sebelumnya is string&&request.resource.data.label_sebelumnya is string&&request.resource.data.kode_baru is string&&request.resource.data.label_baru is string&&request.resource.data.diubah_oleh==get(/databases/$(database)/documents/akses_absensi/$(request.auth.uid)).data.nik&&request.resource.data.role_pengubah==get(/databases/$(database)/documents/akses_absensi/$(request.auth.uid)).data.role_tugas&&request.resource.data.penugasan_id==get(/databases/$(database)/documents/akses_absensi/$(request.auth.uid)).data.penugasan_id&&request.resource.data.menu_id==get(/databases/$(database)/documents/akses_absensi/$(request.auth.uid)).data.menu_id&&request.resource.data.waktu_perubahan==request.time&&existsAfter(/databases/$(database)/documents/data_absensi/$(request.resource.data.absensi_id))&&getAfter(/databases/$(database)/documents/data_absensi/$(request.resource.data.absensi_id)).data.nik==request.resource.data.nik&&getAfter(/databases/$(database)/documents/data_absensi/$(request.resource.data.absensi_id)).data.periode_id==request.resource.data.periode_id;
    allow update,delete: if false;
   }
+  match /penilaian_kinerja/{id}{
+   allow get,list: if superAdminAktif();
+   allow create,update: if superAdminAktif()
+    &&request.resource.data.nik is string
+    &&request.resource.data.period is string
+    &&request.resource.data.assessorNik is string
+    &&id==request.resource.data.nik+"_"+request.resource.data.period;
+   allow delete: if false;
+  }
   match /{document=**}{allow read,write: if false;}
  }
 }
