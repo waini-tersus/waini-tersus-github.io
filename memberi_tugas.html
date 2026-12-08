@@ -11,6 +11,20 @@
 @media(max-width:650px){.topbar{min-height:60px;padding:10px 12px}.mark{width:34px;height:34px}.brand b{font-size:12px}.brand small{font-size:9px}.account{gap:6px}.account .btn{padding:8px 10px;font-size:9px}main{padding:15px 12px 22px}.heading{margin-bottom:14px}.intro{font-size:11px}.panel-head{padding:13px}.panel-body{padding:13px}.task-grid{grid-template-columns:1fr}.task-grid>.btn{width:100%}.search-row{grid-template-columns:1fr}.search-row>.btn{width:100%}.candidate{grid-template-columns:minmax(0,1fr) 112px;gap:8px}.candidate .btn{grid-column:1/-1;width:100%}.candidate select{font-size:10px}.toolbar input{max-width:none;flex:1;min-width:100%}}
 @media(max-width:380px){.candidate{grid-template-columns:1fr}.candidate select{width:100%}}
 .task-tabs{display:flex;gap:8px;overflow-x:auto;padding:0 0 12px;margin:0 0 18px;border-bottom:1px solid #eadde0}.task-tabs a{white-space:nowrap;border:1px solid #efdadd;background:#fff;color:#596579;border-radius:11px;padding:11px 15px;font-size:10px;font-weight:850;text-decoration:none}.task-tabs a.active{background:#c9000b;border-color:#c9000b;color:#fff}@media(max-width:650px){.task-tabs{gap:6px;margin-bottom:13px}.task-tabs a{padding:10px 11px;font-size:9px}}.selected-recipient-list{display:grid;gap:9px}.selected-recipient{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;align-items:center;gap:9px;padding:11px;border:1px solid #ece8ec;border-radius:11px;background:#fff}.selected-recipient strong{display:block;font-size:12px;color:var(--navy)}.selected-recipient small{display:block;font-size:10px;color:var(--muted);margin-top:3px}.selected-recipient select{height:36px;font-size:10px}.scope-edit-btn{border:1px solid #e6bfc2;background:#fff;color:var(--red);border-radius:8px;padding:8px 10px;font-size:9px;font-weight:850;cursor:pointer;white-space:nowrap}.scope-edit-btn.active{background:#fff0f1;border-color:var(--red)}.candidate{grid-template-columns:24px minmax(0,1fr) 125px}.candidate input[type=checkbox]{width:18px;height:18px;accent-color:var(--red)}@media(max-width:650px){.selected-recipient{grid-template-columns:minmax(0,1fr) 105px}.selected-recipient .scope-edit-btn{grid-column:1/-1;width:100%}}@media(max-width:380px){.selected-recipient{grid-template-columns:1fr}.selected-recipient select{width:100%}}</style>
+<style>
+/* WAINI-TERSUS shared visual refinement — CSS only */
+:root{--wt-red:#c9000b;--wt-navy:#101b36;--wt-line:#ebe8ef;--wt-bg:#f8f6fc}
+body{font-family:Arial,"Segoe UI",sans-serif}
+h1,h2,h3{letter-spacing:-.35px}
+.panel,.card,.content-card,.section-card{border-color:var(--wt-line)}
+button,.btn{transition:background-color .16s,border-color .16s,box-shadow .16s,transform .16s}
+button:hover:not(:disabled),.btn:hover:not(:disabled){box-shadow:0 5px 14px #101b3612}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wt-red);box-shadow:0 0 0 3px #c9000b12}
+table th{background:#fff5f6}
+tbody tr:hover td{background:#fffafb}
+footer,.footer{background:#f1eef5}
+@media(max-width:650px){button,.btn{max-width:100%}}
+</style>
 </head>
 <body>
 <div class="app">
