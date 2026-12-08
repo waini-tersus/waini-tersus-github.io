@@ -217,6 +217,9 @@
     @media(max-width:1050px){.super-admin-menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}\n    @media(max-width:760px){.super-admin-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.admin-entry{min-height:155px!important;padding:13px 8px!important}.admin-entry .module-icon{width:43px;height:43px}.admin-entry b{font-size:12px!important}.admin-entry small{font-size:10px!important}.admin-tabs-panel{padding:12px}.admin-tabs{gap:6px}.admin-tab{padding:9px 10px;font-size:10px}}
   </style>
 <style>
+/* Sembunyikan panel Informasi Sistem di Dashboard secara eksplisit */
+#systemInfoPanel{display:none!important}
+
 /* WAINI-TERSUS shared visual refinement — CSS only */
 :root{--wt-red:#c9000b;--wt-navy:#101b36;--wt-line:#ebe8ef;--wt-bg:#f8f6fc}
 body{font-family:Arial,"Segoe UI",sans-serif}
@@ -317,7 +320,7 @@ footer,.footer{background:#f1eef5}
           <div class="notice"><i class="bullet" style="background:#0b9b6b"></i><div><b>Gunakan menu sesuai kewenangan</b><small>Akses setiap fitur mengikuti hak akses akun yang diberikan.</small></div></div>
           <div class="notice"><i class="bullet" style="background:#f39a19"></i><div><b>Periksa informasi secara berkala</b><small>Pastikan data dan informasi operasional selalu diperbarui.</small></div></div>
         </div></section>
-        <section class="panel" hidden><div class="panel-head">Informasi Sistem</div><div class="panel-body">
+        <section class="panel" id="systemInfoPanel" hidden><div class="panel-head">Informasi Sistem</div><div class="panel-body">
           <div class="info-row"><span>Nama aplikasi</span><b>WAINI-TERSUS</b></div>
           <div class="info-row"><span>Divisi</span><b>Terminal Khusus</b></div>
           <div class="info-row"><span>Status tampilan</span><b class="status">Siap ditampilkan</b></div>
