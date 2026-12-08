@@ -16,6 +16,20 @@ main{width:min(100% - 28px,760px);margin:24px auto 36px}.back{border:1px solid #
 .state{padding:28px 18px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 18px 19px;border-top:1px solid #f0f1f4}.page-btn{min-width:112px;height:42px;padding:0 16px;border:0;border-radius:22px;background:var(--red);color:#fff;font-size:12px;font-weight:800;cursor:pointer}.page-btn.secondary{background:#eef0f4;color:var(--navy)}.page-btn:disabled{opacity:.4;cursor:not-allowed}.page-number{font-size:11px;color:var(--muted);text-align:center;flex:1}.footer{text-align:center;padding:17px;background:#f1eef5;color:#6b7280;font-size:10px}.footer b{color:var(--red);font-style:italic}
 @media(max-width:420px){main{margin:18px auto 28px}.head{padding:18px}.head h1{font-size:22px}.tools{padding:14px}.list{padding:0 12px 8px}.item{padding:13px 4px}.status{max-width:125px;white-space:normal}.pager{padding:13px 12px 16px}.page-btn{min-width:96px;padding:0 12px}}
 </style>
+<style>
+/* WAINI-TERSUS shared visual refinement — CSS only */
+:root{--wt-red:#c9000b;--wt-navy:#101b36;--wt-line:#ebe8ef;--wt-bg:#f8f6fc}
+body{font-family:Arial,"Segoe UI",sans-serif}
+h1,h2,h3{letter-spacing:-.35px}
+.panel,.card,.content-card,.section-card{border-color:var(--wt-line)}
+button,.btn{transition:background-color .16s,border-color .16s,box-shadow .16s,transform .16s}
+button:hover:not(:disabled),.btn:hover:not(:disabled){box-shadow:0 5px 14px #101b3612}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wt-red);box-shadow:0 0 0 3px #c9000b12}
+table th{background:#fff5f6}
+tbody tr:hover td{background:#fffafb}
+footer,.footer{background:#f1eef5}
+@media(max-width:650px){button,.btn{max-width:100%}}
+</style>
 </head>
 <body>
 <header class="top"><div class="mark">WT</div><div><b>WAINI-TERSUS</b><small>Wadah Informasi Internal · Terminal Khusus</small></div></header>
