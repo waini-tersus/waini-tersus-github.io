@@ -216,17 +216,19 @@ function makeTemplateWorkbook(model){
  var X=window.XLSX,ws=X.utils.aoa_to_sheet(model.grid);
  ws["!merges"]=model.merges.map(function(x){return X.utils.decode_range(x)});
  ws["!cols"]=Array.from({length:77},function(_,i){return{wch:i===0?5.5:i===1?16:i===2?25:i===3?19:i===4?22:i===5?23:i===6||i===7?13:i===8?12:i===9?5.5:i===10?11.5:i>=11&&i<=41?5.2:i===42?2.5:i>=43&&i<=54?8:i===55?2.5:i>=56&&i<=59?9:i===60?2.5:i>=61&&i<=63?10:i===64||i===65?12:i===66||i===68?0:i===67||i===69?9:i>=70&&i<=73?10:11,hidden:i===66||i===68}});ws["!cols"][66]={wch:0,hidden:true};ws["!cols"][68]={wch:0,hidden:true};
- ws["!rows"]=Array.from({length:model.footer+5},function(_,i){return{hpt:i===0?29:i===1?21:i>=13&&i<=16?32:i>=17&&i<model.footer?36:22}});
+ ws["!rows"]=Array.from({length:model.footer+5},function(_,i){return{hpt:i===0?29:i===1?21:i===2?21:i===3?29:i===4?21:i>=13&&i<=16?32:i>=17&&i<model.footer?36:22}});
  ws["!printArea"]="A1:BW"+(model.footer+5);
  var navy="17213B",teal="167C80",gold="D5A43B",pale="DCE8F4",line="B8C3D1",white="FFFFFF",ink="202B3D";
  var border={top:{style:"thin",color:{rgb:line}},bottom:{style:"thin",color:{rgb:line}},left:{style:"thin",color:{rgb:line}},right:{style:"thin",color:{rgb:line}}};
- function st(fill,color,bold,align,size){return{fill:{patternType:"solid",fgColor:{rgb:fill}},font:{name:"Arial",sz:size||9,bold:!!bold,color:{rgb:color}},alignment:{horizontal:align||"center",vertical:"center",wrapText:true},border:border}}
+ function st(fill,color,bold,align,size,fontName){return{fill:{patternType:"solid",fgColor:{rgb:fill}},font:{name:fontName||"Arial",sz:size||9,bold:!!bold,color:{rgb:color}},alignment:{horizontal:align||"center",vertical:"center",wrapText:true},border:border}}
  for(var r=1;r<=model.footer+5;r++)for(var c=1;c<=77;c++){
   var address=X.utils.encode_cell({r:r-1,c:c-1}),cell=ws[address];if(!cell){cell={t:"s",v:""};ws[address]=cell;}
-  if(r===1)cell.s=st(navy,white,true,"left",12);
-  else if(r===2)cell.s=st(teal,white,true,"left",12);
-  else if(r>=3&&r<=5&&c<=8)cell.s=st(pale,navy,true,c<=2?"left":"center",9);
-  else if(r>=2&&r<=12&&c>=10&&c<=17)cell.s=st("F3F6FA",ink,c===10,"left",8);
+  if(r===1&&c<=8)cell.s=st("123B5D",white,true,"left",12,"Aptos");
+  else if(r===2&&c<=8)cell.s=st("176B87",white,true,"left",22,"Aptos Display");
+  else if((r===3||r===4)&&c<=8)cell.s=st("F3F8FA",c<=2?"176B87":"123B5D",true,c<=2?"left":"left",c<=2?8:10,"Aptos");
+  else if(r===5&&c<=8)cell.s=st("E8F4F5",c<=2?"176B87":"123B5D",true,"left",c<=2?8:10,"Aptos");
+  else if(r===1&&c>=10&&c<=17)cell.s=st("18A6A6",white,true,"left",9,"Aptos");
+  else if(r>=2&&r<=12&&c>=10&&c<=17)cell.s=st(c===10?"E8F4F5":"F3F8FA",c===10?"176B87":"203746",c===10,c===10?"center":"left",c===10?7.5:7,"Aptos");
   else if(r>=14&&r<=17&&(c<=10||c>=44))cell.s=st(navy,white,true,"center",8);
   else if(r>=14&&r<=15&&c>=12&&c<=42)cell.s=st(teal,white,true,"center",9);
   else if(r>=14&&r<=16&&c>=44&&c<=54)cell.s=st(gold,navy,true,"center",8);
