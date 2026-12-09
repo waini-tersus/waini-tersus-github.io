@@ -703,7 +703,7 @@
       if ((m = key.match(dynamicPatterns[2]))) return `${m[1]} catatan`;
       if ((m = key.match(dynamicPatterns[3]))) return `${m[1]} tanggal tercatat · ${m[2]} hari masuk/dinas/libur nasional`;
       if ((m = key.match(dynamicPatterns[4]))) return `${m[1]}–${m[2]} dari ${m[3]} karyawan`;
-      /^(\d+)\s+karyawan\s+berubah,\s+belum\s+disimpan$/i,
+      if ((m = key.match(dynamicPatterns[5]))) return `${m[1]} karyawan berubah, belum disimpan`;
       if ((m = key.match(dynamicPatterns[6]))) return `Halaman ${m[1]}/${m[2]}`;
       if ((m = key.match(dynamicPatterns[7]))) return `${m[1]} perubahan dicatat pada riwayat`;
     }
