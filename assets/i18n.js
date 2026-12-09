@@ -687,7 +687,7 @@
       } else {
         const newText = translateText(node.nodeValue);
         if (newText !== node.nodeValue) node.nodeValue = newText;
-      
+      }
     } else if (node.nodeType === Node.ELEMENT_NODE) {
       const el = node;
       if (el.matches("input,select,option,button")) {
