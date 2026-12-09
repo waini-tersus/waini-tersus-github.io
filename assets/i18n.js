@@ -15,6 +15,18 @@
     "Terminal Khusus":"专用码头",
     "Masuk":"登录",
     "Pilih Peran Masuk":"选择登录角色",
+    "Pengelola utama seluruh sistem":"整个系统的主管理员",
+    "Pengelola sistem utama":"系统主管理员",
+    "Pengelola seluruh sistem":"整个系统的管理者",
+    "Mengelola seluruh sistem":"负责管理整个系统",
+    "Mengelola dan mengawasi seluruh aktivitas sistem.":"管理并监督系统的所有活动。",
+    "Mengelola data dan hak akses pengguna.":"管理用户数据和访问权限。",
+    "Mengelola operasional dan pembagian tugas.":"管理运营和任务分配。",
+    "Mengelola kegiatan operasional.":"管理运营活动。",
+    "Melaksanakan tugas sesuai penugasan.":"按照分配的任务执行工作。",
+    "Akses penuh ke seluruh fitur sistem.":"拥有系统所有功能的完整访问权限。",
+    "Akses sesuai jabatan dan tanggung jawab.":"根据职位和职责分配访问权限。",
+    "Selamat datang, ":"欢迎，"
     "Memeriksa akun...":"正在检查账户...",
     "Memuat hak akses...":"正在加载访问权限...",
     "Keluar dari akun":"退出账户",
@@ -189,8 +201,8 @@
   function translateText(value, target = language) {
     const key = norm(value);
     if (!key) return value;
-    if (target === "zh" && key.startsWith("Selamat datang, ")) return "欢迎，" + key.slice("Selamat datang, ".length);
-    if (target !== "zh" && key.startsWith("欢迎，")) return "Selamat datang, " + key.slice("欢迎，".length);
+    if (target === "zh" && key.startsWith("Selamat datang,")) return "欢迎，" + key.slice("Selamat datang,".length).trimStart();
+    if (target !== "zh" && key.startsWith("欢迎，")) return "Selamat datang, " + key.slice("欢迎，".length).trimStart();
     const translated = target === "zh" ? (translations[key] || key) : (reverse[key] || key);
     if (translated === key) return value;
     const lead = String(value).match(/^\s*/)?.[0] || "";
