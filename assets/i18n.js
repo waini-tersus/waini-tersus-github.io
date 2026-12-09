@@ -52,6 +52,7 @@
     "Pemeriksaan dan verifikasi pendaftaran karyawan akan ditempatkan pada tab ini.":"员工注册检查与审核功能将在此选项卡中提供。",
     "Pengaturan akun pengguna dan hak akses akan ditempatkan pada tab ini.":"用户账户及访问权限设置将在此选项卡中提供。",
     "Pengguna WAINI":"WAINI 用户",
+    "Mengisi dan memperbarui catatan absensi karyawan sesuai cakupan NIK yang diberikan.":"根据分配的员工编号（NIK）范围填写并更新员工考勤备注。",
     "Input Presensi":"考勤录入",
     "Presensi":"考勤",
     "Presensi Karyawan":"员工考勤",
