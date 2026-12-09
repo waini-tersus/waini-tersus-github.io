@@ -178,6 +178,7 @@
     "Review Pengajuan Cuti":"请假申请审核",
     "Saldo Cuti":"年假余额",
     "Manajemen Saldo Cuti":"年假余额管理",
+    "Melakukan penilaian kinerja karyawan berdasarkan indikator jabatan, mencatat kejadian, alasan penilaian, dan poin.":"根据岗位指标对员工绩效进行评估，并记录相关事件、评估理由和分数。",
     "Penilaian Kinerja":"绩效评估",
     "Monitoring & Evaluasi":"监控与评估",
     "MONITORING & EVALUASI KARYAWAN":"员工监控与评估",
