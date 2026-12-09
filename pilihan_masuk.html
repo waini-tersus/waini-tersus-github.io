@@ -162,8 +162,15 @@ onAuthStateChanged(auth,async(user)=>{
     strong.textContent=typeof translate==="function"?translate(roleNameSource,activeLanguage):roleNameSource;
     // Deskripsi Super Admin ditentukan berdasarkan kode peran agar tetap
     // bilingual meskipun redaksi di Firestore berbeda dari kamus terjemahan.
-    if(role==="super_admin"&&activeLanguage==="zh"){
-     span.textContent="整个系统的主管理员";
+    const roleDescriptionsZh={
+     super_admin:"整个系统的主管理员",
+     leader:"管理并监督团队运营及任务分配。",
+     admin:"管理用户数据和访问权限。",
+     petugas:"按照分配的工作任务执行操作。",
+     karyawan:"查看个人信息并按照岗位职责完成工作。"
+    };
+    if(activeLanguage==="zh"&&roleDescriptionsZh[role]){
+     span.textContent=roleDescriptionsZh[role];
     }else{
      span.textContent=typeof translate==="function"?translate(roleDescSource,activeLanguage):roleDescSource;
     }
