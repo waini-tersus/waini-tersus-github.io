@@ -30,13 +30,13 @@ footer b{color:var(--red);font-style:italic}
 @media(max-width:520px){header{height:62px;padding:10px 13px}.mark{width:34px;height:34px}.brand-name{font-size:12px}.brand-sub{font-size:9px}.pill{font-size:9px;padding:8px 10px}.card{border-radius:18px}.art{width:128px;height:128px}.art svg{width:86px;height:86px}p{font-size:12px}}
 </style>
 </head>
-<body onclick="history.back()" style="cursor:pointer">
+<body>
 <header>
 <div class="brand"><div class="mark">WT</div><div><div class="brand-name">WAINI-TERSUS</div><div class="brand-sub">Wadah Informasi Internal · Terminal Khusus</div></div></div>
 <div class="pill">PEMBARUAN SISTEM</div>
 </header>
 <main>
-<section class="card" aria-labelledby="title">
+<section class="card" aria-labelledby="title" role="button" tabindex="0" onclick="history.back()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();history.back()}" style="cursor:pointer">
 <div class="card-top"></div>
 <div class="content">
 <div class="art" aria-hidden="true"><span class="spark one"></span><span class="spark two"></span>
