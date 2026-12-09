@@ -10,7 +10,7 @@
 </style>
 </head>
 <body>
-<div class="toolbar"><button type="button" id="printButton">CETAK</button><button type="button" id="pdfButton">SIMPAN PDF</button></div><div class="pdf-hint" id="pdfHint">Simpan PDF: pada dialog cetak Android, pilih tujuan “Simpan sebagai PDF”, lalu tekan ikon simpan.</div>
+<div class="toolbar"><button type="button" id="backButton">KEMBALI</button><button type="button" id="printButton">CETAK</button><button type="button" id="pdfButton">SIMPAN PDF</button></div><div class="pdf-hint" id="pdfHint">Simpan PDF: pada dialog cetak Android, pilih tujuan “Simpan sebagai PDF”, lalu tekan ikon simpan.</div>
 <main class="sheet" id="sheet">
 <table class="header"><tr>
 <td class="logo-cell"><img src="assets/logo.png" alt="Logo WAINI"></td>
@@ -67,9 +67,9 @@ async function load(){
  if(!id)throw Error("ID_PENGAJUAN_TIDAK_ADA");
  const user=auth.currentUser;if(!user)throw Error("SESI_LOGIN_TIDAK_ADA");
  const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");if(!nik||!role)throw Error("SESI_WAINI_TIDAK_ADA");
- const p=await getDoc(doc(db,"pengguna",nik));if(!p.exists()||p.data().uid_auth!==user.uid||p.data().status!=="aktif"||!(p.data().roles||[]).includes(role))throw Error("AKSES_DITOLAK");
+ const p=await getDoc(doc(db,"pengguna",nik)),profile=p.exists()?p.data():{},roles=Array.isArray(profile.roles)?profile.roles:[];if(!p.exists()||profile.uid_auth!==user.uid||profile.status!=="aktif"||!roles.includes(role))throw Error("AKSES_DITOLAK");
  const snap=await getDoc(doc(db,"pengajuan_cuti",id));if(!snap.exists())throw Error("PENGAJUAN_TIDAK_DITEMUKAN");
- const r=snap.data(),e=r.identitas_karyawan||{};if(!e.nik)throw Error("NIK_PENGAJUAN_TIDAK_ADA");const employeeSnap=await getDoc(doc(db,"data_karyawan",String(e.nik)));if(!employeeSnap.exists())throw Error("DATA_KARYAWAN_TIDAK_DITEMUKAN");const master=employeeSnap.data(),tmk=parseDate(master.TMK||master.tmk),requested=parseDate(r.tanggal_pengajuan)||new Date(),start=parseDate(r.tanggal_mulai),end=parseDate(r.tanggal_selesai);
+ const r=snap.data(),e=r.identitas_karyawan||{};if(!e.nik)throw Error("NIK_PENGAJUAN_TIDAK_ADA");let employeeSnap=null;try{employeeSnap=await getDoc(doc(db,"data_karyawan",String(e.nik)))}catch(readError){console.warn("Data master karyawan tidak dapat dibaca; memakai snapshot identitas pada pengajuan.",readError)}const master={...e,...(employeeSnap?.exists()?employeeSnap.data():{})},tmk=parseDate(master.TMK||master.tmk),requested=parseDate(r.tanggal_pengajuan)||new Date(),start=parseDate(r.tanggal_mulai),end=parseDate(r.tanggal_selesai);
  if(role!=="super_admin"&&role!=="petugas"&&e.nik!==nik)throw Error("AKSES_FORMULIR_DITOLAK");
  if(role==="petugas"){const a=await getDoc(doc(db,"akses_pemeriksaan_cuti",user.uid));if(!a.exists())throw Error("AKSES_PETUGAS_TIDAK_ADA");const scope=a.data();if(scope.uid_auth!==user.uid||scope.nik!==nik||scope.role_tugas!=="petugas"||scope.aktif!==true)throw Error("AKSES_PETUGAS_TIDAK_AKTIF");const allowed=scope.lingkup_tipe==="perorangan"?Array.isArray(scope.lingkup_nik)&&scope.lingkup_nik.includes(e.nik):scope.lingkup_tipe==="departemen"?e.departemen===scope.lingkup_departemen:scope.lingkup_tipe==="shift"?e.shift_kerja===scope.lingkup_shift:false;if(!allowed)throw Error("PENGAJUAN_DI_LUAR_LINGKUP_TUGAS");}
  put("docNumber",r.nomor_dokumen||"—");put("docDate",fmt(r.tanggal_pengajuan));put("employeeName",master.nama||master.nama_lengkap||e.nama||e.nama_lengkap);put("employeeNik",e.nik);put("employeeTmk",fmt(master.TMK||master.tmk));put("employeePoh",master.POH||master.poh);put("employeePosition",[master.jabatan,master.grade].filter(Boolean).join(" / "));put("employeeLocation",master.lokasi_kerja);put("employeeDivision",[master.divisi,master.departemen].filter(Boolean).join(" / ")||"TERSUS");
@@ -79,9 +79,9 @@ async function load(){
  const requestedType=String(r.jenis_cuti||"").trim().toLowerCase();
  const period=tmk?currentPeriod(tmk,requested):null;
  if(requestedType&&["lokal","roster","masa_kerja","pp"].includes(requestedType)){
-  const bs=await getDocs(query(collection(db,"saldo_cuti"),where("nik","==",e.nik)));
+  let bs=null;try{bs=await getDocs(query(collection(db,"saldo_cuti"),where("nik","==",e.nik)))}catch(balanceError){console.warn("Saldo cuti tidak dapat dibaca saat cetak; bagian saldo ditampilkan kosong.",balanceError)}
   const matchingBalances=[];
-  bs.docs.forEach(d=>{
+  (bs?.docs||[]).forEach(d=>{
    const x=d.data(),type=String(x.jenis_cuti||"").trim().toLowerCase();
    if(type!==requestedType)return;
    if(!["aktif","active"].includes(String(x.status||"aktif").toLowerCase()))return;
@@ -99,6 +99,7 @@ async function load(){
  const travelRaw=r.kebijakan_hari_perjalanan;const hasTravel=travelRaw!==undefined&&travelRaw!==null&&travelRaw!=="";const travel=hasTravel?Number(travelRaw):0;put("travelPolicy",hasTravel?travel:"");put("workStart",r.tanggal_mulai_bekerja?fmt(r.tanggal_mulai_bekerja):(end&&hasTravel?fmt(addDays(end,travel)):""));
  const approvals=r.persetujuan||{},keys=["karyawan","atasan_langsung","pimpinan_divisi","hr","atasan_pimpinan_divisi","pimpinan_perusahaan"];keys.forEach((key,i)=>{const a=approvals[key]||{};put("sign"+i,i===0?(master.nama||master.nama_lengkap||e.nama||e.nama_lengkap||""):(a.nama||""));put("date"+i,i===0?(r.tanggal_pengajuan?"Tanggal: "+fmt(r.tanggal_pengajuan):"Tanggal"):(a.tanggal?"Tanggal: "+fmt(a.tanggal):"Tanggal"))});
 }
+$("backButton").addEventListener("click",()=>{if(history.length>1)history.back();else location.href="beranda.html"});
 function openPrintDialog(asPdf){const oldTitle=document.title;const number=$("docNumber").textContent.trim();document.title=asPdf?("Formulir-A-"+(number||id)):(oldTitle||("Formulir-A-"+(number||id)));if(asPdf){$("pdfHint").textContent="Pilih tujuan “Simpan sebagai PDF” pada dialog cetak Android, kemudian tekan ikon simpan.";}window.print();setTimeout(()=>{document.title=oldTitle;},1200)}$("printButton").addEventListener("click",()=>openPrintDialog(false));$("pdfButton").addEventListener("click",()=>openPrintDialog(true));
 onAuthStateChanged(auth,async user=>{try{if(!user)throw Error("SESI_LOGIN_TIDAK_ADA");await load();document.title="Formulir "+(document.getElementById("docNumber").textContent||"Cuti")+" | WAINI-TERSUS"}catch(error){document.body.innerHTML='<div style="max-width:620px;margin:40px auto;padding:20px;font:14px Arial;background:#fff;border:1px solid #ddd;border-radius:12px"><b>Formulir belum dapat dibuka.</b><p>'+String(error.code||error.message||"error")+'</p><p>Kembali ke Dashboard, pastikan sesi login WAINI masih aktif, lalu buka ulang formulir.</p><button onclick="location.href=\'beranda.html\'">Kembali</button></div>'}});
 </script>
