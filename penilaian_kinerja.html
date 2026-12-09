@@ -320,17 +320,22 @@ function applySavedEvents(events){const nodes=[...document.querySelectorAll("#cr
 function loadIntoForm(record){currentEvaluationId=record.id;const d=record.data;$("position").value=d.role||"";render();$("nik").value=d.nik||"";$("employee").value=d.nama||"";$("employeeGrade").value=d.grade||"";$("employeePoh").value=d.poh||"";$("employeePosition").value=d.jabatan||"";$("employeeDepartment").value=d.departemen||"";$("employeeDivision").value=d.divisi||"";$("employeeSearch").value=d.nama||"";updateEmployeeSummary();$("assessorNik").value=d.assessorNik||"";$("assessor").value=d.assessor||"";$("assessorPosition").value=d.assessorPosition||"";$("assessorSearch").value=d.assessor||"";updateAssessorSummary();$("period").value=d.period||"";$("date").value=d.date||"";$("statusKpi").value=d.statusKpi||"";applySavedEvents(d.events||[]);$("saveMessage").textContent="Penilaian tersimpan dibuka. Klik EDIT untuk mengubah catatan ini.";setFormReadOnly(true);setTab("form")}
 function fillFilter(id,values,label){const el=$(id),old=el.value;el.innerHTML='<option value="">'+label+'</option>';[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id")).forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;el.appendChild(o)});el.value=old}
 const monthNames=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-async function openMonthlyScoreBadge(month){
- const nik=$("nik").value,selectedPeriod=$("period").value;
+async function openMonthlyScoreBadge(month,year){
+ const nik=$("nik").value;
  if(!nik){$("saveMessage").textContent="Pilih karyawan terlebih dahulu sebelum membuka badge nilai bulanan.";return}
- const year=selectedPeriod?selectedPeriod.slice(0,4):String(new Date().getFullYear());
- const targetPeriod=year+"-"+String(month).padStart(2,"0");
+ const targetYear=year||($("period").value?$("period").value.slice(0,4):String(new Date().getFullYear()));
+ const targetPeriod=targetYear+"-"+String(month).padStart(2,"0");
  if(!savedEvaluationsLoaded)await loadSavedEvaluations();
- const record=savedEvaluations.find(x=>x.id===nik+"_"+targetPeriod);
+ const record=savedEvaluations.find(x=>{
+  const idMatch=String(x.id||"").match(/_(\\d{4}-\\d{2})$/);
+  const recordNik=x.data.nik||(idMatch?String(x.id).slice(0,-8):"");
+  const recordPeriod=x.data.period||(idMatch?idMatch[1]:"");
+  return String(recordNik)===String(nik)&&recordPeriod===targetPeriod;
+ });
  if(record){
-  loadIntoForm(record);
+  loadIntoForm({...record,data:{...record.data,nik:record.data.nik||nik,period:record.data.period||targetPeriod}});
   setFormReadOnly(false);
-  $("saveMessage").textContent="Mode edit aktif untuk "+monthNames[month-1]+" "+year+". Perbaiki penilaian lalu klik SIMPAN.";
+  $("saveMessage").textContent="Mode edit aktif untuk "+monthNames[month-1]+" "+targetYear+". Perbaiki penilaian lalu klik SIMPAN.";
  }else{
   currentEvaluationId=null;
   $("period").value=targetPeriod;
@@ -338,7 +343,7 @@ async function openMonthlyScoreBadge(month){
   $("statusKpi").value="";
   render();
   setFormReadOnly(false);
-  $("saveMessage").textContent="Belum ada penilaian untuk "+monthNames[month-1]+" "+year+". Form baru siap diisi.";
+  $("saveMessage").textContent="Belum ada penilaian untuk "+monthNames[month-1]+" "+targetYear+". Form baru siap diisi.";
   setTab("form");
  }
  renderMonthlyScore();
@@ -368,7 +373,7 @@ function renderMonthlyScore(){
    const num=document.createElement("span");num.textContent=String(index+1);
    const value=document.createElement("strong");value.textContent=data&&data.total!==undefined&&data.total!==null?String(data.total):"00";
    const label=document.createElement("small");label.textContent=name;
-   item.append(num,value,label);item.addEventListener("click",()=>openMonthlyScoreBadge(index+1));grid.appendChild(item);
+   item.append(num,value,label);item.addEventListener("click",()=>openMonthlyScoreBadge(index+1,selectedYear));grid.appendChild(item);
   });
 }
 $("period").addEventListener("change",renderMonthlyScore);
