@@ -26,7 +26,7 @@
     "Melaksanakan tugas sesuai penugasan.":"按照分配的任务执行工作。",
     "Akses penuh ke seluruh fitur sistem.":"拥有系统所有功能的完整访问权限。",
     "Akses sesuai jabatan dan tanggung jawab.":"根据职位和职责分配访问权限。",
-    "Selamat datang, ":"欢迎，"
+    "Selamat datang, ":"欢迎，",
     "Memeriksa akun...":"正在检查账户...",
     "Memuat hak akses...":"正在加载访问权限...",
     "Keluar dari akun":"退出账户",
