@@ -221,11 +221,12 @@
     const wrap = document.createElement("div");
     wrap.id = "wt-language-switch";
     wrap.setAttribute("data-no-translate", "");
-    wrap.style.cssText = "position:fixed;top:12px;right:12px;z-index:2147483000;font:700 12px/1.2 Arial,sans-serif;background:#fff;border:1px solid #d8dce5;border-radius:22px;padding:4px;box-shadow:0 2px 12px #0002;display:flex;gap:3px";
-    [["id","🇮🇩 ID"],["zh","🇨🇳 中文"]].forEach(([code,label]) => {
+    wrap.style.cssText = "position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:2147483000;background:#fff;border:1px solid #d8dce5;border-radius:24px;padding:4px;box-shadow:0 3px 14px #0003;display:flex;gap:4px";
+    [["id","🇮🇩","Bahasa Indonesia"],["zh","🇨🇳","简体中文"]].forEach(([code,icon,label]) => {
       const b = document.createElement("button");
-      b.type = "button"; b.textContent = label; b.dataset.lang = code;
-      b.style.cssText = "border:0;border-radius:18px;padding:7px 9px;cursor:pointer;font:inherit;background:" + (language === code ? "#c9000b" : "transparent") + ";color:" + (language === code ? "#fff" : "#283047");
+      b.type = "button"; b.textContent = icon; b.dataset.lang = code;
+      b.title = label; b.setAttribute("aria-label", label);
+      b.style.cssText = "width:38px;height:38px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;font:22px/1 Arial,sans-serif;background:" + (language === code ? "#c9000b" : "#f1f3f7") + ";box-shadow:" + (language === code ? "0 1px 5px #0003" : "none");
       b.addEventListener("click", () => setLanguage(code));
       wrap.appendChild(b);
     });
