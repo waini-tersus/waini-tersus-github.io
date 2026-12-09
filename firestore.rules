@@ -32,7 +32,7 @@ service cloud.firestore {
   match /peran/{kodePeran}{allow get,list: if sudahLogin();allow create,update,delete: if false;}
   match /data_karyawan/{nik}{
    allow get: if superAdminAktif()||(emailSesuaiNik(nik)&&resource.data.nik==nik&&resource.data.status_karyawan=="aktif")||(nikDalamLingkupAbsensi(nik)&&resource.data.nik==nik&&resource.data.status_karyawan=="aktif");
-   allow list: if superAdminAktif();
+   allow list: if superAdminAktif()||aksesPenilaianAktif();
    allow create,update: if superAdminAktif()&&request.resource.data.nik==nik;
    allow delete: if false;
   }
