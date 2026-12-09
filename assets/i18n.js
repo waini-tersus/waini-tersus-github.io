@@ -289,7 +289,7 @@
     translateTree(document.body);
     const observer = new MutationObserver(records => records.forEach(record => {
       record.addedNodes.forEach(node => { if (node.nodeType === 1 || node.nodeType === 3) translateTree(node); });
-    });
+    }));
     observer.observe(document.body, {childList:true,subtree:true});
     patchXlsx();
     // Excel libraries are often loaded later by page-specific scripts.
