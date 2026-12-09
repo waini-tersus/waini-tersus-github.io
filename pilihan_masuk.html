@@ -70,7 +70,7 @@ button{font:inherit}
  .content{padding-top:3px}
 }
 </style>
-  <script src="assets/i18n.js" defer></script>
+  <script src="assets/i18n.js?v=20261209-rolefix" defer></script>
 </head>
 <body>
 <div class="page">
@@ -150,7 +150,17 @@ onAuthStateChanged(auth,async(user)=>{
    const b=document.createElement("button");b.type="button";b.className="role";
    const icon=document.createElement("span");icon.className="role-icon";icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(icons[role]||icons.karyawan)+'</svg>';
    const strong=document.createElement("strong"),span=document.createElement("span"),arrow=document.createElement("i");span.className="description";arrow.className="role-arrow";arrow.textContent="›";
-   strong.textContent=item.nama||role;span.textContent=item.deskripsi||"Akses sesuai peran yang diberikan.";
+   // Simpan teks sumber agar label dan keterangan peran selalu dirender
+   // ulang dari bahasa asal setiap kali pengguna mengganti bahasa.
+   const roleNameSource=item.nama||fallbackNames[role]||role;
+   const roleDescSource=item.deskripsi||"Akses sesuai peran yang diberikan.";
+   const renderRoleLanguage=()=>{
+    const translate=window.wtTranslate;
+    strong.textContent=typeof translate==="function"?translate(roleNameSource):roleNameSource;
+    span.textContent=typeof translate==="function"?translate(roleDescSource):roleDescSource;
+   };
+   renderRoleLanguage();
+   document.addEventListener("wt-language-change",renderRoleLanguage);
    b.append(icon,strong,span,arrow);
    b.addEventListener("click",async()=>{if(b.disabled)return;const buttons=[...rolesEl.querySelectorAll("button.role")];buttons.forEach(x=>x.disabled=true);const oldText=strong.textContent;strong.textContent="Menyimpan peran…";try{await updateDoc(doc(db,"pengguna",nik),{role_aktif:role,updated_at:serverTimestamp()});sessionStorage.setItem("wt_role",role);location.href="beranda.html"}catch(error){buttons.forEach(x=>x.disabled=false);strong.textContent=oldText;showDiagnostic("ROLE_SYNC_FAILED ("+(error.code||"unknown")+")","Peran tidak berhasil disinkronkan ke Firestore. Tidak dialihkan ke Beranda. Detail: "+(error.message||String(error)));}});
    rolesEl.appendChild(b);
