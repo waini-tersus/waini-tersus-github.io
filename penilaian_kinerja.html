@@ -70,7 +70,7 @@ footer{padding:18px;background:#f1eef5;color:#6b7280}
 <section class="panel"><div class="panel-head"><h2>IDENTITAS YANG DINILAI</h2></div><div class="panel-body">
 <div class="field search-wrap"><label for="employeeSearch">CARI KARYAWAN BERDASARKAN NAMA</label><input id="employeeSearch" type="search" placeholder="Ketik nama karyawan…" autocomplete="off"><div id="employeeResults" class="employee-results" hidden></div><div class="search-meta" id="employeeSearchMeta">Data karyawan akan dicari dari data_karyawan.</div></div>
 <div class="grid">
-<div class="field"><label for="nik">NIK · CARI / TULIS LANGSUNG</label><input id="nik" type="text" inputmode="numeric" autocomplete="off" placeholder="Ketik NIK karyawan"></div>
+<div class="field"><label for="nik">NIK · CARI / TULIS LANGSUNG</label><input id="nik" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="Ketik NIK karyawan"></div>
 <div class="field name-score-field"><div class="name-score-row"><div class="field"><label>NAMA</label><input id="employee" readonly placeholder="Pilih karyawan"></div><div class="score-badge" id="identityScoreBadge"><span>Nilai</span><strong id="identityScore">00</strong><small id="identityGrade">—</small></div></div></div>
 <div class="field"><label>GRADE</label><input id="employeeGrade" readonly placeholder="—"></div>
 <div class="field"><label>POH</label><input id="employeePoh" readonly placeholder="—"></div>
@@ -141,7 +141,7 @@ function renderEmployeeNikResults(){
  if(!q){box.hidden=true;box.innerHTML="";return}
  currentEvaluationId=null;setFormReadOnly(false);["employee","employeeGrade","employeePoh","employeePosition","employeeDepartment","employeeDivision"].forEach(id=>$(id).value="");
  const matches=employeeRecords.filter(r=>String(r.nik).toLowerCase().includes(q.toLowerCase())).slice(0,12);
- if(matches.length===1&&String(matches[0].nik)===q){chooseEmployee(matches[0]);return}
+ if(matches.length===1&&String(matches[0].nik).toUpperCase()===q.toUpperCase()){chooseEmployee(matches[0]);return}
  box.innerHTML="";
  if(!matches.length){box.innerHTML='<div class="employee-result-empty">NIK tidak ditemukan pada data karyawan aktif.</div>';box.hidden=false;$("employeeSearchMeta").textContent="NIK belum cocok dengan data_karyawan. Periksa kembali.";return}
  matches.forEach(record=>{const b=document.createElement("button");b.type="button";b.className="employee-result";b.innerHTML="<strong>"+escapeHtml(employeeValue(record.data,"nama","nama_lengkap"))+"</strong><span>NIK: "+escapeHtml(record.nik)+" · "+escapeHtml(employeeValue(record.data,"jabatan")||"Jabatan belum diisi")+"</span>";b.addEventListener("click",()=>chooseEmployee(record));box.appendChild(b)});
