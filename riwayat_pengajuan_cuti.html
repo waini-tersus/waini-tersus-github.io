@@ -58,7 +58,7 @@ async function loadHistory(){
  $("requestList").innerHTML='<div class="panel empty">Memuat riwayat pengajuan cuti pribadi…</div>';
  // Query dibatasi ke identitas_karyawan.nik milik akun aktif; tidak membaca pengajuan karyawan lain.
  const snap=await getDocs(query(collection(db,"pengajuan_cuti"),where("identitas_karyawan.nik","==",nik)));
- records=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>String(r.identitas_karyawan?.nik||"")===nik);
+ records=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>String(r.identitas_karyawan?.nik||"")===nik&&String(r.penginput_nik||"")===nik);
  records.sort((a,b)=>(asDate(b.tanggal_pengajuan)?.getTime()||0)-(asDate(a.tanggal_pengajuan)?.getTime()||0));
  render();
  message(records.length?"Riwayat pengajuan cuti berhasil dimuat. Data dibatasi pada NIK akun yang sedang login.":"Belum ada pengajuan cuti tersimpan untuk NIK akun ini.","good");
@@ -68,13 +68,13 @@ $("logoutBtn").addEventListener("click",async()=>{await signOut(auth);sessionSto
 $("reloadBtn").addEventListener("click",()=>loadHistory().catch(e=>message("Riwayat gagal dimuat: "+(e.code||e.message),"bad")));
 ["fromDate","toDate","statusFilter"].forEach(id=>$(id).addEventListener("input",render));
 onAuthStateChanged(auth,async user=>{
- nik=sessionStorage.getItem("wt_nik")||"";role=sessionStorage.getItem("wt_role")||"";
- if(!user||!nik||!role){if(user)await signOut(auth).catch(()=>{});sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html");return}
+ if(!user){location.replace("index.html");return}
  try{
+  const email=String(user.email||"").trim();nik=email.includes("@")?email.split("@")[0].trim().toUpperCase():"";if(!nik)throw Error("NIK_AKUN_TIDAK_DITEMUKAN");
   const s=await getDoc(doc(db,"pengguna",nik));if(!s.exists())throw Error("Profil pengguna tidak ditemukan.");
-  const p=s.data(),roles=Array.isArray(p.roles)?p.roles:(p.role?[p.role]:[]);
-  if(p.uid_auth!==user.uid||p.status!=="aktif"||p.role_aktif!==role||!roles.includes(role)||!["super_admin","leader","admin","petugas","karyawan"].includes(role))throw Error("Sesi atau peran aktif tidak valid.");
-  await loadHistory();
+  const p=s.data(),roles=Array.isArray(p.roles)?p.roles:(p.role?[p.role]:[]);role=String(p.role_aktif||"");
+  if(p.uid_auth!==user.uid||p.status!=="aktif"||!roles.includes("karyawan")||!["super_admin","leader","admin","petugas","karyawan"].includes(role)||!roles.includes(role))throw Error("Identitas akun tidak valid.");
+  sessionStorage.setItem("wt_nik",nik);sessionStorage.setItem("wt_role",role);await loadHistory();
  }catch(e){message("Akses atau pembacaan riwayat ditolak: "+(e.code||e.message),"bad")}
 });
 </script>
