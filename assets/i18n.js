@@ -680,12 +680,14 @@
   };
   const reverse = Object.fromEntries(Object.entries(translations).map(([id, zh]) => [zh, id]));
   const requestedLanguage = new URLSearchParams(window.location.search).get("lang");
+  let savedLanguage = "id";
+  try { savedLanguage = localStorage.getItem(KEY) === "zh" ? "zh" : "id"; } catch (_) {}
   if (requestedLanguage === "zh" || requestedLanguage === "id") {
     try { localStorage.setItem(KEY, requestedLanguage); } catch (_) {}
   }
   let language = requestedLanguage === "zh" || requestedLanguage === "id"
     ? requestedLanguage
-    : (localStorage.getItem(KEY) === "zh" ? "zh" : "id");
+    : savedLanguage;
   const originalTitle = document.title;
   const norm = s => String(s || "").trim();
   function translateText(value, target = language) {
