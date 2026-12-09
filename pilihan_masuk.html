@@ -154,10 +154,19 @@ onAuthStateChanged(auth,async(user)=>{
    // ulang dari bahasa asal setiap kali pengguna mengganti bahasa.
    const roleNameSource=item.nama||fallbackNames[role]||role;
    const roleDescSource=item.deskripsi||"Akses sesuai peran yang diberikan.";
-   const renderRoleLanguage=()=>{
+   const renderRoleLanguage=(event)=>{
     const translate=window.wtTranslate;
-    strong.textContent=typeof translate==="function"?translate(roleNameSource):roleNameSource;
-    span.textContent=typeof translate==="function"?translate(roleDescSource):roleDescSource;
+    const activeLanguage=event&&event.detail&&event.detail.language
+      ?event.detail.language
+      :(document.documentElement.dataset.language||(localStorage.getItem("waini_tersus_language")==="zh"?"zh":"id"));
+    strong.textContent=typeof translate==="function"?translate(roleNameSource,activeLanguage):roleNameSource;
+    // Deskripsi Super Admin ditentukan berdasarkan kode peran agar tetap
+    // bilingual meskipun redaksi di Firestore berbeda dari kamus terjemahan.
+    if(role==="super_admin"&&activeLanguage==="zh"){
+     span.textContent="整个系统的主管理员";
+    }else{
+     span.textContent=typeof translate==="function"?translate(roleDescSource,activeLanguage):roleDescSource;
+    }
    };
    renderRoleLanguage();
    document.addEventListener("wt-language-change",renderRoleLanguage);
