@@ -263,6 +263,27 @@
     "Nama Karyawan":"员工姓名",
     "Kode":"代码",
     "Jumlah":"数量",
+    "Jumlah Data":"数据总数",
+    "Jumlah Baris":"行数",
+    "Jumlah Karyawan":"员工人数",
+    "Total Data":"数据总计",
+    "Total Baris":"总行数",
+    "Baris per Halaman":"每页行数",
+    "Tampilkan":"显示",
+    "Menampilkan":"显示",
+    "Halaman":"页码",
+    "Sebelumnya":"上一页",
+    "Berikutnya":"下一页",
+    "Pertama":"首页",
+    "Terakhir":"末页",
+    "Nama Lengkap":"全名",
+    "Tanggal Lahir":"出生日期",
+    "Tanggal Masuk":"入职日期",
+    "Tanggal Keluar":"离职日期",
+    "Waktu":"时间",
+    "Jam":"小时",
+    "Keterangan":"说明",
+    "Catatan":"备注",
     "Total":"总计",
     "Aksi":"操作",
     "Aksi":"操作",
@@ -306,6 +327,11 @@
     if (!key) return value;
     if (target === "zh" && key.startsWith("Selamat datang,")) return "欢迎，" + key.slice("Selamat datang,".length).trimStart();
     if (target !== "zh" && key.startsWith("欢迎，")) return "Selamat datang, " + key.slice("欢迎，".length).trimStart();
+    // Terjemahkan label jumlah/paginasi tabel yang memuat angka dinamis.
+    const countMatch = key.match(/^Menampilkan\\s+(\\d+)\\s*[-–]\\s*(\\d+)\\s+dari\\s+(\\d+)\\s+(data|baris)$/i);
+    if (countMatch) return target === "zh"
+      ? `显示第 ${countMatch[1]}-${countMatch[2]} 条，共 ${countMatch[3]} 条${countMatch[4].toLowerCase()==="data"?"数据":"记录"}`
+      : `Menampilkan ${countMatch[1]}-${countMatch[2]} dari ${countMatch[3]} ${countMatch[4].toLowerCase()}`;
     const translated = target === "zh" ? (translations[key] || key) : (reverse[key] || key);
     if (translated === key) return value;
     const lead = String(value).match(/^\s*/)?.[0] || "";
