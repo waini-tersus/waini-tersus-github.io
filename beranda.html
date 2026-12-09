@@ -359,6 +359,13 @@ function loadDailyTasks(nik,role){
  onSnapshot(tugasQuery,async snap=>{
   let items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.aktif===true);
   if(role!=="super_admin")items=items.filter(t=>String(t.nik??"").trim()===nikAktif);
+  // Tampilkan satu kartu untuk setiap tugas/master, bukan satu kartu per karyawan yang ditugaskan.
+  const uniqueTasks=new Map();
+  items.forEach(t=>{
+   const key=String(t.menu_id||t.nama_tugas||t.id).trim().toLowerCase();
+   if(!uniqueTasks.has(key))uniqueTasks.set(key,t);
+  });
+  items=[...uniqueTasks.values()];
   items.sort((a,b)=>(a.nama_tugas||"").localeCompare(b.nama_tugas||"","id"));
   if(!items.length){
    const msg=role==="super_admin"
