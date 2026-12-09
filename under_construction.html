@@ -26,12 +26,11 @@ p{font-size:14px;line-height:1.75;color:var(--muted);max-width:530px;margin:0 au
 .status{display:inline-flex;align-items:center;gap:8px;margin-top:26px;padding:10px 15px;border-radius:999px;background:#f8f6fc;border:1px solid #ebe8ef;color:#475168;font-size:10px;font-weight:800}
 .dot{width:7px;height:7px;background:#e0a326;border-radius:50%;box-shadow:0 0 0 4px #e0a32620}
 footer{text-align:center;padding:18px 16px 22px;font-size:10px;color:#7b8494}
-.back-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin-top:24px;padding:12px 25px;border:0;border-radius:999px;background:var(--red);color:#fff;font-size:12px;font-weight:800;letter-spacing:.4px;text-decoration:none;cursor:pointer;box-shadow:0 6px 16px #c9000b25;transition:transform .15s,background .15s}.back-button:hover{background:#a90009;transform:translateY(-1px)}.back-button:focus-visible{outline:3px solid #f2a3a8;outline-offset:3px}
 footer b{color:var(--red);font-style:italic}
 @media(max-width:520px){header{height:62px;padding:10px 13px}.mark{width:34px;height:34px}.brand-name{font-size:12px}.brand-sub{font-size:9px}.pill{font-size:9px;padding:8px 10px}.card{border-radius:18px}.art{width:128px;height:128px}.art svg{width:86px;height:86px}p{font-size:12px}}
 </style>
 </head>
-<body>
+<body onclick="history.back()" style="cursor:pointer">
 <header>
 <div class="brand"><div class="mark">WT</div><div><div class="brand-name">WAINI-TERSUS</div><div class="brand-sub">Wadah Informasi Internal · Terminal Khusus</div></div></div>
 <div class="pill">PEMBARUAN SISTEM</div>
@@ -47,7 +46,7 @@ footer b{color:var(--red);font-style:italic}
 <h1 id="title">Under<br>Construction</h1>
 <p>Halaman ini sedang kami rapikan dan siapkan agar pengalaman penggunaan WAINI-TERSUS semakin nyaman. Silakan kembali lagi dalam waktu dekat.</p>
 <div class="status"><span class="dot"></span> Halaman sedang diperbarui</div>
-<button class="back-button" type="button" onclick="history.back()" aria-label="Kembali ke halaman sebelumnya">← KEMBALI</button>
+
 </div>
 </section>
 </main>
