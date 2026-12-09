@@ -861,6 +861,16 @@
     document.title = translateText(document.title);
     document.documentElement.dataset.language = language;
     addLanguageControl();
+    // Tangani pilihan bahasa secara delegated pada fase capture agar tetap bekerja
+    // untuk tombol yang sudah ada di HTML maupun tombol yang dibuat ulang.
+    document.addEventListener("click", event => {
+      const target = event.target && event.target.closest
+        ? event.target.closest("#wt-language-switch [data-lang]") : null;
+      if (!target) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setLanguage(target.dataset.lang);
+    }, true);
     translateTree(document.body);
     const observer = new MutationObserver(records => records.forEach(record => {
       record.addedNodes.forEach(node => { if (node.nodeType === 1 || node.nodeType === 3) translateTree(node); });
