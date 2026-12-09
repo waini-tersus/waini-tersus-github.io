@@ -145,8 +145,7 @@ function chooseEmployee(record){
  $("employeeDivision").value=employeeValue(d,"divisi");$("employeeSearch").value=$("employee").value;
  $("employeeResults").hidden=true;$("employeeSearchMeta").textContent="Identitas karyawan berhasil diambil dari data_karyawan.";
  updateEmployeeSummary();recalc();
- if(!savedEvaluationsLoaded)loadSavedEvaluations().then(renderMonthlyScore);else renderMonthlyScore();
- openSavedEvaluationForSelection();
+ if(!savedEvaluationsLoaded)loadSavedEvaluations().then(()=>{renderMonthlyScore();openSavedEvaluationForSelection()});else{renderMonthlyScore();openSavedEvaluationForSelection()}
 }
 function renderEmployeeNikResults(){
  const q=$("nik").value.trim(),box=$("employeeResults");
