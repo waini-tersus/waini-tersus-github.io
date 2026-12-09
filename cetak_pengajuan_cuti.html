@@ -67,16 +67,14 @@ function setBusy(msg){document.title=msg+" | Formulir Cuti"}
 async function load(){
  if(!id)throw Error("ID_PENGAJUAN_TIDAK_ADA");
  const user=auth.currentUser;if(!user)throw Error("SESI_LOGIN_TIDAK_ADA");
- const authEmail=String(user.email||"").trim(),emailNik=authEmail.includes("@")?authEmail.split("@")[0].trim().toUpperCase():"";
- const nik=requestedNik||sessionStorage.getItem("wt_nik")||emailNik;if(!nik)throw Error("IDENTITAS_AKUN_TIDAK_DITEMUKAN");
+ const authEmail=String(user.email||"").trim(),nik=authEmail.includes("@")?authEmail.split("@")[0].trim().toUpperCase():"";if(!nik)throw Error("IDENTITAS_AKUN_TIDAK_DITEMUKAN");
  const p=await getDoc(doc(db,"pengguna",nik)),profile=p.exists()?p.data():{},roles=Array.isArray(profile.roles)?profile.roles:[],role=String(profile.role_aktif||"");
- if(!p.exists()||profile.uid_auth!==user.uid||profile.status!=="aktif"||!role||!roles.includes(role)||!["super_admin","leader","admin","petugas","karyawan"].includes(role))throw Error("AKSES_DITOLAK");
- if(requestedRole&&requestedRole!==role)console.warn("Peran pada URL berbeda dari peran aktif; menggunakan peran aktif pada profil.");
+ if(!p.exists()||profile.uid_auth!==user.uid||profile.status!=="aktif"||!roles.includes("karyawan")||!roles.includes(role)||!["super_admin","leader","admin","petugas","karyawan"].includes(role))throw Error("AKSES_DITOLAK");
+ if(requestedNik&&requestedNik!==nik)console.warn("NIK pada URL diabaikan; identitas diambil dari akun Firebase Auth.");if(requestedRole&&requestedRole!==role)console.warn("Peran pada URL diabaikan; memakai profil akun.");
  sessionStorage.setItem("wt_nik",nik);sessionStorage.setItem("wt_role",role);
  const snap=await getDoc(doc(db,"pengajuan_cuti",id));if(!snap.exists())throw Error("PENGAJUAN_TIDAK_DITEMUKAN");
  const r=snap.data(),e=r.identitas_karyawan||{};if(!e.nik)throw Error("NIK_PENGAJUAN_TIDAK_ADA");let employeeSnap=null;try{employeeSnap=await getDoc(doc(db,"data_karyawan",String(e.nik)))}catch(readError){console.warn("Data master karyawan tidak dapat dibaca; memakai snapshot identitas pada pengajuan.",readError)}const master={...e,...(employeeSnap?.exists()?employeeSnap.data():{})},tmk=parseDate(master.TMK||master.tmk),requested=parseDate(r.tanggal_pengajuan)||new Date(),start=parseDate(r.tanggal_mulai),end=parseDate(r.tanggal_selesai);
- if(role!=="super_admin"&&role!=="petugas"&&e.nik!==nik)throw Error("AKSES_FORMULIR_DITOLAK");
- if(role==="petugas"){const a=await getDoc(doc(db,"akses_pemeriksaan_cuti",user.uid));if(!a.exists())throw Error("AKSES_PETUGAS_TIDAK_ADA");const scope=a.data();if(scope.uid_auth!==user.uid||scope.nik!==nik||scope.role_tugas!=="petugas"||scope.aktif!==true)throw Error("AKSES_PETUGAS_TIDAK_AKTIF");const allowed=scope.lingkup_tipe==="perorangan"?Array.isArray(scope.lingkup_nik)&&scope.lingkup_nik.includes(e.nik):scope.lingkup_tipe==="departemen"?e.departemen===scope.lingkup_departemen:scope.lingkup_tipe==="shift"?e.shift_kerja===scope.lingkup_shift:false;if(!allowed)throw Error("PENGAJUAN_DI_LUAR_LINGKUP_TUGAS");}
+ if(e.nik!==nik||r.penginput_nik!==nik)throw Error("AKSES_FORMULIR_DITOLAK");
  put("docNumber",r.nomor_dokumen||"—");put("docDate",fmt(r.tanggal_pengajuan));put("employeeName",master.nama||master.nama_lengkap||e.nama||e.nama_lengkap);put("employeeNik",e.nik);put("employeeTmk",fmt(master.TMK||master.tmk));put("employeePoh",master.POH||master.poh);put("employeePosition",[master.jabatan,master.grade].filter(Boolean).join(" / "));put("employeeLocation",master.lokasi_kerja);put("employeeDivision",[master.divisi,master.departemen].filter(Boolean).join(" / ")||"TERSUS");
  const contact=r.kontak_selama_cuti||{};put("leaveStart",fmt(r.tanggal_mulai));put("leaveEnd",fmt(r.tanggal_selesai));put("taskOwner",r.penanggung_jawab_tugas);put("destination",r.kota_tujuan);put("contactName",contact.nama);put("contactAddress",contact.alamat);put("contactPhone",contact.telepon);
  put("requestedDays",r.jumlah_hari);
