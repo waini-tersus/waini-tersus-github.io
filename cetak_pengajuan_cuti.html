@@ -53,7 +53,8 @@ import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.
 import{getFirestore,doc,getDoc,collection,getDocs,query,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-const id=new URLSearchParams(location.search).get("id");
+const params=new URLSearchParams(location.search),id=params.get("id");
+const requestedNik=params.get("nik")||sessionStorage.getItem("wt_nik")||"",requestedRole=params.get("role")||sessionStorage.getItem("wt_role")||"";
 function put(key,value){$(key).textContent=value===undefined||value===null||value===""?"":String(value)}
 function parseDate(v){if(!v)return null;if(v.toDate)v=v.toDate();if(v instanceof Date)return new Date(v.getFullYear(),v.getMonth(),v.getDate());const s=String(v).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);m=s.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);if(m)return new Date(+m[3],+m[2]-1,+m[1]);return null}
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -66,8 +67,8 @@ function setBusy(msg){document.title=msg+" | Formulir Cuti"}
 async function load(){
  if(!id)throw Error("ID_PENGAJUAN_TIDAK_ADA");
  const user=auth.currentUser;if(!user)throw Error("SESI_LOGIN_TIDAK_ADA");
- const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");if(!nik||!role)throw Error("SESI_WAINI_TIDAK_ADA");
- const p=await getDoc(doc(db,"pengguna",nik)),profile=p.exists()?p.data():{},roles=Array.isArray(profile.roles)?profile.roles:[];if(!p.exists()||profile.uid_auth!==user.uid||profile.status!=="aktif"||!roles.includes(role))throw Error("AKSES_DITOLAK");
+ const nik=requestedNik,role=requestedRole;if(!nik||!role)throw Error("SESI_WAINI_TIDAK_ADA");
+ const p=await getDoc(doc(db,"pengguna",nik)),profile=p.exists()?p.data():{},roles=Array.isArray(profile.roles)?profile.roles:[];if(!p.exists()||profile.uid_auth!==user.uid||profile.status!=="aktif"||profile.role_aktif!==role||!roles.includes(role))throw Error("AKSES_DITOLAK");
  const snap=await getDoc(doc(db,"pengajuan_cuti",id));if(!snap.exists())throw Error("PENGAJUAN_TIDAK_DITEMUKAN");
  const r=snap.data(),e=r.identitas_karyawan||{};if(!e.nik)throw Error("NIK_PENGAJUAN_TIDAK_ADA");let employeeSnap=null;try{employeeSnap=await getDoc(doc(db,"data_karyawan",String(e.nik)))}catch(readError){console.warn("Data master karyawan tidak dapat dibaca; memakai snapshot identitas pada pengajuan.",readError)}const master={...e,...(employeeSnap?.exists()?employeeSnap.data():{})},tmk=parseDate(master.TMK||master.tmk),requested=parseDate(r.tanggal_pengajuan)||new Date(),start=parseDate(r.tanggal_mulai),end=parseDate(r.tanggal_selesai);
  if(role!=="super_admin"&&role!=="petugas"&&e.nik!==nik)throw Error("AKSES_FORMULIR_DITOLAK");
