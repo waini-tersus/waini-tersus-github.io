@@ -438,10 +438,12 @@ onAuthStateChanged(auth,async user=>{
   if(role==="karyawan"){
     document.querySelectorAll(".menu-group").forEach(group=>{
       const heading=group.querySelector(".group-title");
-      const namaMenu=heading ? heading.textContent.trim() : "";
+      const namaMenu=heading ? heading.textContent.trim().toUpperCase() : "";
+      const isDataUmumKaryawan=namaMenu==="DATA UMUM KARYAWAN";
       const berisiPanduan=!!group.querySelector('a[href="panduan_bantuan.html"]');
-      // Karyawan hanya melihat Data Umum dan kartu Panduan & Bantuan.
-      group.hidden = !["Data Umum","Informasi & Bantuan"].includes(namaMenu) && !berisiPanduan;
+      // Karyawan dapat melihat dan menggunakan menu Data Umum Karyawan.
+      // Grup lain tetap disembunyikan, kecuali Panduan & Bantuan.
+      group.hidden = !isDataUmumKaryawan && !berisiPanduan;
     });
 
     // Karyawan hanya melihat panel Informasi & Pengumuman,
