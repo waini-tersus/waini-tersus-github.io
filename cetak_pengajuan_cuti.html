@@ -67,8 +67,12 @@ function setBusy(msg){document.title=msg+" | Formulir Cuti"}
 async function load(){
  if(!id)throw Error("ID_PENGAJUAN_TIDAK_ADA");
  const user=auth.currentUser;if(!user)throw Error("SESI_LOGIN_TIDAK_ADA");
- const nik=requestedNik,role=requestedRole;if(!nik||!role)throw Error("SESI_WAINI_TIDAK_ADA");
- const p=await getDoc(doc(db,"pengguna",nik)),profile=p.exists()?p.data():{},roles=Array.isArray(profile.roles)?profile.roles:[];if(!p.exists()||profile.uid_auth!==user.uid||profile.status!=="aktif"||profile.role_aktif!==role||!roles.includes(role))throw Error("AKSES_DITOLAK");
+ const emailNik=String(user.email||"").match(/^([^@]+)@akun\\.waini-tersus\\.firebaseapp\\.com$/i)?.[1]?.toUpperCase()||"";
+ const nik=requestedNik||sessionStorage.getItem("wt_nik")||emailNik;if(!nik)throw Error("IDENTITAS_AKUN_TIDAK_DITEMUKAN");
+ const p=await getDoc(doc(db,"pengguna",nik)),profile=p.exists()?p.data():{},roles=Array.isArray(profile.roles)?profile.roles:[],role=String(profile.role_aktif||"");
+ if(!p.exists()||profile.uid_auth!==user.uid||profile.status!=="aktif"||!role||!roles.includes(role)||!["super_admin","leader","admin","petugas","karyawan"].includes(role))throw Error("AKSES_DITOLAK");
+ if(requestedRole&&requestedRole!==role)console.warn("Peran pada URL berbeda dari peran aktif; menggunakan peran aktif pada profil.");
+ sessionStorage.setItem("wt_nik",nik);sessionStorage.setItem("wt_role",role);
  const snap=await getDoc(doc(db,"pengajuan_cuti",id));if(!snap.exists())throw Error("PENGAJUAN_TIDAK_DITEMUKAN");
  const r=snap.data(),e=r.identitas_karyawan||{};if(!e.nik)throw Error("NIK_PENGAJUAN_TIDAK_ADA");let employeeSnap=null;try{employeeSnap=await getDoc(doc(db,"data_karyawan",String(e.nik)))}catch(readError){console.warn("Data master karyawan tidak dapat dibaca; memakai snapshot identitas pada pengajuan.",readError)}const master={...e,...(employeeSnap?.exists()?employeeSnap.data():{})},tmk=parseDate(master.TMK||master.tmk),requested=parseDate(r.tanggal_pengajuan)||new Date(),start=parseDate(r.tanggal_mulai),end=parseDate(r.tanggal_selesai);
  if(role!=="super_admin"&&role!=="petugas"&&e.nik!==nik)throw Error("AKSES_FORMULIR_DITOLAK");
