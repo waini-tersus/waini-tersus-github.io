@@ -300,28 +300,11 @@ let savedEvaluations=[],currentEvaluationId=null,savedEvaluationsLoaded=false;
 function setTab(tab){document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll('[data-form-panel="1"]').forEach(p=>p.hidden=tab!=="form");$("rekapPanel").hidden=tab!=="rekap";$("historyPanel").hidden=tab!=="history";if(tab==="rekap"||tab==="history")loadSavedEvaluations()}
 document.querySelectorAll(".tab-btn").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
 function setFormReadOnly(readOnly){$("saveBtn").disabled=readOnly;$("editBtn").disabled=!currentEvaluationId||!readOnly}
-function normalizeScoreNik(value){return String(value??"").trim().toUpperCase()}
-function normalizeScorePeriod(value){return String(value??"").trim()}
-function savedRecordPeriod(record){
- const fromData=normalizeScorePeriod(record.data?.period);
- if(/^\\d{4}-\\d{2}$/.test(fromData))return fromData;
- const match=String(record.id||"").match(/_(\\d{4}-\\d{2})$/);
- return match?match[1]:"";
-}
-function savedRecordMatchesNik(record,nik){
- const target=normalizeScoreNik(nik),stored=normalizeScoreNik(record.data?.nik);
- const id=String(record.id||"").trim().toUpperCase();
- return !!target&&(stored===target||id.startsWith(target+"_"));
-}
-function findSavedEvaluation(nik,period){
- const targetPeriod=normalizeScorePeriod(period);
- return savedEvaluations.find(x=>savedRecordMatchesNik(x,nik)&&savedRecordPeriod(x)===targetPeriod);
-}
 async function openSavedEvaluationForSelection(){
  const nik=$("nik").value,period=$("period").value;
  if(!nik||!period||currentEvaluationId)return;
  if(!savedEvaluationsLoaded)await loadSavedEvaluations();
- const record=findSavedEvaluation(nik,period);
+ const record=savedEvaluations.find(x=>x.id===nik+"_"+period);
  if(record){
   loadIntoForm(record);
   $("saveMessage").textContent="Data penilaian periode "+period+" berhasil dipanggil kembali. Nilai tersimpan: "+record.data.total+". Klik EDIT jika ingin mengubahnya.";
@@ -343,7 +326,7 @@ async function openMonthlyScoreBadge(month){
  const year=selectedPeriod?selectedPeriod.slice(0,4):String(new Date().getFullYear());
  const targetPeriod=year+"-"+String(month).padStart(2,"0");
  if(!savedEvaluationsLoaded)await loadSavedEvaluations();
- const record=findSavedEvaluation(nik,targetPeriod);
+ const record=savedEvaluations.find(x=>x.id===nik+"_"+targetPeriod);
  if(record){
   loadIntoForm(record);
   setFormReadOnly(false);
@@ -362,10 +345,11 @@ async function openMonthlyScoreBadge(month){
 }
 function renderMonthlyScore(){
  const nik=$("nik").value,period=$("period").value,grid=$("monthlyScoreGrid");
- const employeeRecordsForScores=nik?savedEvaluations.filter(r=>savedRecordMatchesNik(r,nik)&&/^\\d{4}-\\d{2}$/.test(savedRecordPeriod(r))):[];
- const selectedYear=period?normalizeScorePeriod(period).slice(0,4):String(new Date().getFullYear());
- const records=employeeRecordsForScores.filter(r=>savedRecordPeriod(r).startsWith(selectedYear+"-"));
- const byMonth=new Map(records.map(r=>[savedRecordPeriod(r).slice(5,7),r.data]));
+ const employeeRecordsForScores=nik?savedEvaluations.filter(r=>r.data.nik===nik&&/^\\d{4}-\\d{2}$/.test(r.data.period||"")):[];
+ const latestYear=employeeRecordsForScores.map(r=>r.data.period.slice(0,4)).sort().pop();
+ const selectedYear=period?period.slice(0,4):(latestYear||String(new Date().getFullYear()));
+ const records=employeeRecordsForScores.filter(r=>(r.data.period||"").startsWith(selectedYear+"-"));
+ const byMonth=new Map(records.map(r=>[(r.data.period||"").slice(5,7),r.data]));
  grid.innerHTML="";
  if(!nik)return;
  monthNames.forEach((name,index)=>{
