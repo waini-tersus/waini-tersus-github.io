@@ -321,13 +321,10 @@ function loadIntoForm(record){currentEvaluationId=record.id;const d=record.data;
 function fillFilter(id,values,label){const el=$(id),old=el.value;el.innerHTML='<option value="">'+label+'</option>';[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id")).forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;el.appendChild(o)});el.value=old}
 const monthNames=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 function renderMonthlyScore(){
- const nik=$("nik").value,grid=$("monthlyScoreGrid");
- if(!nik){grid.innerHTML='<p class="muted">Pilih karyawan untuk melihat ringkasan nilai.</p>';return}
- const records=savedEvaluations.filter(r=>r.data.nik===nik&&(r.data.period||"").length>=7);
- const currentYear=String(new Date().getFullYear());
- const years=[...new Set(records.map(r=>(r.data.period||"").slice(0,4)))].sort((a,b)=>b.localeCompare(a));
- const year=years.includes(currentYear)?currentYear:(years[0]||currentYear);
- const byMonth=new Map(records.filter(r=>(r.data.period||"").startsWith(year+"-")).map(r=>[(r.data.period||"").slice(5,7),r.data]));
+ const nik=$("nik").value,period=$("period").value,grid=$("monthlyScoreGrid");
+ const selectedYear=period?period.slice(0,4):"";
+ const records=nik&&selectedYear?savedEvaluations.filter(r=>r.data.nik===nik&&(r.data.period||"").startsWith(selectedYear+"-")):[];
+ const byMonth=new Map(records.map(r=>[(r.data.period||"").slice(5,7),r.data]));
  grid.innerHTML=monthNames.slice(0,6).map((name,index)=>{
   const month=String(index+1).padStart(2,"0"),data=byMonth.get(month);
   const item=document.createElement("div");item.className="monthly-score-item"+(data?" has-score":"");
@@ -337,6 +334,8 @@ function renderMonthlyScore(){
   item.append(num,value,label);return item.outerHTML;
  }).join("");
 }
+
+$("period").addEventListener("change",renderMonthlyScore);
 
 function renderRekap(){
  const division=$("filterDivision").value,department=$("filterDepartment").value,grade=$("filterGrade").value,status=$("filterStatus").value,year=$("filterYear").value,month=$("filterMonth").value;
