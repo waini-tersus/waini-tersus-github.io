@@ -581,6 +581,44 @@
     "KELUAR":"退出登录",
     "DATA UMUM / TUGAS HARIAN":"基本信息 / 每日任务",
     "DATA UMUM / ABSENSI PRIBADI":"基本信息 / 个人考勤",
+    "Perjalanan dinas":"出差",
+    "Cuti roster / mingguan / tahunan / 13:1":"排班休假 / 周休 / 年假 / 13:1",
+    "Sakit dengan surat dokter":"持医生证明病假",
+    "Izin resmi":"正式请假",
+    "Izin panggilan negara":"国家征召请假",
+    "Tidak masuk pada libur nasional sesuai ketentuan roster":"根据排班规定在国家节假日休息",
+    "Terlambat / pulang cepat disetujui":"迟到 / 经批准提前下班",
+    "Masuk kerja pada libur nasional":"国家节假日出勤",
+    "LWOP":"无薪缺勤",
+    "Mangkir":"旷工",
+    "Periode berhasil dimuat. Input, rekap, dan riwayat terhubung ke data periode ini.":"期间加载成功。录入、汇总和记录已连接到该期间的数据。",
+    "Absensi tersimpan untuk ":"考勤已保存，员工人数：",
+    " perubahan dicatat pada riwayat.":" 项变更已记录在历史记录中。",
+    " karyawan berubah, belum disimpan":" 名员工已更改，尚未保存",
+    "Jumlah Karyawan Aktif":"在职员工人数",
+    "SUMMARY ABSENSI":"考勤汇总",
+    "PERIODE":"期间",
+    "DETAIL ABSENSI HARIAN":"每日考勤明细",
+    "Position":"职位",
+    "Date of Joint":"入职日期",
+    "Dept":"部门",
+    "Roster / Lokal":"排班 / 本地",
+    "Description":"说明",
+    "Total Potongan Absensi & Insentif Tanggal Merah":"考勤扣款及法定节假日津贴总计",
+    "Absence Code":"缺勤代码",
+    "Date":"日期",
+    "Employee":"员工",
+    "Name":"姓名",
+    "Department":"部门",
+    "Work Shift":"工作班次",
+    "Attendance Code":"考勤代码",
+    "Remarks":"备注",
+    "Attendance Summary":"考勤汇总",
+    "Attendance History":"考勤记录",
+    "Previous":"变更前",
+    "New Value":"变更后",
+    "Changed By":"修改人",
+    "Assignment":"任务分配",
   };
   const reverse = Object.fromEntries(Object.entries(translations).map(([id, zh]) => [zh, id]));
   let language = localStorage.getItem(KEY) === "zh" ? "zh" : "id";
@@ -592,16 +630,19 @@
     if (target !== "zh" && key.startsWith("欢迎，")) return "Selamat datang, " + key.slice("欢迎，".length).trimStart();
     // Terjemahkan label jumlah/paginasi tabel yang memuat angka dinamis.
     const countPatterns = [
-      /^Menampilkan\\s+(\\d+)\\s*[-–]\\s*(\\d+)\\s+dari\\s+(\\d+)\\s+(data|baris|entri)$/i,
-      /^Menampilkan\\s+(\\d+)\\s+sampai\\s+(\\d+)\\s+dari\\s+(\\d+)\\s+(data|baris|entri)$/i,
-      /^Showing\\s+(\\d+)\\s+to\\s+(\\d+)\\s+of\\s+(\\d+)\\s+entries$/i
+      /^Menampilkan\s+(\d+)\s*[-–]\s*(\d+)\s+dari\s+(\d+)\s+(data|baris|entri)$/i,
+      /^Menampilkan\s+(\d+)\s+sampai\s+(\d+)\s+dari\s+(\d+)\s+(data|baris|entri)$/i,
+      /^Showing\s+(\d+)\s+to\s+(\d+)\s+of\s+(\d+)\s+entries$/i
     ];
     const dynamicPatterns = [
-      /^(\\d+)\\s+karyawan(?:\\s+dalam\\s+lingkup)?$/i,
-      /^(\\d+)\\s+riwayat$/i,
-      /^(\\d+)\\s+catatan$/i,
-      /^(\\d+)\\s+tanggal\\s+tercatat\\s+·\\s+(\\d+)\\s+hari\\s+masuk\\/dinas\\/libur\\s+nasional$/i,
-      /^(\\d+)\\s*[–-]\\s*(\\d+)\\s+dari\\s+(\\d+)\\s+karyawan$/i
+      /^(\d+)\s+karyawan(?:\s+dalam\s+lingkup)?$/i,
+      /^(\d+)\s+riwayat$/i,
+      /^(\d+)\s+catatan$/i,
+      /^(\d+)\s+tanggal\s+tercatat\s+·\s+(\d+)\s+hari\s+masuk\/dinas\/libur\s+nasional$/i,
+      /^(\d+)\s*[–-]\s*(\d+)\s+dari\s+(\d+)\s+karyawan$/i,
+      /^(\\d+)\\s+karyawan\\s+berubah,\\s+belum\\s+disimpan$/i,
+      /^Halaman\\s+(\\d+)\\/(\\d+)$/i,
+      /^(\\d+)\\s+perubahan\\s+dicatat\\s+pada\\s+riwayat\\.?$/i
     ];
     for (const pattern of countPatterns) {
       const m = key.match(pattern);
