@@ -22,6 +22,33 @@ footer{text-align:center;color:#8b93a0;font-size:10px;padding:14px}
 [hidden]{display:none!important}
 @media(max-width:850px){main{padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.panel-body{padding:10px}.panel-head{padding:11px}.tab{padding:11px 10px;font-size:10px}.page-head{display:block}.page-head .btn{margin-top:9px}header{padding:10px 12px}.brand{font-size:12px}.grid{gap:8px}}
+/* Landscape orientation: compact spacing and keep controls/table usable on short screens */
+@media (orientation:landscape) and (max-height:600px){
+ header{padding:8px 14px}
+ main{padding:10px 14px}
+ .page-head{margin-bottom:10px;gap:10px}
+ .page-head h1{font-size:20px}
+ .page-head p{font-size:10px;margin-top:4px}
+ .panel{margin-bottom:10px}
+ .panel-head{padding:9px 12px}
+ .panel-body{padding:10px 12px}
+ #inputView .panel:first-child .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #inputView .panel:first-child .tools{margin-top:8px!important}
+ #inputView .panel:first-child .tools .btn{min-height:38px}
+ #inputView .panel:first-child .tools .hint{margin:0;flex:1;min-width:160px}
+ #inputView .panel:first-child .grid[style*="margin-top"]{margin-top:8px!important}
+ .field label{font-size:9px;margin-bottom:4px}
+ .field input,.field select{min-height:36px;padding:6px 8px}
+ #entryPanel .table-wrap{max-height:58vh;overflow:auto}
+ #entryPanel table{min-width:700px}
+ #entryPanel th,#entryPanel td{padding:7px 8px}
+ .tab{padding:9px 12px}
+ .notice{padding:8px 10px;margin-bottom:8px}
+}
+@media (orientation:landscape) and (max-height:420px){
+ .panel-body{padding:8px}
+ #entryPanel .table-wrap{max-height:52vh}
+}
 </style>
 
 <!-- WAINI-TERSUS visual polish: CSS-only, preserves existing behavior -->
