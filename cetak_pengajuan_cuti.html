@@ -67,7 +67,7 @@ function setBusy(msg){document.title=msg+" | Formulir Cuti"}
 async function load(){
  if(!id)throw Error("ID_PENGAJUAN_TIDAK_ADA");
  const user=auth.currentUser;if(!user)throw Error("SESI_LOGIN_TIDAK_ADA");
- const authEmail=String(user.email||"").toLowerCase(),emailNik=authEmail.endsWith("@akun.waini-tersus.firebaseapp.com")?authEmail.split("@")[0].toUpperCase():"";
+ const authEmail=String(user.email||"").trim(),emailNik=authEmail.includes("@")?authEmail.split("@")[0].trim().toUpperCase():"";
  const nik=requestedNik||sessionStorage.getItem("wt_nik")||emailNik;if(!nik)throw Error("IDENTITAS_AKUN_TIDAK_DITEMUKAN");
  const p=await getDoc(doc(db,"pengguna",nik)),profile=p.exists()?p.data():{},roles=Array.isArray(profile.roles)?profile.roles:[],role=String(profile.role_aktif||"");
  if(!p.exists()||profile.uid_auth!==user.uid||profile.status!=="aktif"||!role||!roles.includes(role)||!["super_admin","leader","admin","petugas","karyawan"].includes(role))throw Error("AKSES_DITOLAK");
