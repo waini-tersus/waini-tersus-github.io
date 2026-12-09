@@ -448,7 +448,7 @@
     "Firestore menolak ":"Firestore 拒绝了",
     ". Periksa Rules dan dokumen yang sesuai.":"。请检查相应的规则和文档。",
     "Diagnosis tersimpan tidak dapat dibaca: ":"无法读取已保存的诊断信息：",
-    "Pesan diagnosis dihapus.":"诊断信息已清除。"
+    "Pesan diagnosis dihapus.":"诊断信息已清除。",
     "Absensi Karyawan":"员工考勤",
     "Input, rekap, dan riwayat menggunakan data absensi serta lingkup penugasan yang sama.":"考勤录入、汇总和记录使用相同的考勤数据及任务范围。",
     "INPUT ABSEN":"录入考勤",
@@ -814,7 +814,7 @@
   }
   function setLanguage(next) {
     language = next === "zh" ? "zh" : "id";
-    localStorage.setItem(KEY, language);
+    try { localStorage.setItem(KEY, language); } catch (_) {}
     document.documentElement.lang = language === "zh" ? "zh-CN" : "id";
     document.documentElement.dataset.language = language;
     document.title = translateText(originalTitle);
