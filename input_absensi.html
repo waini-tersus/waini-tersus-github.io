@@ -65,8 +65,10 @@ footer{padding:18px;background:#f1eef5;color:#6b7280}
  <div id="message" class="notice">Memeriksa sesi pengguna…</div>
  <section id="inputView">
   <section class="panel"><div class="panel-head"><h2>Penugasan dan Periode</h2><span class="tag" id="scopeCount">Belum dipilih</span></div><div class="panel-body">
-   <div class="grid"><div class="field"><label for="assignment">PENUGASAN AKTIF</label><select id="assignment"><option value="">Memuat penugasan…</option></select></div><div class="field"><label for="referenceDate">TANGGAL ACUAN</label><input id="referenceDate" type="date"></div><div class="field"><label for="attendanceDate">TANGGAL INPUT ABSEN</label><select id="attendanceDate" disabled><option value="">Pilih periode dahulu</option></select></div><div class="field"><label for="employeeSearch">CARI KARYAWAN</label><input id="employeeSearch" type="search" placeholder="Nama atau NIK"></div></div>
-   <p class="hint">Periode absensi berjalan dari tanggal 11 sampai tanggal 10 bulan berikutnya. Tanggal 1–10 termasuk periode yang dimulai tanggal 11 bulan sebelumnya. Pemilihan departemen, shift, atau perorangan mengikuti daftar NIK yang sudah dibentuk pada penugasan.</p>
+   <div class="grid"><div class="field"><label for="assignment">PENUGASAN AKTIF</label><select id="assignment"><option value="">Memuat penugasan…</option></select></div><div class="field"><label for="referenceDate">TANGGAL ACUAN</label><input id="referenceDate" type="date"></div></div>
+
+   <div class="grid" style="margin-top:12px"><div class="field"><label for="attendanceDate">TANGGAL INPUT ABSEN</label><select id="attendanceDate" disabled><option value="">Pilih periode dahulu</option></select></div><div class="field"><label for="employeeSearch">CARI KARYAWAN</label><input id="employeeSearch" type="search" placeholder="Nama atau NIK"></div></div>
+   <p class="hint" style="margin-top:12px">Periode absensi berjalan dari tanggal 11 sampai tanggal 10 bulan berikutnya. Tanggal 1–10 termasuk periode yang dimulai tanggal 11 bulan sebelumnya. Pemilihan departemen, shift, atau perorangan mengikuti daftar NIK yang sudah dibentuk pada penugasan.</p>
    <div class="tools" style="margin-top:12px"><button class="btn" id="loadBtn" type="button">BUKA PERIODE</button><span class="hint" id="periodLabel">Pilih penugasan dan tanggal acuan.</span></div>
   </div></section>
   <section class="panel" id="entryPanel" hidden><div class="panel-head"><h2>Input Kode Kehadiran</h2><span class="tag" id="employeeCount">0 karyawan</span></div><div class="panel-body">
