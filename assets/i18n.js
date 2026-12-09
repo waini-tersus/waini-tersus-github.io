@@ -7,6 +7,9 @@
     "Mandarin Sederhana":"简体中文",
     "简体中文":"简体中文",
     "Selamat Datang,":"欢迎，",
+    "WAINI-TERSUS | Selamat Datang":"WAINI-TERSUS | 欢迎",
+    "MASUK":"登录",
+    "MEMERIKSA...":"正在验证...",
     "Sedulur WAINI!":"WAINI 的伙伴们！",
     "Wadah Informasi Internal":"内部信息平台",
     "Terminal Khusus":"专用码头",
@@ -146,7 +149,30 @@
     "Gagal":"失败",
     "Terjadi kesalahan":"发生错误",
     "Mohon tunggu":"请稍候",
-    "Selesai":"完成"
+    "Selesai":"完成",
+    "NIK dan password wajib diisi.":"员工编号和密码均为必填项。",
+    "NIK belum terdaftar atau belum memiliki akses. Periksa kembali NIK atau hubungi administrator.":"员工编号尚未注册或尚无访问权限。请检查员工编号或联系管理员。",
+    "Data identitas akun belum lengkap. Hubungi administrator.":"账户身份信息不完整。请联系管理员。",
+    "Profil pengguna tidak ditemukan. Hubungi administrator.":"未找到用户资料。请联系管理员。",
+    "Identitas akun tidak cocok dengan profil pegawai. Hubungi administrator.":"账户身份与员工资料不匹配。请联系管理员。",
+    "Akun belum aktif. Silakan hubungi administrator.":"账户尚未启用。请联系管理员。",
+    "Akun belum memiliki hak akses. Hubungi administrator.":"账户尚未分配访问权限。请联系管理员。",
+    "NIK atau password tidak sesuai.":"员工编号或密码不正确。",
+    "Terlalu banyak percobaan. Coba kembali beberapa saat lagi.":"尝试次数过多。请稍后再试。",
+    "Login gagal. Silakan coba kembali.":"登录失败。请重试。",
+    "HAPUS PESAN DIAGNOSIS":"清除诊断信息",
+    "DIAGNOSIS LOGIN TERSIMPAN":"已保存登录诊断信息",
+    "DIAGNOSIS LOGIN":"登录诊断信息",
+    "Pesan diagnosis dihapus.":"诊断信息已清除。",
+    "Pesan ini tidak akan hilang sampai kamu menekan tombol HAPUS PESAN.":"此信息将保留，直到您点击“清除诊断信息”按钮。",
+    "Waktu:":"时间：",
+    "Tahap:":"阶段：",
+    "Kode:":"代码：",
+    "Pesan:":"信息：",
+    "Firestore menolak ":"Firestore 拒绝了",
+    ". Periksa Rules dan dokumen yang sesuai.":"。请检查相应的规则和文档。",
+    "Diagnosis tersimpan tidak dapat dibaca: ":"无法读取已保存的诊断信息：",
+    "Pesan diagnosis dihapus.":"诊断信息已清除。"
   };
   const reverse = Object.fromEntries(Object.entries(translations).map(([id, zh]) => [zh, id]));
   let language = localStorage.getItem(KEY) === "zh" ? "zh" : "id";
@@ -210,6 +236,7 @@
     localStorage.setItem(KEY, language);
     document.documentElement.lang = language === "zh" ? "zh-CN" : "id";
     document.documentElement.dataset.language = language;
+    document.title = translateText("WAINI-TERSUS | Selamat Datang");
     const control = document.getElementById("wt-language-switch");
     if (control) control.remove();
     // Revert known translations before applying the selected language.
@@ -256,6 +283,7 @@
   }
   function init() {
     document.documentElement.lang = language === "zh" ? "zh-CN" : "id";
+    document.title = translateText(document.title);
     document.documentElement.dataset.language = language;
     addLanguageControl();
     translateTree(document.body);
