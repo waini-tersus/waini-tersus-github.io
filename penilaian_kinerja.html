@@ -344,26 +344,33 @@ async function openMonthlyScoreBadge(month){
  renderMonthlyScore();
 }
 function renderMonthlyScore(){
- const nik=$("nik").value,period=$("period").value,grid=$("monthlyScoreGrid");
- const employeeRecordsForScores=nik?savedEvaluations.filter(r=>r.data.nik===nik&&/^\\d{4}-\\d{2}$/.test(r.data.period||"")):[];
- const latestYear=employeeRecordsForScores.map(r=>r.data.period.slice(0,4)).sort().pop();
- const selectedYear=period?period.slice(0,4):(latestYear||String(new Date().getFullYear()));
- const records=employeeRecordsForScores.filter(r=>(r.data.period||"").startsWith(selectedYear+"-"));
- const byMonth=new Map(records.map(r=>[(r.data.period||"").slice(5,7),r.data]));
- grid.innerHTML="";
- if(!nik)return;
- monthNames.forEach((name,index)=>{
-  const month=String(index+1).padStart(2,"0"),data=byMonth.get(month);
-  const item=document.createElement("button");item.type="button";item.className="monthly-score-item"+(data?" has-score":"");
-  item.setAttribute("aria-label","Buka penilaian "+name+" "+selectedYear+(data?" nilai "+data.total:" belum dinilai"));
-  item.title="Klik untuk membuka atau mengedit penilaian "+name+" "+selectedYear;
-  const num=document.createElement("span");num.textContent=String(index+1);
-  const value=document.createElement("strong");value.textContent=data&&data.total!==undefined&&data.total!==null?String(data.total):"00";
-  const label=document.createElement("small");label.textContent=name;
-  item.append(num,value,label);item.addEventListener("click",()=>openMonthlyScoreBadge(index+1));grid.appendChild(item);
- });
+  const nik=$("nik").value,period=$("period").value,grid=$("monthlyScoreGrid");
+  const employeeRecordsForScores=nik?savedEvaluations.filter(r=>{
+   const idMatch=String(r.id||"").match(/_(\d{4}-\d{2})$/);
+   const recordNik=r.data.nik||(idMatch?String(r.id).slice(0,-8):"");
+   const recordPeriod=r.data.period||(idMatch?idMatch[1]:"");
+   return String(recordNik)===String(nik)&&/^\d{4}-\d{2}$/.test(recordPeriod);
+  }).map(r=>{
+   const idMatch=String(r.id||"").match(/_(\d{4}-\d{2})$/);
+   return {...r,data:{...r.data,period:r.data.period||(idMatch?idMatch[1]:"")}};
+  }):[];
+  const latestYear=employeeRecordsForScores.map(r=>r.data.period.slice(0,4)).sort().pop();
+  const selectedYear=period?period.slice(0,4):(latestYear||String(new Date().getFullYear()));
+  const records=employeeRecordsForScores.filter(r=>(r.data.period||"").startsWith(selectedYear+"-"));
+  const byMonth=new Map(records.map(r=>[(r.data.period||"").slice(5,7),r.data]));
+  grid.innerHTML="";
+  if(!nik)return;
+  monthNames.forEach((name,index)=>{
+   const month=String(index+1).padStart(2,"0"),data=byMonth.get(month);
+   const item=document.createElement("button");item.type="button";item.className="monthly-score-item"+(data?" has-score":"");
+   item.setAttribute("aria-label","Buka penilaian "+name+" "+selectedYear+(data?" nilai "+data.total:" belum dinilai"));
+   item.title="Klik untuk membuka atau mengedit penilaian "+name+" "+selectedYear;
+   const num=document.createElement("span");num.textContent=String(index+1);
+   const value=document.createElement("strong");value.textContent=data&&data.total!==undefined&&data.total!==null?String(data.total):"00";
+   const label=document.createElement("small");label.textContent=name;
+   item.append(num,value,label);item.addEventListener("click",()=>openMonthlyScoreBadge(index+1));grid.appendChild(item);
+  });
 }
-
 $("period").addEventListener("change",renderMonthlyScore);
 
 function renderRekap(){
