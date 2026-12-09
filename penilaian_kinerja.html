@@ -98,7 +98,7 @@ footer{padding:18px;background:#f1eef5;color:#6b7280}
 <div class="actions no-print"><div class="row-actions"><button class="btn" id="saveBtn">SIMPAN</button><button class="btn light" id="editBtn" disabled>EDIT</button></div><div class="row-actions"><button class="btn light" id="printBtn">CETAK / SIMPAN PDF</button><button class="btn light" id="resetBtn">KOSONGKAN FORM</button></div></div><p class="muted" id="saveMessage" aria-live="polite">Penilaian baru belum disimpan.</p>
 </div></section>
 
-<section class="panel" id="monthlyScorePanel"><div class="panel-body"><div class="monthly-score-toolbar"><span class="muted">TAHUN</span><select id="monthlyScoreYear" aria-label="Tahun ringkasan nilai"></select></div><div id="monthlyScoreGrid" class="monthly-score-grid" role="group" aria-label="Nilai Januari sampai Juni"><p class="muted">Pilih karyawan untuk melihat ringkasan nilai.</p></div><p class="muted" id="monthlyScoreNote">00 berarti belum ada penilaian tersimpan untuk bulan tersebut.</p></div></section>
+<section class="panel" id="monthlyScorePanel"><div class="panel-body"><div id="monthlyScoreGrid" class="monthly-score-grid" role="group" aria-label="Nilai Januari sampai Juni"><p class="muted">Pilih karyawan untuk melihat ringkasan nilai.</p></div></div></section>
 
 <section class="panel" id="rekapPanel" hidden><div class="panel-head"><h2>REKAP NILAI KINERJA</h2><p class="muted">Rekap hanya menggunakan penilaian yang sudah tersimpan.</p></div><div class="panel-body">
 <div class="filter-grid">
@@ -321,27 +321,22 @@ function loadIntoForm(record){currentEvaluationId=record.id;const d=record.data;
 function fillFilter(id,values,label){const el=$(id),old=el.value;el.innerHTML='<option value="">'+label+'</option>';[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id")).forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;el.appendChild(o)});el.value=old}
 const monthNames=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 function renderMonthlyScore(){
- const nik=$("nik").value,yearEl=$("monthlyScoreYear"),grid=$("monthlyScoreGrid");
- const years=[...new Set([String(new Date().getFullYear()),...savedEvaluations.filter(r=>r.data.nik===nik).map(r=>(r.data.period||"").slice(0,4)).filter(Boolean)])].sort((a,b)=>b.localeCompare(a));
- const previous=yearEl.value,desired=previous||String(new Date().getFullYear());
- yearEl.innerHTML="";
- years.forEach(y=>{const option=document.createElement("option");option.value=y;option.textContent=y;yearEl.appendChild(option)});
- yearEl.value=years.includes(desired)?desired:(years[0]||String(new Date().getFullYear()));
+ const nik=$("nik").value,grid=$("monthlyScoreGrid");
  if(!nik){grid.innerHTML='<p class="muted">Pilih karyawan untuk melihat ringkasan nilai.</p>';return}
- const year=yearEl.value;
- const records=savedEvaluations.filter(r=>r.data.nik===nik&&(r.data.period||"").startsWith(year+"-"));
- const byMonth=new Map(records.map(r=>[(r.data.period||"").slice(5,7),r.data]));
+ const records=savedEvaluations.filter(r=>r.data.nik===nik&&(r.data.period||"").length>=7);
+ const currentYear=String(new Date().getFullYear());
+ const years=[...new Set(records.map(r=>(r.data.period||"").slice(0,4)))].sort((a,b)=>b.localeCompare(a));
+ const year=years.includes(currentYear)?currentYear:(years[0]||currentYear);
+ const byMonth=new Map(records.filter(r=>(r.data.period||"").startsWith(year+"-")).map(r=>[(r.data.period||"").slice(5,7),r.data]));
  grid.innerHTML=monthNames.slice(0,6).map((name,index)=>{
-  const month=String(index+1).padStart(2,"0"),data=byMonth.get(month),score=data&&data.total!==undefined&&data.total!==null?Number(data.total):0;
+  const month=String(index+1).padStart(2,"0"),data=byMonth.get(month);
   const item=document.createElement("div");item.className="monthly-score-item"+(data?" has-score":"");
   const num=document.createElement("span");num.textContent=String(index+1);
-  const value=document.createElement("strong");value.textContent=data?String(score):"00";
+  const value=document.createElement("strong");value.textContent=data&&data.total!==undefined&&data.total!==null?String(data.total):"00";
   const label=document.createElement("small");label.textContent=name;
   item.append(num,value,label);return item.outerHTML;
  }).join("");
- $("monthlyScoreNote").textContent="NIK: "+nik+" · Tahun "+year+" · 00 berarti belum ada penilaian tersimpan.";
 }
-$("monthlyScoreYear").addEventListener("change",renderMonthlyScore);
 
 function renderRekap(){
  const division=$("filterDivision").value,department=$("filterDepartment").value,grade=$("filterGrade").value,status=$("filterStatus").value,year=$("filterYear").value,month=$("filterMonth").value;
