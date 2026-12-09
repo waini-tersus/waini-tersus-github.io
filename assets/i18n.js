@@ -91,6 +91,7 @@
     "LOKASI":"地点",
     "↔ KEMBALI KE PERAN":"↔ 返回角色选择",
     "DATA UMUM KARYAWAN":"员工基本信息",
+    "INPUT PRESENSI":"考勤录入",
     "Profil Karyawan":"员工资料",
     "Lihat data kepegawaian pribadi":"查看个人员工信息",
     "Pengajuan Cuti":"请假申请",
