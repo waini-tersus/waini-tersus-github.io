@@ -302,10 +302,20 @@ document.querySelectorAll(".tab-btn").forEach(b=>b.addEventListener("click",()=>
 function setFormReadOnly(readOnly){$("saveBtn").disabled=readOnly;$("editBtn").disabled=!currentEvaluationId||!readOnly}
 function normalizeScoreNik(value){return String(value??"").trim().toUpperCase()}
 function normalizeScorePeriod(value){return String(value??"").trim()}
+function savedRecordPeriod(record){
+ const fromData=normalizeScorePeriod(record.data?.period);
+ if(/^\\d{4}-\\d{2}$/.test(fromData))return fromData;
+ const match=String(record.id||"").match(/_(\\d{4}-\\d{2})$/);
+ return match?match[1]:"";
+}
+function savedRecordMatchesNik(record,nik){
+ const target=normalizeScoreNik(nik),stored=normalizeScoreNik(record.data?.nik);
+ const id=String(record.id||"").trim().toUpperCase();
+ return !!target&&(stored===target||id.startsWith(target+"_"));
+}
 function findSavedEvaluation(nik,period){
- const targetNik=normalizeScoreNik(nik),targetPeriod=normalizeScorePeriod(period);
- return savedEvaluations.find(x=>normalizeScoreNik(x.data?.nik)===targetNik&&normalizeScorePeriod(x.data?.period)===targetPeriod)
-  ||savedEvaluations.find(x=>x.id===String(nik).trim()+"_"+targetPeriod);
+ const targetPeriod=normalizeScorePeriod(period);
+ return savedEvaluations.find(x=>savedRecordMatchesNik(x,nik)&&savedRecordPeriod(x)===targetPeriod);
 }
 async function openSavedEvaluationForSelection(){
  const nik=$("nik").value,period=$("period").value;
@@ -352,10 +362,10 @@ async function openMonthlyScoreBadge(month){
 }
 function renderMonthlyScore(){
  const nik=$("nik").value,period=$("period").value,grid=$("monthlyScoreGrid");
- const employeeRecordsForScores=nik?savedEvaluations.filter(r=>normalizeScoreNik(r.data?.nik)===normalizeScoreNik(nik)&&/^\\d{4}-\\d{2}$/.test(normalizeScorePeriod(r.data?.period))):[];
+ const employeeRecordsForScores=nik?savedEvaluations.filter(r=>savedRecordMatchesNik(r,nik)&&/^\\d{4}-\\d{2}$/.test(savedRecordPeriod(r))):[];
  const selectedYear=period?normalizeScorePeriod(period).slice(0,4):String(new Date().getFullYear());
- const records=employeeRecordsForScores.filter(r=>normalizeScorePeriod(r.data.period).startsWith(selectedYear+"-"));
- const byMonth=new Map(records.map(r=>[(r.data.period||"").slice(5,7),r.data]));
+ const records=employeeRecordsForScores.filter(r=>savedRecordPeriod(r).startsWith(selectedYear+"-"));
+ const byMonth=new Map(records.map(r=>[savedRecordPeriod(r).slice(5,7),r.data]));
  grid.innerHTML="";
  if(!nik)return;
  monthNames.forEach((name,index)=>{
