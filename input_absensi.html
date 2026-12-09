@@ -92,7 +92,11 @@ footer{padding:18px;background:#f1eef5;color:#6b7280}
 /* Keep the attendance-code column compact */
 #entryPanel th:nth-child(2){width:125px;min-width:125px}
 #entryPanel td:nth-child(2){width:125px;min-width:125px}
-#entryPanel td:nth-child(2) select{width:110px;min-width:0;max-width:110px;padding:5px 6px}
+ #entryPanel td:nth-child(2) select{width:110px;min-width:0;max-width:110px;padding:5px 6px}
+#entryPanel table{min-width:980px}
+#entryPanel th:last-child{min-width:260px}
+#entryPanel td:last-child .attendance-note{width:250px;min-width:230px;min-height:34px;border:1px solid #d9dfe7;border-radius:8px;padding:7px 9px;font-size:11px;background:#fff;color:var(--ink)}
+#entryPanel td:last-child .attendance-note:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px #c9000b14}
 </style>
 
 </head>
@@ -113,7 +117,7 @@ footer{padding:18px;background:#f1eef5;color:#6b7280}
   <section class="panel" id="entryPanel" hidden><div class="panel-head"><h2>Input Kode Kehadiran</h2><span class="tag" id="employeeCount">0 karyawan</span></div><div class="panel-body">
    <div class="summary"><div class="metric"><small>DALAM LINGKUP TUGAS</small><strong id="mEmployees">0</strong></div><div class="metric"><small>SUDAH DIISI HARI INI</small><strong id="mFilled">0</strong></div><div class="metric"><small>MASUK / HADIR</small><strong id="mPresent">0</strong></div><div class="metric"><small>BELUM DIISI</small><strong id="mEmpty">0</strong></div></div>
    <div class="status-line"><span id="rangeLabel">0 karyawan</span><span id="pageLabel">Halaman 1/1</span></div>
-   <div class="table-wrap"><table><thead><tr><th style="width:50px">NO.</th><th>KODE ABSENSI</th><th>NAMA KARYAWAN</th><th>JABATAN</th><th>DEPARTEMEN</th><th>SHIFT KERJA</th><th>NIK</th></tr></thead><tbody id="entryRows"><tr><td colspan="7" class="empty">Buka periode untuk memuat karyawan.</td></tr></tbody></table></div>
+   <div class="table-wrap"><table><thead><tr><th style="width:50px">NO.</th><th>KODE ABSENSI</th><th>NAMA KARYAWAN</th><th>JABATAN</th><th>DEPARTEMEN</th><th>SHIFT KERJA</th><th>NIK</th><th>NOTE</th></tr></thead><tbody id="entryRows"><tr><td colspan="8" class="empty">Buka periode untuk memuat karyawan.</td></tr></tbody></table></div>
    <div class="pager"><button class="btn light" id="prevBtn" type="button">← SEBELUMNYA</button><span id="saveState">Belum ada perubahan.</span><button class="btn light" id="nextBtn" type="button">BERIKUTNYA →</button></div>
    <div class="tools" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="saveBtn" type="button">SIMPAN ABSENSI</button></div>
   </div></section>
@@ -147,7 +151,7 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$
 const CODES=[["1","Masuk"],["1A","Perjalanan dinas"],["2","Cuti roster / mingguan / tahunan / 13:1"],["3","Sakit dengan surat dokter"],["4","Izin resmi"],["4A","Izin panggilan negara"],["4B","Tidak masuk pada libur nasional sesuai ketentuan roster"],["5","Terlambat / pulang cepat disetujui"],["6","Masuk kerja pada libur nasional"],["7","LWOP"],["9","Mangkir"]];
 const CODE_LABEL=Object.fromEntries(CODES);
 const EXPORT_CODES=["1","1A","2","3","4","4A","4B","5","6","7","8","9"];
-let user=null,nik="",role="",operatorName="",assignments=[],assignment=null,employees=[],period=null,periodId="",dates=[],attendance={},original={},recapSavedData={},dirty=new Set(),history=[],page=0,activeTab="input",historyLoaded=false;
+let user=null,nik="",role="",operatorName="",assignments=[],assignment=null,employees=[],period=null,periodId="",dates=[],attendance={},attendanceNotes={},original={},recapSavedData={},dirty=new Set(),history=[],page=0,activeTab="input",historyLoaded=false;
 const label=code=>CODE_LABEL[String(code)]||"";
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function message(t,type=""){ $("message").className="notice "+type;$("message").textContent=t}
@@ -158,7 +162,7 @@ function makePeriod(s){const d=localDate(s);if(!d)throw Error("Tanggal acuan bel
 function docId(n,pid=periodId){return pid+"__"+String(n).replace(/[^a-zA-Z0-9_-]/g,"_")}
 function counts(map){const out={};CODES.forEach(x=>out[x[0]]=0);Object.values(map||{}).forEach(v=>{if(Object.hasOwn(out,String(v)))out[String(v)]++});return out}
 function legend(){ $("codeLegend").innerHTML=CODES.map(x=>'<div class="metric"><small>'+esc(x[0])+'</small><span style="font-size:11px;font-weight:700">'+esc(x[1])+'</span></div>').join("")}
-function clearPeriod(){period=null;periodId="";dates=[];attendance={};original={};recapSavedData={};dirty.clear();employees=[];page=0;$("entryPanel").hidden=true;$("attendanceDate").disabled=true;$("attendanceDate").innerHTML='<option value="">Pilih periode dahulu</option>';$("periodLabel").textContent="Pilih tanggal acuan.";$("scopeCount").textContent="Belum dipilih"}
+function clearPeriod(){period=null;periodId="";dates=[];attendance={};attendanceNotes={};original={};recapSavedData={};dirty.clear();employees=[];page=0;$("entryPanel").hidden=true;$("attendanceDate").disabled=true;$("attendanceDate").innerHTML='<option value="">Pilih periode dahulu</option>';$("periodLabel").textContent="Pilih tanggal acuan.";$("scopeCount").textContent="Belum dipilih"}
 async function loadAssignments(){
  const q=role==="super_admin"?query(collection(db,"penugasan_karyawan"),where("aktif","==",true)):query(collection(db,"penugasan_karyawan"),where("nik","==",nik),where("aktif","==",true));
  const s=await getDocs(q);
@@ -187,12 +191,12 @@ async function chooseAssignment(id){
 }
 async function openPeriod(){
  if(!assignment)throw Error("Pilih penugasan aktif terlebih dahulu.");
- period=makePeriod($("referenceDate").value);dates=period.dates;periodId=period.start.replaceAll("-","")+"_"+period.end.replaceAll("-","");attendance={};original={};recapSavedData={};dirty.clear();page=0;
+ period=makePeriod($("referenceDate").value);dates=period.dates;periodId=period.start.replaceAll("-","")+"_"+period.end.replaceAll("-","");attendance={};attendanceNotes={};original={};recapSavedData={};dirty.clear();page=0;
  for(let i=0;i<employees.length;i+=30){
   const part=await Promise.all(employees.slice(i,i+30).map(async e=>{const s=await getDoc(doc(db,"data_absensi",docId(e.nik)));return s.exists()?{nik:e.nik,data:s.data()}:null}));
-  part.filter(Boolean).forEach(x=>{if(x.data.periode_id!==periodId)return;original[x.nik]=x.data;recapSavedData[x.nik]=x.data;const saved=x.data.tanggal_kode||x.data.kode_harian||{};attendance[x.nik]={};dates.forEach(d=>{const v=saved[d];if(v!==undefined&&v!==null&&v!==""&&Object.hasOwn(CODE_LABEL,String(v)))attendance[x.nik][d]=String(v)})});
+  part.filter(Boolean).forEach(x=>{if(x.data.periode_id!==periodId)return;original[x.nik]=x.data;recapSavedData[x.nik]=x.data;const saved=x.data.tanggal_kode||x.data.kode_harian||{},savedNotes=x.data.catatan_absensi||{};attendance[x.nik]={};attendanceNotes[x.nik]={};dates.forEach(d=>{const v=saved[d];if(v!==undefined&&v!==null&&v!==""&&Object.hasOwn(CODE_LABEL,String(v)))attendance[x.nik][d]=String(v);const note=savedNotes[d];if(note!==undefined&&note!==null&&String(note).trim())attendanceNotes[x.nik][d]=String(note)})});
  }
- employees.forEach(e=>{if(!attendance[e.nik])attendance[e.nik]={}});
+ employees.forEach(e=>{if(!attendance[e.nik])attendance[e.nik]={};if(!attendanceNotes[e.nik])attendanceNotes[e.nik]={}});
  $("attendanceDate").disabled=false;$("attendanceDate").innerHTML=dates.map(d=>'<option value="'+d+'">'+fmt(d)+'</option>').join("");$("attendanceDate").value=$("referenceDate").value;
  $("periodLabel").textContent=fmt(period.start)+" s.d. "+fmt(period.end);$("entryPanel").hidden=false;renderEntry();renderRecap();message("Periode berhasil dimuat. Input, rekap, dan riwayat terhubung ke data periode ini.","good");
 }
@@ -203,7 +207,7 @@ function renderEntry(){
  const filled=employees.filter(e=>attendance[e.nik]?.[day]).length,present=employees.filter(e=>["1","1A","2","4A","6"].includes(attendance[e.nik]?.[day])).length;
  $("mEmployees").textContent=employees.length;$("mFilled").textContent=filled;$("mPresent").textContent=present;$("mEmpty").textContent=employees.length-filled;$("employeeCount").textContent=rows.length+" karyawan";
  $("rangeLabel").textContent=(rows.length?start+1:0)+"–"+Math.min(start+10,rows.length)+" dari "+rows.length+" karyawan";$("pageLabel").textContent="Halaman "+(page+1)+"/"+max;
- $("entryRows").innerHTML=view.length?view.map((e,i)=>'<tr><td>'+(start+i+1)+'</td><td><select data-nik="'+esc(e.nik)+'"><option value="">— Pilih kode —</option>'+CODES.map(x=>'<option value="'+esc(x[0])+'" '+(attendance[e.nik]?.[day]===x[0]?"selected":"")+'>'+esc(x[0]+" · "+x[1])+'</option>').join("")+'</select></td><td><strong>'+esc(e.nama)+'</strong></td><td>'+esc(e.jabatan||"—")+'</td><td>'+esc(e.departemen||"—")+'</td><td>'+esc(e.shift||"—")+'</td><td>'+esc(e.nik)+'</td></tr>').join(""):'<tr><td colspan="7" class="empty">Tidak ada karyawan sesuai pencarian.</td></tr>';
+ $("entryRows").innerHTML=view.length?view.map((e,i)=>'<tr><td>'+(start+i+1)+'</td><td><select data-nik="'+esc(e.nik)+'"><option value="">— Pilih kode —</option>'+CODES.map(x=>'<option value="'+esc(x[0])+'" '+(attendance[e.nik]?.[day]===x[0]?"selected":"")+'>'+esc(x[0]+" · "+x[1])+'</option>').join("")+'</select></td><td><strong>'+esc(e.nama)+'</strong></td><td>'+esc(e.jabatan||"—")+'</td><td>'+esc(e.departemen||"—")+'</td><td>'+esc(e.shift||"—")+'</td><td>'+esc(e.nik)+'</td><td><input class="attendance-note" data-note-nik="'+esc(e.nik)+'" type="text" maxlength="500" placeholder="Catatan sakit, surat dokter…" value="'+esc(attendanceNotes[e.nik]?.[day]||"")+'"></td></tr>').join(""):'<tr><td colspan="8" class="empty">Tidak ada karyawan sesuai pencarian.</td></tr>';
  $("prevBtn").disabled=page===0;$("nextBtn").disabled=page>=max-1;$("saveState").textContent=dirty.size?dirty.size+" karyawan berubah, belum disimpan":"Tidak ada perubahan yang menunggu disimpan.";
 }
 function recapCodes(e){const data=recapSavedData[e.nik]||{},src=data.tanggal_kode||data.kode_harian||{},out={};dates.forEach(d=>{const v=src[d];if(v!==undefined&&v!==null&&v!==""&&(Object.hasOwn(CODE_LABEL,String(v))||EXPORT_CODES.includes(String(v))))out[d]=String(v)});return out}
@@ -405,12 +409,12 @@ async function save(){
     const old=original[e.nik]||null,oldCodes=old?.tanggal_kode||old?.kode_harian||{},before=String(oldCodes[day]??""),after=String(attendance[e.nik]?.[day]??"");
     const codes={};dates.forEach(d=>{const v=attendance[e.nik]?.[d];if(v&&Object.hasOwn(CODE_LABEL,v))codes[d]=v});
     const c=counts(codes),filled=Object.values(c).reduce((a,b)=>a+b,0),present=c["1"]+c["1A"]+c["2"]+c["4A"]+c["6"];
-    const ref=doc(db,"data_absensi",docId(e.nik)),payload={periode_id:periodId,periode_mulai:period.start,periode_selesai:period.end,cut_off_date:day,tanggal_mulai:Timestamp.fromDate(localDate(period.start)),tanggal_selesai:Timestamp.fromDate(localDate(period.end)),tanggal_cut_off:Timestamp.fromDate(localDate(day)),nik:e.nik,nama_karyawan:e.nama,divisi:e.divisi,departemen:e.departemen,jabatan:e.jabatan,TMK:e.TMK??null,POH:e.POH,sistem_cuti:e.sistem_cuti,shift_kerja:e.shift,grade:e.grade||"",lokasi_kerja:e.lokasi_kerja||"",description:e.description||"",status_karyawan:e.status_karyawan||"aktif",bonus_team:e.bonus_team??"",tanggal_kode:codes,rekap_kode:c,jumlah_hari_periode:dates.length,jumlah_kode_terisi:filled,kehadiran_kerja:present,persentase_kehadiran:dates.length?present/dates.length:0,potongan_absensi:c["7"]+c["9"],insentif_tanggal_merah:c["6"],penugasan_id:assignment.id,menu_id:assignment.menu_id,nama_tugas:assignment.nama_tugas,diinput_oleh:nik,role_penginput:role,updated_at:serverTimestamp()};
+    const ref=doc(db,"data_absensi",docId(e.nik)),payload={periode_id:periodId,periode_mulai:period.start,periode_selesai:period.end,cut_off_date:day,tanggal_mulai:Timestamp.fromDate(localDate(period.start)),tanggal_selesai:Timestamp.fromDate(localDate(period.end)),tanggal_cut_off:Timestamp.fromDate(localDate(day)),nik:e.nik,nama_karyawan:e.nama,divisi:e.divisi,departemen:e.departemen,jabatan:e.jabatan,TMK:e.TMK??null,POH:e.POH,sistem_cuti:e.sistem_cuti,shift_kerja:e.shift,grade:e.grade||"",lokasi_kerja:e.lokasi_kerja||"",description:e.description||"",status_karyawan:e.status_karyawan||"aktif",bonus_team:e.bonus_team??"",catatan_absensi:Object.fromEntries(dates.filter(d=>String(attendanceNotes[e.nik]?.[d]||"").trim()).map(d=>[d,String(attendanceNotes[e.nik][d]).trim()])),tanggal_kode:codes,rekap_kode:c,jumlah_hari_periode:dates.length,jumlah_kode_terisi:filled,kehadiran_kerja:present,persentase_kehadiran:dates.length?present/dates.length:0,potongan_absensi:c["7"]+c["9"],insentif_tanggal_merah:c["6"],penugasan_id:assignment.id,menu_id:assignment.menu_id,nama_tugas:assignment.nama_tugas,diinput_oleh:nik,role_penginput:role,updated_at:serverTimestamp()};
     if(!old)payload.created_at=serverTimestamp();batch.set(ref,payload,{merge:true});
     if(old&&before!==after){const row={absensi_id:docId(e.nik),periode_id:periodId,tanggal_absensi:day,nik:e.nik,nama_karyawan:e.nama,kode_sebelumnya:before,kode_baru:after,label_sebelumnya:label(before),label_baru:label(after),diubah_oleh:nik,role_pengubah:role,penugasan_id:assignment.id,menu_id:assignment.menu_id||"",waktu_perubahan:serverTimestamp()};batch.set(doc(collection(db,"riwayat_perubahan_absensi")),row);audit.push(row)}
    });
    await batch.commit();total+=chunk.length;historyCreated+=audit.length;
-   chunk.forEach(e=>{const codes={};dates.forEach(d=>{const v=attendance[e.nik]?.[d];if(v)codes[d]=v});const updated={...(original[e.nik]||{}),periode_id:periodId,tanggal_kode:codes};original[e.nik]=updated;recapSavedData[e.nik]=updated;dirty.delete(e.nik)});
+   chunk.forEach(e=>{const codes={};dates.forEach(d=>{const v=attendance[e.nik]?.[d];if(v)codes[d]=v});const savedNotes=Object.fromEntries(dates.filter(d=>String(attendanceNotes[e.nik]?.[d]||"").trim()).map(d=>[d,String(attendanceNotes[e.nik][d]).trim()]));const updated={...(original[e.nik]||{}),periode_id:periodId,tanggal_kode:codes,catatan_absensi:savedNotes};original[e.nik]=updated;recapSavedData[e.nik]=updated;dirty.delete(e.nik)});
   }
   renderEntry();renderRecap();if(activeTab==="history")await loadHistory();
   message("Absensi tersimpan untuk "+total+" karyawan. "+historyCreated+" perubahan dicatat pada riwayat.","good");
@@ -429,6 +433,7 @@ $("loadBtn").addEventListener("click",async()=>{const b=$("loadBtn");b.disabled=
 $("attendanceDate").addEventListener("change",()=>{page=0;renderEntry()});
 $("employeeSearch").addEventListener("input",()=>{page=0;renderEntry()});
 $("entryRows").addEventListener("change",e=>{const s=e.target;if(!s.matches("select[data-nik]"))return;const n=s.dataset.nik,d=selectedDate();if(!attendance[n])attendance[n]={};if(s.value)attendance[n][d]=s.value;else delete attendance[n][d];dirty.add(n);renderEntry();renderRecap()});
+$("entryRows").addEventListener("input",e=>{const s=e.target;if(!s.matches("input[data-note-nik]"))return;const n=s.dataset.noteNik,d=selectedDate();if(!attendanceNotes[n])attendanceNotes[n]={};if(s.value.trim())attendanceNotes[n][d]=s.value;else delete attendanceNotes[n][d];dirty.add(n);$("saveState").textContent=dirty.size+" karyawan berubah, belum disimpan"});
 $("prevBtn").addEventListener("click",()=>{if(dirty.size){message("Simpan perubahan sebelum berpindah halaman.","bad");return}page=Math.max(0,page-1);renderEntry()});
 $("nextBtn").addEventListener("click",()=>{if(dirty.size){message("Simpan perubahan sebelum berpindah halaman.","bad");return}page++;renderEntry()});
 $("saveBtn").addEventListener("click",()=>save().catch(()=>{}));
