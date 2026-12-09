@@ -594,7 +594,7 @@
     "Periode berhasil dimuat. Input, rekap, dan riwayat terhubung ke data periode ini.":"期间加载成功。录入、汇总和记录已连接到该期间的数据。",
     "Absensi tersimpan untuk ":"考勤已保存，员工人数：",
     " perubahan dicatat pada riwayat.":" 项变更已记录在历史记录中。",
-    " karyawan berubah, belum disimpan":" 名员工已更改，尚未保存",
+      /^(\d+)\s+karyawan\s+berubah,\s+belum\s+disimpan$/i,
     "Jumlah Karyawan Aktif":"在职员工人数",
     "SUMMARY ABSENSI":"考勤汇总",
     "PERIODE":"期间",
@@ -640,9 +640,9 @@
       /^(\d+)\s+catatan$/i,
       /^(\d+)\s+tanggal\s+tercatat\s+·\s+(\d+)\s+hari\s+masuk\/dinas\/libur\s+nasional$/i,
       /^(\d+)\s*[–-]\s*(\d+)\s+dari\s+(\d+)\s+karyawan$/i,
-      /^(\\d+)\\s+karyawan\\s+berubah,\\s+belum\\s+disimpan$/i,
-      /^Halaman\\s+(\\d+)\\/(\\d+)$/i,
-      /^(\\d+)\\s+perubahan\\s+dicatat\\s+pada\\s+riwayat\\.?$/i
+      /^(\d+)\s+karyawan\s+berubah,\s+belum\s+disimpan$/i,
+      /^Halaman\s+(\d+)\/(\d+)$/i,
+      /^(\d+)\s+perubahan\s+dicatat\s+pada\s+riwayat\.?$/i
     ];
     for (const pattern of countPatterns) {
       const m = key.match(pattern);
@@ -667,7 +667,7 @@
       if ((m = key.match(dynamicPatterns[2]))) return `${m[1]} catatan`;
       if ((m = key.match(dynamicPatterns[3]))) return `${m[1]} tanggal tercatat · ${m[2]} hari masuk/dinas/libur nasional`;
       if ((m = key.match(dynamicPatterns[4]))) return `${m[1]}–${m[2]} dari ${m[3]} karyawan`;
-      if ((m = key.match(dynamicPatterns[5]))) return `${m[1]} karyawan berubah, belum disimpan`;
+      /^(\d+)\s+karyawan\s+berubah,\s+belum\s+disimpan$/i,
       if ((m = key.match(dynamicPatterns[6]))) return `Halaman ${m[1]}/${m[2]}`;
       if ((m = key.match(dynamicPatterns[7]))) return `${m[1]} perubahan dicatat pada riwayat`;
     }
@@ -681,8 +681,13 @@
     if (node.nodeType === Node.TEXT_NODE) {
       const parent = node.parentElement;
       if (!parent || parent.closest("script,style,textarea,pre,code,[data-no-translate]")) return;
-      const newText = translateText(node.nodeValue);
-      if (newText !== node.nodeValue) node.nodeValue = newText;
+      if (!Object.prototype.hasOwnProperty.call(node, "__wtOriginalText")) node.__wtOriginalText = node.nodeValue;
+      if (language !== "zh") {
+        if (node.nodeValue !== node.__wtOriginalText) node.nodeValue = node.__wtOriginalText;
+      } else {
+        const newText = translateText(node.nodeValue);
+        if (newText !== node.nodeValue) node.nodeValue = newText;
+      
     } else if (node.nodeType === Node.ELEMENT_NODE) {
       const el = node;
       if (el.matches("input,select,option,button")) {
