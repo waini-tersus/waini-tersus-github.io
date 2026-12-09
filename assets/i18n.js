@@ -774,7 +774,7 @@
   function addLanguageControl() {
     if (!document.documentElement) return;
     const existing = document.getElementById("wt-language-switch");
-    if (existing) existing.remove();
+    if (existing) return;
     const wrap = document.createElement("div");
     wrap.id = "wt-language-switch";
     wrap.setAttribute("data-no-translate", "");
