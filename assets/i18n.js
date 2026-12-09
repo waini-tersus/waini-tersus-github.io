@@ -772,20 +772,27 @@
     if (root.querySelectorAll) root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(translateNode);
   }
   function addLanguageControl() {
-    if (document.getElementById("wt-language-switch")) return;
+    if (!document.documentElement) return;
+    const existing = document.getElementById("wt-language-switch");
+    if (existing) existing.remove();
     const wrap = document.createElement("div");
     wrap.id = "wt-language-switch";
     wrap.setAttribute("data-no-translate", "");
-    wrap.style.cssText = "position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:2147483000;background:#fff;border:1px solid #d8dce5;border-radius:24px;padding:4px;box-shadow:0 3px 14px #0003;display:flex;gap:4px";
-    [["id","🇮🇩","Bahasa Indonesia"],["zh","🇨🇳","简体中文"]].forEach(([code,icon,label]) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.textContent = icon; b.dataset.lang = code;
-      b.title = label; b.setAttribute("aria-label", label);
-      b.style.cssText = "width:38px;height:38px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;font:22px/1 Arial,sans-serif;background:" + (language === code ? "#c9000b" : "#f1f3f7") + ";box-shadow:" + (language === code ? "0 1px 5px #0003" : "none");
-      b.addEventListener("click", () => setLanguage(code));
-      wrap.appendChild(b);
+    wrap.setAttribute("role", "group");
+    wrap.setAttribute("aria-label", "Pilih bahasa");
+    wrap.style.cssText = "position:fixed!important;right:14px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;top:auto!important;left:auto!important;z-index:2147483647!important;background:#ffffff!important;border:1px solid #cfd5df!important;border-radius:28px!important;padding:5px!important;box-shadow:0 4px 18px rgba(0,0,0,.28)!important;display:flex!important;flex-direction:row!important;gap:6px!important;align-items:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;isolation:isolate!important";
+    [["id","🇮🇩","Bahasa Indonesia"],["zh","🇨🇳","简体中文"]].forEach(([code,flag,label]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = flag;
+      button.title = label;
+      button.setAttribute("aria-label", label);
+      button.dataset.lang = code;
+      button.style.cssText = "appearance:none!important;-webkit-appearance:none!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;border:0!important;border-radius:50%!important;padding:0!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;font-family:Arial,sans-serif!important;font-size:25px!important;line-height:1!important;background:" + (language === code ? "#c9000b" : "#eef1f5") + "!important;color:#111!important;opacity:1!important;visibility:visible!important;box-shadow:" + (language === code ? "0 1px 5px #0003" : "none") + "!important";
+      button.addEventListener("click", () => setLanguage(code));
+      wrap.appendChild(button);
     });
-    document.body.appendChild(wrap);
+    (document.body || document.documentElement).appendChild(wrap);
   }
   function setLanguage(next) {
     language = next === "zh" ? "zh" : "id";
