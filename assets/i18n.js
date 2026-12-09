@@ -657,6 +657,19 @@
       if ((m = key.match(dynamicPatterns[2]))) return `${m[1]} 条记录`;
       if ((m = key.match(dynamicPatterns[3]))) return `${m[1]} 个已记录日期 · ${m[2]} 天出勤/出差/国家节假日`;
       if ((m = key.match(dynamicPatterns[4]))) return `第 ${m[1]}-${m[2]} 名，共 ${m[3]} 名员工`;
+      if ((m = key.match(dynamicPatterns[5]))) return `${m[1]} 名员工已更改，尚未保存`;
+      if ((m = key.match(dynamicPatterns[6]))) return `第 ${m[1]} 页，共 ${m[2]} 页`;
+      if ((m = key.match(dynamicPatterns[7]))) return `${m[1]} 项变更已记录在历史记录中`;
+    } else {
+      let m;
+      if ((m = key.match(dynamicPatterns[0]))) return `${m[1]} karyawan${/任务范围内/.test(key) ? " dalam lingkup" : ""}`;
+      if ((m = key.match(dynamicPatterns[1]))) return `${m[1]} riwayat`;
+      if ((m = key.match(dynamicPatterns[2]))) return `${m[1]} catatan`;
+      if ((m = key.match(dynamicPatterns[3]))) return `${m[1]} tanggal tercatat · ${m[2]} hari masuk/dinas/libur nasional`;
+      if ((m = key.match(dynamicPatterns[4]))) return `${m[1]}–${m[2]} dari ${m[3]} karyawan`;
+      if ((m = key.match(dynamicPatterns[5]))) return `${m[1]} karyawan berubah, belum disimpan`;
+      if ((m = key.match(dynamicPatterns[6]))) return `Halaman ${m[1]}/${m[2]}`;
+      if ((m = key.match(dynamicPatterns[7]))) return `${m[1]} perubahan dicatat pada riwayat`;
     }
     const translated = target === "zh" ? (translations[key] || key) : (reverse[key] || key);
     if (translated === key) return value;
