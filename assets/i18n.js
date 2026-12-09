@@ -658,6 +658,7 @@
   };
   const reverse = Object.fromEntries(Object.entries(translations).map(([id, zh]) => [zh, id]));
   let language = localStorage.getItem(KEY) === "zh" ? "zh" : "id";
+  const originalTitle = document.title;
   const norm = s => String(s || "").trim();
   function translateText(value, target = language) {
     const key = norm(value);
@@ -769,7 +770,7 @@
     localStorage.setItem(KEY, language);
     document.documentElement.lang = language === "zh" ? "zh-CN" : "id";
     document.documentElement.dataset.language = language;
-    document.title = translateText("WAINI-TERSUS | Selamat Datang");
+    document.title = translateText(originalTitle);
     const control = document.getElementById("wt-language-switch");
     if (control) control.remove();
     // Revert known translations before applying the selected language.
