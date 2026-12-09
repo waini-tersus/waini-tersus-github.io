@@ -378,6 +378,7 @@ function loadDailyTasks(nik,role){
    dailyTasksWall.innerHTML='<div class="module"><div class="module-icon"><svg viewBox="0 0 48 48"><rect x="9" y="7" width="30" height="36" rx="3"/><path d="M17 7V4h14v3M16 17h16M16 25h16M16 33h10"/></svg></div><b>Belum ada tugas</b><small>'+escapeHtml(msg)+'</small></div>';
    return;
   }
+  let masterReadWatch=setTimeout(()=>{dailyTasksWall.innerHTML='<div class="module"><b>Master tugas masih loading</b><small>Firestore belum merespons pembacaan menu_tugas dalam 18 detik. Muat ulang halaman atau periksa koneksi.</small></div>';},18000);
   try{
    const masterById=new Map();
    await Promise.all(items.map(async t=>{
@@ -386,6 +387,7 @@ function loadDailyTasks(nik,role){
     const masterSnap=await getDoc(doc(db,"menu_tugas",menuId));
     masterById.set(menuId,masterSnap.exists()?masterSnap.data():null);
    }));
+   clearTimeout(masterReadWatch);
    dailyTasksWall.innerHTML=items.map(t=>{
     const master=masterById.get(String(t.menu_id||"").trim())||{};
     const title=escapeHtml(master.nama_tugas||t.nama_tugas||"Tugas tanpa nama");
@@ -399,6 +401,7 @@ function loadDailyTasks(nik,role){
      : '<div class="task-module">'+body+'<small>Halaman pelaksanaan belum ditentukan pada Master Tugas.</small></div>';
    }).join("");
   }catch(error){
+   clearTimeout(masterReadWatch);
    dailyTasksWall.innerHTML='<div class="module"><div class="module-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M24 14v12M24 33h.02"/></svg></div><b>Deskripsi tugas belum dapat dimuat</b><small>Gagal membaca master tugas ('+escapeHtml(error.code||"error")+').</small></div>';
   }
  },error=>{
