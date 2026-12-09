@@ -774,7 +774,19 @@
   function addLanguageControl() {
     if (!document.documentElement) return;
     const existing = document.getElementById("wt-language-switch");
-    if (existing) return;
+    if (existing) {
+      existing.querySelectorAll("button[data-lang]").forEach(button => {
+        if (button.dataset.wtBound === "1") return;
+        button.dataset.wtBound = "1";
+        button.type = "button";
+        button.addEventListener("click", event => {
+          event.preventDefault();
+          event.stopPropagation();
+          setLanguage(button.dataset.lang);
+        });
+      });
+      return;
+    }
     const wrap = document.createElement("div");
     wrap.id = "wt-language-switch";
     wrap.setAttribute("data-no-translate", "");
