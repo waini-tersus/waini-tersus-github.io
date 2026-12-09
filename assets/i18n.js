@@ -1,0 +1,307 @@
+(() => {
+  "use strict";
+  const KEY = "waini_tersus_language";
+  const translations = {
+    "Bahasa Indonesia":"印度尼西亚语",
+    "Indonesia":"印度尼西亚语",
+    "Mandarin Sederhana":"简体中文",
+    "简体中文":"简体中文",
+    "Selamat Datang,":"欢迎，",
+    "WAINI-TERSUS | Selamat Datang":"WAINI-TERSUS | 欢迎",
+    "MASUK":"登录",
+    "MEMERIKSA...":"正在验证...",
+    "Sedulur WAINI!":"WAINI 的伙伴们！",
+    "Wadah Informasi Internal":"内部信息平台",
+    "Terminal Khusus":"专用码头",
+    "Masuk":"登录",
+    "Daftar Via Nik":"通过员工编号注册",
+    "NIK":"员工编号",
+    "Masukkan NIK":"请输入员工编号",
+    "Password":"密码",
+    "Masukkan password":"请输入密码",
+    "Tampilkan password":"显示密码",
+    "SEMBUNYI":"隐藏",
+    "LIHAT":"显示",
+    "Hubungi Buheti":"联系 Buheti",
+    "untuk mendapatkan akses":"以获取访问权限",
+    "Melihat Riwayat Pendaftaran":"查看注册记录",
+    "Created by Buheti":"由 Buheti 创建",
+    "Administration Officer Operasional Pelabuhan":"港口运营行政专员",
+    "Dashboard":"控制面板",
+    "Beranda":"首页",
+    "Menu Umum":"常用菜单",
+    "Data Umum Karyawan":"员工基本信息",
+    "DATA UMUM KARYAWAN":"员工基本信息",
+    "Data Karyawan":"员工信息",
+    "Manajemen Karyawan":"员工管理",
+    "Kelola Karyawan":"管理员工",
+    "Kelola Akun & Hak Akses":"账户与权限管理",
+    "Verifikasi Pendaftaran":"注册审核",
+    "Pendaftaran":"注册",
+    "Riwayat Pendaftaran":"注册记录",
+    "Input Absensi":"考勤录入",
+    "Absensi":"考勤",
+    "Rekap Absensi":"考勤汇总",
+    "Riwayat Absen":"考勤记录",
+    "Riwayat Absen Pribadi":"个人考勤记录",
+    "Tugas Aktif":"当前任务",
+    "Penugasan Aktif":"当前派工",
+    "Membuat Tugas":"创建任务",
+    "Memberi Tugas":"分配任务",
+    "Riwayat Tugas":"任务记录",
+    "Manajemen Tugas":"任务管理",
+    "Formulir Pemberian Tugas":"任务分配表",
+    "Pengajuan Cuti":"请假申请",
+    "Pemeriksaan Cuti":"请假审核",
+    "Review Pengajuan Cuti":"请假申请审核",
+    "Saldo Cuti":"年假余额",
+    "Manajemen Saldo Cuti":"年假余额管理",
+    "Penilaian Kinerja":"绩效评估",
+    "Monitoring & Evaluasi":"监控与评估",
+    "MONITORING & EVALUASI KARYAWAN":"员工监控与评估",
+    "Evaluasi & Laporan":"评估与报告",
+    "Informasi Sistem":"系统信息",
+    "Panduan Bantuan":"帮助指南",
+    "Profil Karyawan":"员工资料",
+    "Under Construction":"建设中",
+    "Cari Karyawan":"搜索员工",
+    "Cari":"搜索",
+    "Pilih":"选择",
+    "Pilih Karyawan":"选择员工",
+    "Pilih Penugasan":"选择任务",
+    "Pilih Departemen":"选择部门",
+    "Pilih Shift Kerja":"选择工作班次",
+    "Simpan":"保存",
+    "Simpan Perubahan":"保存更改",
+    "Batal":"取消",
+    "Kembali":"返回",
+    "Tutup":"关闭",
+    "Tambah":"添加",
+    "Tambah Karyawan":"添加员工",
+    "Edit":"编辑",
+    "Hapus":"删除",
+    "Detail":"详情",
+    "Lihat":"查看",
+    "Lihat Semua":"查看全部",
+    "Kirim":"提交",
+    "Ajukan":"申请",
+    "Setujui":"批准",
+    "Tolak":"拒绝",
+    "Disetujui":"已批准",
+    "Ditolak":"已拒绝",
+    "Menunggu":"待处理",
+    "Aktif":"启用",
+    "Tidak Aktif":"未启用",
+    "Status":"状态",
+    "Tanggal":"日期",
+    "Tanggal Acuan":"参考日期",
+    "Tanggal Input Absen":"考勤录入日期",
+    "Nama":"姓名",
+    "Jabatan":"职位",
+    "Departemen":"部门",
+    "Shift Kerja":"工作班次",
+    "Kode Absensi":"考勤代码",
+    "No":"序号",
+    "NIK":"员工编号",
+    "Catatan":"备注",
+    "Keterangan":"说明",
+    "Deskripsi":"描述",
+    "Alasan":"原因",
+    "Mulai":"开始",
+    "Selesai":"结束",
+    "Periode":"期间",
+    "Buka Periode":"开启期间",
+    "Tugas":"任务",
+    "Karyawan":"员工",
+    "Petugas":"工作人员",
+    "Leader":"组长",
+    "Admin":"管理员",
+    "Super Admin":"超级管理员",
+    "Keluar":"退出登录",
+    "Logout":"退出登录",
+    "Cetak":"打印",
+    "Cetak / Simpan PDF":"打印 / 保存为 PDF",
+    "Simpan PDF":"保存为 PDF",
+    "Ekspor Excel":"导出 Excel",
+    "Export Excel":"导出 Excel",
+    "Download Excel":"下载 Excel",
+    "Preview Excel":"预览 Excel",
+    "Unduh":"下载",
+    "Unduh Excel":"下载 Excel",
+    "Excel":"Excel",
+    "No data":"暂无数据",
+    "Data tidak ditemukan":"未找到数据",
+    "Memuat...":"正在加载...",
+    "Loading...":"正在加载...",
+    "Pilih tanggal":"选择日期",
+    "Pilih tanggal acuan":"选择参考日期",
+    "Cari karyawan":"搜索员工",
+    "Nama Karyawan":"员工姓名",
+    "Kode":"代码",
+    "Jumlah":"数量",
+    "Total":"总计",
+    "Aksi":"操作",
+    "Aksi":"操作",
+    "Ya":"是",
+    "Tidak":"否",
+    "Perhatian":"注意",
+    "Berhasil":"成功",
+    "Gagal":"失败",
+    "Terjadi kesalahan":"发生错误",
+    "Mohon tunggu":"请稍候",
+    "Selesai":"完成",
+    "NIK dan password wajib diisi.":"员工编号和密码均为必填项。",
+    "NIK belum terdaftar atau belum memiliki akses. Periksa kembali NIK atau hubungi administrator.":"员工编号尚未注册或尚无访问权限。请检查员工编号或联系管理员。",
+    "Data identitas akun belum lengkap. Hubungi administrator.":"账户身份信息不完整。请联系管理员。",
+    "Profil pengguna tidak ditemukan. Hubungi administrator.":"未找到用户资料。请联系管理员。",
+    "Identitas akun tidak cocok dengan profil pegawai. Hubungi administrator.":"账户身份与员工资料不匹配。请联系管理员。",
+    "Akun belum aktif. Silakan hubungi administrator.":"账户尚未启用。请联系管理员。",
+    "Akun belum memiliki hak akses. Hubungi administrator.":"账户尚未分配访问权限。请联系管理员。",
+    "NIK atau password tidak sesuai.":"员工编号或密码不正确。",
+    "Terlalu banyak percobaan. Coba kembali beberapa saat lagi.":"尝试次数过多。请稍后再试。",
+    "Login gagal. Silakan coba kembali.":"登录失败。请重试。",
+    "HAPUS PESAN DIAGNOSIS":"清除诊断信息",
+    "DIAGNOSIS LOGIN TERSIMPAN":"已保存登录诊断信息",
+    "DIAGNOSIS LOGIN":"登录诊断信息",
+    "Pesan diagnosis dihapus.":"诊断信息已清除。",
+    "Pesan ini tidak akan hilang sampai kamu menekan tombol HAPUS PESAN.":"此信息将保留，直到您点击“清除诊断信息”按钮。",
+    "Waktu:":"时间：",
+    "Tahap:":"阶段：",
+    "Kode:":"代码：",
+    "Pesan:":"信息：",
+    "Firestore menolak ":"Firestore 拒绝了",
+    ". Periksa Rules dan dokumen yang sesuai.":"。请检查相应的规则和文档。",
+    "Diagnosis tersimpan tidak dapat dibaca: ":"无法读取已保存的诊断信息：",
+    "Pesan diagnosis dihapus.":"诊断信息已清除。"
+  };
+  const reverse = Object.fromEntries(Object.entries(translations).map(([id, zh]) => [zh, id]));
+  let language = localStorage.getItem(KEY) === "zh" ? "zh" : "id";
+  const norm = s => String(s || "").trim();
+  function translateText(value, target = language) {
+    const key = norm(value);
+    if (!key) return value;
+    const translated = target === "zh" ? (translations[key] || key) : (reverse[key] || key);
+    if (translated === key) return value;
+    const lead = String(value).match(/^\s*/)?.[0] || "";
+    const tail = String(value).match(/\s*$/)?.[0] || "";
+    return lead + translated + tail;
+  }
+  function translateNode(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const parent = node.parentElement;
+      if (!parent || parent.closest("script,style,textarea,pre,code,[data-no-translate]")) return;
+      const newText = translateText(node.nodeValue);
+      if (newText !== node.nodeValue) node.nodeValue = newText;
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      const el = node;
+      if (el.matches("input,select,option,button")) {
+        ["placeholder","title","aria-label"].forEach(attr => {
+          if (el.hasAttribute(attr)) el.setAttribute(attr, translateText(el.getAttribute(attr)));
+        });
+      } else {
+        ["title","aria-label"].forEach(attr => {
+          if (el.hasAttribute(attr)) el.setAttribute(attr, translateText(el.getAttribute(attr)));
+        });
+      }
+      if (el.matches("input[type=button],input[type=submit]") && el.hasAttribute("value")) {
+        el.setAttribute("value", translateText(el.getAttribute("value")));
+      }
+    }
+  }
+  function translateTree(root = document.body) {
+    if (!root) return;
+    translateNode(root);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) translateNode(node);
+    if (root.querySelectorAll) root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(translateNode);
+  }
+  function addLanguageControl() {
+    if (document.getElementById("wt-language-switch")) return;
+    const wrap = document.createElement("div");
+    wrap.id = "wt-language-switch";
+    wrap.setAttribute("data-no-translate", "");
+    wrap.style.cssText = "position:fixed;top:12px;right:12px;z-index:2147483000;font:700 12px/1.2 Arial,sans-serif;background:#fff;border:1px solid #d8dce5;border-radius:22px;padding:4px;box-shadow:0 2px 12px #0002;display:flex;gap:3px";
+    [["id","🇮🇩 ID"],["zh","🇨🇳 中文"]].forEach(([code,label]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = label; b.dataset.lang = code;
+      b.style.cssText = "border:0;border-radius:18px;padding:7px 9px;cursor:pointer;font:inherit;background:" + (language === code ? "#c9000b" : "transparent") + ";color:" + (language === code ? "#fff" : "#283047");
+      b.addEventListener("click", () => setLanguage(code));
+      wrap.appendChild(b);
+    });
+    document.body.appendChild(wrap);
+  }
+  function setLanguage(next) {
+    language = next === "zh" ? "zh" : "id";
+    localStorage.setItem(KEY, language);
+    document.documentElement.lang = language === "zh" ? "zh-CN" : "id";
+    document.documentElement.dataset.language = language;
+    document.title = translateText("WAINI-TERSUS | Selamat Datang");
+    const control = document.getElementById("wt-language-switch");
+    if (control) control.remove();
+    // Revert known translations before applying the selected language.
+    translateTree(document.body);
+    addLanguageControl();
+    translateTree(document.body);
+    if (typeof window.wtLanguageChanged === "function") window.wtLanguageChanged(language);
+    document.dispatchEvent(new CustomEvent("wt-language-change", {detail:{language}}));
+  }
+  function patchXlsx() {
+    const XLSX = window.XLSX;
+    if (!XLSX || !XLSX.utils || XLSX.utils.__wtI18nPatched) return;
+    const utils = XLSX.utils;
+    ["table_to_sheet","table_to_book"].forEach(name => {
+      if (typeof utils[name] !== "function") return;
+      const original = utils[name];
+      utils[name] = function(table, ...args) {
+        if (table && table.cloneNode) {
+          table = table.cloneNode(true);
+          translateTree(table);
+        }
+        return original.call(this, table, ...args);
+      };
+    });
+    ["aoa_to_sheet","aoa_to_book"].forEach(name => {
+      if (typeof utils[name] !== "function") return;
+      const original = utils[name];
+      utils[name] = function(data, ...args) {
+        if (Array.isArray(data)) data = data.map(row => Array.isArray(row) ? row.map(cell => typeof cell === "string" ? translateText(cell) : cell) : row);
+        return original.call(this, data, ...args);
+      };
+    });
+    if (typeof utils.json_to_sheet === "function") {
+      const original = utils.json_to_sheet;
+      utils.json_to_sheet = function(data, ...args) {
+        if (Array.isArray(data)) data = data.map(row => {
+          if (!row || typeof row !== "object") return row;
+          return Object.fromEntries(Object.entries(row).map(([k,v]) => [translateText(k), typeof v === "string" ? translateText(v) : v]));
+        });
+        return original.call(this, data, ...args);
+      };
+    }
+    utils.__wtI18nPatched = true;
+  }
+  function init() {
+    document.documentElement.lang = language === "zh" ? "zh-CN" : "id";
+    document.title = translateText(document.title);
+    document.documentElement.dataset.language = language;
+    addLanguageControl();
+    translateTree(document.body);
+    const observer = new MutationObserver(records => records.forEach(record => {
+      record.addedNodes.forEach(node => { if (node.nodeType === 1 || node.nodeType === 3) translateTree(node); });
+    });
+    observer.observe(document.body, {childList:true,subtree:true});
+    patchXlsx();
+    // Excel libraries are often loaded later by page-specific scripts.
+    const originalAppend = document.head.appendChild.bind(document.head);
+    document.head.appendChild = function(node) {
+      const result = originalAppend(node);
+      if (node && node.tagName === "SCRIPT") node.addEventListener("load", patchXlsx, {once:true});
+      return result;
+    };
+    window.wtSetLanguage = setLanguage;
+    window.wtTranslate = translateText;
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once:true});
+  else init();
+})();
