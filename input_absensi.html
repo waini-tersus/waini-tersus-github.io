@@ -95,6 +95,11 @@ footer{padding:18px;background:#f1eef5;color:#6b7280}
 #entryPanel td:nth-child(2) select{width:110px;min-width:0;max-width:110px;padding:5px 6px}
 </style>
 
+<style>/* Search filters: responsive four-field layout */
+.employee-filter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:850px){.employee-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.employee-filter-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <header><div class="brand">WAINI-TERSUS · ABSENSI KARYAWAN</div><div class="head-actions"><button id="homeBtn" type="button">← BERANDA</button><button id="logoutBtn" type="button">KELUAR</button></div></header>
@@ -107,7 +112,7 @@ footer{padding:18px;background:#f1eef5;color:#6b7280}
    <div class="grid"><div class="field"><label for="assignment">PENUGASAN AKTIF</label><select id="assignment"><option value="">Memuat penugasan…</option></select></div><div class="field"><label for="referenceDate">TANGGAL ACUAN</label><input id="referenceDate" type="date"></div></div>
 
    <div class="tools" style="margin-top:12px"><button class="btn" id="loadBtn" type="button">BUKA PERIODE</button><span class="hint" id="periodLabel">Pilih penugasan dan tanggal acuan.</span></div>
-   <div class="grid" style="margin-top:12px"><div class="field attendance-date-field"><label for="attendanceDate">TANGGAL INPUT ABSEN</label><select id="attendanceDate" disabled><option value="">Pilih periode dahulu</option></select></div><div class="field"><label for="employeeSearch">CARI KARYAWAN</label><input id="employeeSearch" type="search" placeholder="Nama atau NIK"></div></div>
+   <div class="grid employee-filter-grid" style="margin-top:12px"><div class="field attendance-date-field"><label for="attendanceDate">TANGGAL INPUT ABSEN</label><select id="attendanceDate" disabled><option value="">Pilih periode dahulu</option></select></div><div class="field"><label for="employeeSearch">CARI KARYAWAN</label><input id="employeeSearch" type="search" placeholder="Nama atau NIK"></div><div class="field"><label for="departmentFilter">DEPARTEMEN</label><select id="departmentFilter"><option value="">Semua Departemen</option></select></div><div class="field"><label for="shiftFilter">SHIFT KERJA</label><select id="shiftFilter"><option value="">Semua Shift</option></select></div></div>
    <p class="hint" style="margin-top:12px">Periode absensi berjalan dari tanggal 11 sampai tanggal 10 bulan berikutnya. Tanggal 1–10 termasuk periode yang dimulai tanggal 11 bulan sebelumnya. Pemilihan departemen, shift, atau perorangan mengikuti daftar NIK yang sudah dibentuk pada penugasan.</p>
   </div></section>
   <section class="panel" id="entryPanel" hidden><div class="panel-head"><h2>Input Kode Kehadiran</h2><span class="tag" id="employeeCount">0 karyawan</span></div><div class="panel-body">
@@ -160,11 +165,19 @@ function counts(map){const out={};CODES.forEach(x=>out[x[0]]=0);Object.values(ma
 function legend(){ $("codeLegend").innerHTML=CODES.map(x=>'<div class="metric"><small>'+esc(x[0])+'</small><span style="font-size:11px;font-weight:700">'+esc(x[1])+'</span></div>').join("")}
 function clearPeriod(){period=null;periodId="";dates=[];attendance={};original={};recapSavedData={};dirty.clear();employees=[];page=0;$("entryPanel").hidden=true;$("attendanceDate").disabled=true;$("attendanceDate").innerHTML='<option value="">Pilih periode dahulu</option>';$("periodLabel").textContent="Pilih tanggal acuan.";$("scopeCount").textContent="Belum dipilih"}
 async function loadAssignments(){
- const s=await getDocs(query(collection(db,"penugasan_karyawan"),where("nik","==",nik),where("aktif","==",true)));
- assignments=s.docs.map(d=>({id:d.id,...d.data()})).filter(a=>a.role_tugas===role&&String(a.halaman_tujuan||"").toLowerCase()==="input_absensi.html"&&Array.isArray(a.lingkup_nik)&&a.lingkup_nik.length);
- $("assignment").innerHTML=assignments.length?'<option value="">Pilih penugasan…</option>'+assignments.map(a=>'<option value="'+esc(a.id)+'">Petugas : '+esc(operatorName||nik)+'</option>').join(""):'<option value="">Tidak ada penugasan aktif</option>';
- $("recapAssignment").innerHTML=assignments.length?'<option value="">Pilih penugasan…</option>'+assignments.map(a=>'<option value="'+esc(a.id)+'">Petugas : '+esc(operatorName||nik)+'</option>').join(""):'<option value="">Tidak ada penugasan aktif</option>';
- if(!assignments.length)message("Tidak ditemukan penugasan aktif untuk halaman Input Absensi pada peran ini.","bad");else message("Sesi aktif. Pilih penugasan dan periode absensi.","good");
+ const q=role==="super_admin"?query(collection(db,"penugasan_karyawan"),where("aktif","==",true)):query(collection(db,"penugasan_karyawan"),where("nik","==",nik),where("aktif","==",true));
+ const s=await getDocs(q);
+ assignments=s.docs.map(d=>({id:d.id,...d.data()})).filter(a=>(role==="super_admin"||a.role_tugas===role)&&String(a.halaman_tujuan||"").toLowerCase()==="input_absensi.html"&&Array.isArray(a.lingkup_nik)&&a.lingkup_nik.length);
+ if(role==="super_admin"){
+  const operatorIds=[...new Set(assignments.map(a=>String(a.nik||"").trim()).filter(Boolean))];
+  const profiles=await Promise.all(operatorIds.map(async n=>{try{const p=await getDoc(doc(db,"pengguna",n));if(!p.exists())return[n,n];const d=p.data();return[n,String(d.nama||d.nama_lengkap||d.nama_pengguna||d.name||n).trim()]}catch(_){return[n,n]}}));
+  const names=new Map(profiles);
+  assignments.forEach(a=>a.operatorLabel=names.get(String(a.nik||""))||a.nama_karyawan||a.nik||"Petugas");
+ }
+ const optionLabel=a=>role==="super_admin"?"Petugas: "+(a.operatorLabel||a.nama_karyawan||a.nik||"—")+" · "+(a.nama_tugas||"Penugasan"):"Petugas: "+(operatorName||nik);
+ const options=assignments.length?'<option value="">Pilih petugas / penugasan…</option>'+assignments.map(a=>'<option value="'+esc(a.id)+'">'+esc(optionLabel(a))+'</option>').join(""):'<option value="">Tidak ada penugasan aktif</option>';
+ $("assignment").innerHTML=options;$("recapAssignment").innerHTML=options;
+ if(!assignments.length)message("Tidak ditemukan penugasan aktif untuk halaman Input Absensi pada peran ini.","bad");else message(role==="super_admin"?"Super Admin dapat memilih seluruh petugas dengan penugasan Input Absensi aktif.":"Sesi aktif. Pilih penugasan dan periode absensi.","good");
 }
 async function chooseAssignment(id){
  clearPeriod();assignment=assignments.find(a=>a.id===id)||null;$("assignment").value=assignment?.id||"";$("recapAssignment").value=assignment?.id||"";
@@ -174,7 +187,7 @@ async function chooseAssignment(id){
   const part=await Promise.all(ids.slice(i,i+30).map(async n=>{const s=await getDoc(doc(db,"data_karyawan",n));if(!s.exists())return null;const x=s.data();return{nik:n,nama:x.nama||x.nama_lengkap||n,departemen:x.departemen||"",divisi:x.divisi||"",jabatan:x.jabatan||"",shift:x.shift_kerja||x.shift||"",TMK:x.TMK??x.tmk??null,POH:x.POH||x.poh||"",sistem_cuti:x.sistem_cuti||"",grade:x.grade||"",lokasi_kerja:x.lokasi_kerja||"",description:x.description||x.deskripsi||"",status_karyawan:x.status_karyawan||"aktif",bonus_team:x.bonus_team??x.bonus_kehadiran_team??""}}));
   loaded.push(...part.filter(Boolean));
  }
- employees=loaded.sort((a,b)=>a.nama.localeCompare(b.nama,"id"));$("scopeCount").textContent=employees.length+" karyawan dalam lingkup";
+ employees=loaded.sort((a,b)=>a.nama.localeCompare(b.nama,"id"));populateEmployeeFilters();$("scopeCount").textContent=employees.length+" karyawan dalam lingkup";
  if(!employees.length)message("NIK pada lingkup penugasan tidak ditemukan di data karyawan.","bad");else message("Penugasan dimuat. Data karyawan dibatasi sesuai daftar NIK pada lingkup tugas.","good");
 }
 async function openPeriod(){
@@ -189,7 +202,18 @@ async function openPeriod(){
  $("periodLabel").textContent=fmt(period.start)+" s.d. "+fmt(period.end);$("entryPanel").hidden=false;renderEntry();renderRecap();message("Periode berhasil dimuat. Input, rekap, dan riwayat terhubung ke data periode ini.","good");
 }
 function selectedDate(){return $("attendanceDate").value}
-function filtered(){const q=$("employeeSearch").value.trim().toLocaleLowerCase("id");return !q?employees:employees.filter(e=>e.nik.toLowerCase().includes(q)||e.nama.toLocaleLowerCase("id").includes(q)||e.departemen.toLocaleLowerCase("id").includes(q))}
+function populateEmployeeFilters(){
+ const dept=$("departmentFilter").value,shift=$("shiftFilter").value;
+ const departments=[...new Set(employees.map(e=>String(e.departemen||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id"));
+ const shifts=[...new Set(employees.map(e=>String(e.shift||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id"));
+ $("departmentFilter").innerHTML='<option value="">Semua Departemen</option>'+departments.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
+ $("shiftFilter").innerHTML='<option value="">Semua Shift</option>'+shifts.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
+ $("departmentFilter").value=departments.includes(dept)?dept:"";$("shiftFilter").value=shifts.includes(shift)?shift:"";
+}
+function filtered(){
+ const q=$("employeeSearch").value.trim().toLocaleLowerCase("id"),dept=$("departmentFilter").value,shift=$("shiftFilter").value;
+ return employees.filter(e=>(!q||e.nik.toLowerCase().includes(q)||e.nama.toLocaleLowerCase("id").includes(q))&&(!dept||e.departemen===dept)&&(!shift||e.shift===shift));
+}
 function renderEntry(){
  if(!period)return;const rows=filtered(),max=Math.max(1,Math.ceil(rows.length/10));page=Math.min(page,max-1);const start=page*10,view=rows.slice(start,start+10),day=selectedDate();
  const filled=employees.filter(e=>attendance[e.nik]?.[day]).length,present=employees.filter(e=>["1","1A","2","4A","6"].includes(attendance[e.nik]?.[day])).length;
@@ -419,7 +443,7 @@ $("recapAssignment").addEventListener("change",async e=>{try{await chooseAssignm
 $("recapOpenPeriodBtn").addEventListener("click",async()=>{const b=$("recapOpenPeriodBtn");b.disabled=true;try{if(!assignment)throw Error("Pilih penugasan terlebih dahulu.");await openPeriod();showTab("recap")}catch(e){message("Gagal membuka periode rekap: "+(e.code||e.message),"bad")}finally{b.disabled=false}});
 $("loadBtn").addEventListener("click",async()=>{const b=$("loadBtn");b.disabled=true;try{await openPeriod()}catch(e){message(e.message||e.code||"Gagal membuka periode","bad")}finally{b.disabled=false}});
 $("attendanceDate").addEventListener("change",()=>{page=0;renderEntry()});
-$("employeeSearch").addEventListener("input",()=>{page=0;renderEntry()});
+$("employeeSearch").addEventListener("input",()=>{page=0;renderEntry()});$("departmentFilter").addEventListener("change",()=>{page=0;renderEntry()});$("shiftFilter").addEventListener("change",()=>{page=0;renderEntry()});
 $("entryRows").addEventListener("change",e=>{const s=e.target;if(!s.matches("select[data-nik]"))return;const n=s.dataset.nik,d=selectedDate();if(!attendance[n])attendance[n]={};if(s.value)attendance[n][d]=s.value;else delete attendance[n][d];dirty.add(n);renderEntry();renderRecap()});
 $("prevBtn").addEventListener("click",()=>{if(dirty.size){message("Simpan perubahan sebelum berpindah halaman.","bad");return}page=Math.max(0,page-1);renderEntry()});
 $("nextBtn").addEventListener("click",()=>{if(dirty.size){message("Simpan perubahan sebelum berpindah halaman.","bad");return}page++;renderEntry()});
