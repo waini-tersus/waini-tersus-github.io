@@ -14,6 +14,15 @@
     "Wadah Informasi Internal":"内部信息平台",
     "Terminal Khusus":"专用码头",
     "Masuk":"登录",
+    "Pilih Peran Masuk":"选择登录角色",
+    "Memeriksa akun...":"正在检查账户...",
+    "Memuat hak akses...":"正在加载访问权限...",
+    "Keluar dari akun":"退出账户",
+    "Pilihan peran mengikuti hak akses akun yang terdaftar.":"角色选项取决于账户已分配的权限。",
+    "Atasan":"主管",
+    "Akses sesuai peran yang diberikan pada profil.":"根据个人资料中分配的角色访问。",
+    "Menyimpan peran…":"正在保存角色…",
+    "Selamat datang,":"欢迎，",
     "Daftar Via Nik":"通过员工编号注册",
     "NIK":"员工编号",
     "Masukkan NIK":"请输入员工编号",
@@ -180,6 +189,8 @@
   function translateText(value, target = language) {
     const key = norm(value);
     if (!key) return value;
+    if (target === "zh" && key.startsWith("Selamat datang, ")) return "欢迎，" + key.slice("Selamat datang, ".length);
+    if (target !== "zh" && key.startsWith("欢迎，")) return "Selamat datang, " + key.slice("欢迎，".length);
     const translated = target === "zh" ? (translations[key] || key) : (reverse[key] || key);
     if (translated === key) return value;
     const lead = String(value).match(/^\s*/)?.[0] || "";
