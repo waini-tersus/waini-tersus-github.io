@@ -432,7 +432,9 @@ onAuthStateChanged(auth,async user=>{
     document.querySelectorAll(".menu-group").forEach(group=>{
       const heading=group.querySelector(".group-title");
       const namaMenu=heading ? heading.textContent.trim() : "";
-      group.hidden = !["Data Umum","Informasi & Bantuan"].includes(namaMenu);
+      const berisiPanduan=!!group.querySelector('a[href="panduan_bantuan.html"]');
+      // Karyawan hanya melihat Data Umum dan kartu Panduan & Bantuan.
+      group.hidden = !["Data Umum","Informasi & Bantuan"].includes(namaMenu) && !berisiPanduan;
     });
 
     // Karyawan hanya melihat panel Informasi & Pengumuman,
