@@ -199,22 +199,41 @@ function render(){
 }
 function openDetail(id){selected=requests.find(r=>r.id===id);if(!selected)return;const e=selected.identitas_karyawan||{};const profileLine=[e.jabatan,e.departemen,e.divisi,e.lokasi_kerja,selected.nama_jenis_cuti||selected.jenis_cuti,e.tmk?dateText(e.tmk):""].filter(v=>String(v||"").trim()).map(v=>esc(v)).join(" | ");$("detailTitle").textContent="Ringkasan Pengajuan";$("detailGrid").innerHTML='<div class="exam-summary-card"><div class="exam-summary-number">Pengajuan '+esc(selected.nomor_dokumen||"Nomor belum tersedia")+'</div><div class="exam-summary-identity">Nama : '+esc(e.nama||"—")+' | NIK : '+esc(e.nik||"—")+(profileLine?' | '+profileLine:'')+'</div><div class="exam-summary-period">Periode : '+esc(dateText(selected.tanggal_mulai))+' s.d. '+esc(dateText(selected.tanggal_selesai))+' | '+esc(selected.jumlah_hari||0)+' hari</div><div class="exam-summary-meta">Diinput : '+esc(selected.penginput_nama||"—")+' | '+esc(String(selected.status||"—").replace(/_/g," ").toUpperCase())+'</div></div>';$("examNote").value=selected.catatan_pemeriksaan||"";$("travelStartDate").value=dateInputValue(selected.tanggal_mulai_perjalanan);$("travelEndDate").value=dateInputValue(selected.tanggal_selesai_perjalanan);renderWorkStartDate();const approvals=selected.persetujuan||{};["karyawan","atasan_langsung","pimpinan_divisi","hr","atasan_pimpinan_divisi","pimpinan_perusahaan"].forEach((key,i)=>{$("approvalName"+i).value=approvals[key]?.nama||"";setSystemDateValue("approvalDate"+i,approvals[key]?.tanggal)});$("detailPanel").classList.add("show");$("detailPanel").scrollIntoView({behavior:"smooth",block:"nearest"})}
 function dateISOForWorkStart(){if(!selected)return"";const leaveEnd=parseDateValue(selected.tanggal_selesai);if(!leaveEnd)return"";const start=parseDateValue($("travelStartDate").value),end=parseDateValue($("travelEndDate").value);if(!start&&!end){const next=new Date(leaveEnd);next.setDate(next.getDate()+1);return next.getFullYear()+"-"+String(next.getMonth()+1).padStart(2,"0")+"-"+String(next.getDate()).padStart(2,"0")}if(!start||!end||start>end)return"";const last=new Date(Math.max(end.getTime(),leaveEnd.getTime()));last.setDate(last.getDate()+1);return last.getFullYear()+"-"+String(last.getMonth()+1).padStart(2,"0")+"-"+String(last.getDate()).padStart(2,"0")}function renderWorkStartDate(){const start=parseDateValue($("travelStartDate").value),end=parseDateValue($("travelEndDate").value);const none=!$("travelStartDate").value.trim()&&!$("travelEndDate").value.trim(),valid=!!(start&&end&&start<=end);const days=valid?Math.round((end-start)/86400000)+1:0;$("travelDurationInfo").textContent=valid?"Durasi kebijakan perjalanan: "+days+" hari.":none?"Tidak ada kebijakan perjalanan. Tanggal masuk kerja otomatis sehari setelah tanggal terakhir cuti.":"Pilih tanggal mulai dan selesai yang valid; tanggal selesai tidak boleh lebih awal dari tanggal mulai.";const value=dateISOForWorkStart();$("workStartDate").value=value?dateText(value):""}function collectExamPrintData(){const keys=["karyawan","atasan_langsung","pimpinan_divisi","hr","atasan_pimpinan_divisi","pimpinan_perusahaan"],persetujuan={};keys.forEach((key,i)=>{persetujuan[key]={nama:$("approvalName"+i).value.trim(),tanggal:dateTimestamp($("approvalDate"+i).value)}});const startText=$("travelStartDate").value.trim(),endText=$("travelEndDate").value.trim(),start=parseDateValue(startText),end=parseDateValue(endText);if((startText||endText)&&(!start||!end||start>end))throw Error("KEBIJAKAN_PERJALANAN_TIDAK_VALID");const travel=start&&end?Math.round((end-start)/86400000)+1:0;if(travel>30)throw Error("KEBIJAKAN_PERJALANAN_TIDAK_VALID");if(travel&&!dateISOForWorkStart())throw Error("TANGGAL_MASUK_KERJA_TIDAK_VALID");return{kebijakan_hari_perjalanan:travel,tanggal_mulai_perjalanan:dateTimestamp(startText),tanggal_selesai_perjalanan:dateTimestamp(endText),tanggal_mulai_bekerja:dateTimestamp(dateISOForWorkStart()),persetujuan}}
+function comparableFormValue(value){
+ if(value===undefined||value===null)return null;
+ if(value&&typeof value.toMillis==="function")return {__timestamp:value.toMillis()};
+ if(value instanceof Date)return {__timestamp:value.getTime()};
+ if(Array.isArray(value))return value.map(comparableFormValue);
+ if(typeof value==="object"){const out={};Object.keys(value).sort().forEach(key=>out[key]=comparableFormValue(value[key]));return out}
+ return value
+}
+function sameFormData(a,b){return JSON.stringify(comparableFormValue(a))===JSON.stringify(comparableFormValue(b))}
 async function saveExamPrintDetails(options={}){
  const silent=options.silent===true,btn=$("savePrintDetailsBtn"),status=$("savePrintDetailsStatus");
  if(!selected){showMessage("Pilih pengajuan terlebih dahulu sebelum menyimpan data.","error");if(status)status.textContent="Pilih pengajuan terlebih dahulu.";return false}
- if(btn){btn.disabled=true;btn.textContent="MENYIMPAN..."}
- if(status)status.textContent="Mengirim data ke Firestore...";
+ if(btn){btn.disabled=true;btn.textContent="MEMERIKSA..."}
+ if(status)status.textContent="Memeriksa data tersimpan...";
  try{
-  const data=collectExamPrintData();
-  await updateDoc(doc(db,"pengajuan_cuti",selected.id),{...data,data_formulir_diperbarui_oleh:currentNik,data_formulir_diperbarui_pada:serverTimestamp(),updated_at:serverTimestamp()});
+  const data=collectExamPrintData(),ref=doc(db,"pengajuan_cuti",selected.id),latest=await getDoc(ref);
+  if(!latest.exists())throw Error("PENGAJUAN_TIDAK_ADA");
+  const saved=latest.data(),alreadySaved=Object.keys(data).every(key=>sameFormData(saved[key],data[key]));
+  if(alreadySaved){
+   Object.assign(selected,data);
+   if(status)status.textContent="Data sudah tersimpan.";
+   if(!silent)showMessage("Data formulir sudah tersimpan di Firestore. Tidak ada perubahan yang perlu disimpan.","success");
+   return true;
+  }
+  if(btn)btn.textContent="MENYIMPAN...";
+  if(status)status.textContent="Menyimpan perubahan ke Firestore...";
+  await updateDoc(ref,{...data,data_formulir_diperbarui_oleh:currentNik,data_formulir_diperbarui_pada:serverTimestamp(),updated_at:serverTimestamp()});
   Object.assign(selected,data);
-  if(status)status.textContent="Tersimpan.";
-  if(!silent)showMessage("Data perjalanan dan persetujuan formulir cetak berhasil disimpan. Saldo sistem tidak berubah.","success");
+  if(status)status.textContent="Perubahan berhasil disimpan.";
+  if(!silent)showMessage("Perubahan data formulir berhasil disimpan ke Firestore.","success");
   return true;
  }catch(error){
   const authEmail=auth.currentUser?.email||"(tidak terdeteksi)",sessionInfo="Akun Firebase: "+authEmail+" | NIK sesi: "+(currentNik||"(kosong)")+" | Peran: "+(currentRole||"(kosong)")+" | NIK pengajuan: "+(selected?.identitas_karyawan?.nik||"(kosong)");
-  const message=error.message==="KEBIJAKAN_PERJALANAN_TIDAK_VALID"?"Tanggal perjalanan tidak valid. Pastikan tanggal mulai dan selesai benar serta durasi maksimal 30 hari.":error.message==="TANGGAL_MASUK_KERJA_TIDAK_VALID"?"Tanggal masuk kerja belum dapat dihitung. Periksa tanggal cuti dan perjalanan.":(error.code==="permission-denied"?"Firestore menolak penyimpanan data formulir. "+sessionInfo:"Data formulir gagal disimpan ke Firestore. Kode: "+(error.code||error.message||"error")+". "+sessionInfo);
-  if(status)status.textContent=error.code==="permission-denied"?"Gagal: akses Firestore ditolak.":"Gagal menyimpan.";
+  const message=error.message==="KEBIJAKAN_PERJALANAN_TIDAK_VALID"?"Tanggal perjalanan tidak valid. Pastikan tanggal mulai dan selesai benar serta durasi maksimal 30 hari.":error.message==="TANGGAL_MASUK_KERJA_TIDAK_VALID"?"Tanggal masuk kerja belum dapat dihitung. Periksa tanggal cuti dan perjalanan.":error.message==="PENGAJUAN_TIDAK_ADA"?"Data pengajuan tidak ditemukan di Firestore.":(error.code==="permission-denied"?"Firestore menolak pemeriksaan atau penyimpanan data formulir. "+sessionInfo:"Data formulir gagal diproses. Kode: "+(error.code||error.message||"error")+". "+sessionInfo);
+  if(status)status.textContent=error.code==="permission-denied"?"Gagal: akses Firestore ditolak.":"Gagal memproses data.";
   showMessage(message,"error");
   return false;
  }finally{
