@@ -69,10 +69,20 @@ async function load(){
  const user=auth.currentUser;if(!user)throw Error("SESI_LOGIN_TIDAK_ADA");
  const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");if(!nik||!role)throw Error("SESI_WAINI_TIDAK_ADA");
  const p=await getDoc(doc(db,"pengguna",nik));if(!p.exists()||p.data().uid_auth!==user.uid||p.data().status!=="aktif"||!(p.data().roles||[]).includes(role))throw Error("AKSES_DITOLAK");
+ let scope=null;
+ if(role!=="super_admin"){
+  const a=await getDoc(doc(db,"akses_pemeriksaan_cuti",user.uid));if(!a.exists())throw Error("PENUGASAN_PEMERIKSAAN_CUTI_TIDAK_ADA");scope=a.data();
+  if(scope.uid_auth!==user.uid||scope.nik!==nik||scope.role_tugas!==role||scope.aktif!==true||!scope.penugasan_id||!scope.menu_id)throw Error("PENUGASAN_PEMERIKSAAN_CUTI_TIDAK_AKTIF");
+  const assignment=await getDoc(doc(db,"penugasan_karyawan",scope.penugasan_id));if(!assignment.exists())throw Error("PENUGASAN_TIDAK_DITEMUKAN");const task=assignment.data();
+  if(task.aktif!==true||task.nik!==nik||task.role_tugas!==role||task.menu_id!==scope.menu_id||task.halaman_tujuan!=="pemeriksaan_cuti.html")throw Error("PENUGASAN_TIDAK_SESUAI");
+ }
  const snap=await getDoc(doc(db,"pengajuan_cuti",id));if(!snap.exists())throw Error("PENGAJUAN_TIDAK_DITEMUKAN");
- const r=snap.data(),e=r.identitas_karyawan||{};if(!e.nik)throw Error("NIK_PENGAJUAN_TIDAK_ADA");const employeeSnap=await getDoc(doc(db,"data_karyawan",String(e.nik)));if(!employeeSnap.exists())throw Error("DATA_KARYAWAN_TIDAK_DITEMUKAN");const master=employeeSnap.data(),tmk=parseDate(master.TMK||master.tmk),requested=parseDate(r.tanggal_pengajuan)||new Date(),start=parseDate(r.tanggal_mulai),end=parseDate(r.tanggal_selesai);
- if(role!=="super_admin"&&role!=="petugas"&&e.nik!==nik)throw Error("AKSES_FORMULIR_DITOLAK");
- if(role==="petugas"){const a=await getDoc(doc(db,"akses_pemeriksaan_cuti",user.uid));if(!a.exists())throw Error("AKSES_PETUGAS_TIDAK_ADA");const scope=a.data();if(scope.uid_auth!==user.uid||scope.nik!==nik||scope.role_tugas!=="petugas"||scope.aktif!==true)throw Error("AKSES_PETUGAS_TIDAK_AKTIF");const allowed=scope.lingkup_tipe==="perorangan"?Array.isArray(scope.lingkup_nik)&&scope.lingkup_nik.includes(e.nik):scope.lingkup_tipe==="departemen"?e.departemen===scope.lingkup_departemen:scope.lingkup_tipe==="shift"?e.shift_kerja===scope.lingkup_shift:false;if(!allowed)throw Error("PENGAJUAN_DI_LUAR_LINGKUP_TUGAS");}
+ const r=snap.data(),e=r.identitas_karyawan||{};if(!e.nik)throw Error("NIK_PENGAJUAN_TIDAK_ADA");
+ if(role!=="super_admin"){
+  const allowed=scope.lingkup_tipe==="perorangan"?Array.isArray(scope.lingkup_nik)&&scope.lingkup_nik.includes(e.nik):scope.lingkup_tipe==="departemen"?e.departemen===scope.lingkup_departemen:scope.lingkup_tipe==="shift"?e.shift_kerja===scope.lingkup_shift:false;
+  if(!allowed)throw Error("PENGAJUAN_DI_LUAR_LINGKUP_TUGAS");
+ }
+ const employeeSnap=await getDoc(doc(db,"data_karyawan",String(e.nik)));if(!employeeSnap.exists())throw Error("DATA_KARYAWAN_TIDAK_DITEMUKAN");const master=employeeSnap.data(),tmk=parseDate(master.TMK||master.tmk),requested=parseDate(r.tanggal_pengajuan)||new Date(),start=parseDate(r.tanggal_mulai),end=parseDate(r.tanggal_selesai);
  put("docNumber",r.nomor_dokumen||"—");put("docDate",fmt(r.tanggal_pengajuan));put("employeeName",master.nama||master.nama_lengkap||e.nama||e.nama_lengkap);put("employeeNik",e.nik);put("employeeTmk",fmt(master.TMK||master.tmk));put("employeePoh",master.POH||master.poh);put("employeePosition",[master.jabatan,master.grade].filter(Boolean).join(" / "));put("employeeLocation",master.lokasi_kerja);put("employeeDivision",[master.divisi,master.departemen].filter(Boolean).join(" / ")||"TERSUS");
  const contact=r.kontak_selama_cuti||{};put("leaveStart",fmt(r.tanggal_mulai));put("leaveEnd",fmt(r.tanggal_selesai));put("taskOwner",r.penanggung_jawab_tugas);put("destination",r.kota_tujuan);put("contactName",contact.nama);put("contactAddress",contact.alamat);put("contactPhone",contact.telepon);
  put("requestedDays",r.jumlah_hari);
