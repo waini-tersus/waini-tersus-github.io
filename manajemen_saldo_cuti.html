@@ -41,6 +41,41 @@ tbody tr:hover td{background:#fffafb}
 footer,.footer{background:#f1eef5}
 @media(max-width:650px){button,.btn{max-width:100%}}
 </style>
+
+<style>
+/* Search control refinement */
+.searchrow{align-items:stretch;gap:12px}
+.searchrow input{
+ height:62px;padding:0 18px 0 50px;border:1px solid #d9dee8;border-radius:15px;
+ background-color:#fff;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23818b9d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.8' cy='10.8' r='6.8'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:18px center;background-size:21px;
+ color:#17213b;font-size:14px;font-weight:550;letter-spacing:.05px;
+ box-shadow:0 3px 12px #17213b0a;
+ transition:border-color .2s,box-shadow .2s,background-color .2s
+}
+.searchrow input::placeholder{color:#9aa3b2;font-weight:400}
+.searchrow input:hover{border-color:#b9c2d0}
+.searchrow input:focus{border-color:#c9000b;background-color:#fff;box-shadow:0 0 0 4px #c9000b12,0 5px 16px #17213b0c}
+.searchrow .btn.red{
+ min-width:190px;height:62px;padding:0 22px;border:1px solid #b9000a;border-radius:14px;
+ display:inline-flex;align-items:center;justify-content:center;gap:10px;
+ background:linear-gradient(135deg,#d20a14 0%,#b9000a 100%);
+ color:#fff;font-size:11px;font-weight:850;letter-spacing:.65px;
+ box-shadow:0 5px 13px #c9000b24;
+ transition:transform .18s,box-shadow .18s,filter .18s
+}
+.searchrow .btn.red svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.searchrow .btn.red:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.04);box-shadow:0 8px 18px #c9000b30}
+.searchrow .btn.red:active:not(:disabled){transform:translateY(0);box-shadow:0 3px 8px #c9000b20}
+.searchrow .btn.red:focus-visible{outline:3px solid #c9000b35;outline-offset:3px}
+@media(max-width:650px){
+ .searchrow{gap:10px}
+ .searchrow input{height:58px;padding-left:47px;background-position:16px center}
+ .searchrow .btn.red{width:100%;min-width:0;height:52px;border-radius:12px}
+}
+</style>
+
 </head>
 <body>
 <header class="topbar">
@@ -58,7 +93,7 @@ footer,.footer{background:#f1eef5}
  <div id="viewPane" class="tabpane active">
  <section class="panel">
   <div class="panel-body">
-   <div class="searchrow"><input id="employeeSearch" type="search" placeholder="Ketik nama atau NIK..." autocomplete="off" aria-label="Cari nama atau NIK karyawan"><button class="btn red" id="searchBtn" type="button">CARI KARYAWAN</button></div>
+   <div class="searchrow"><input id="employeeSearch" type="search" placeholder="Cari nama lengkap atau NIK karyawan..." autocomplete="off" aria-label="Cari nama atau NIK karyawan"><button class="btn red" id="searchBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><span>Cari Karyawan</span></button></div>
    <div id="employeeResults" class="results"><div class="empty">Masukkan nama atau NIK untuk memulai pencarian.</div></div>
    <div id="pickedEmployee" class="picked"></div>
    <div id="message" class="message" role="status" aria-live="polite"></div>
