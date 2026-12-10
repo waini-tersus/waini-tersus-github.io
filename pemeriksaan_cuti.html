@@ -135,7 +135,7 @@ async function loadScope(){
  const snap=await getDoc(doc(db,"akses_pemeriksaan_cuti",uid));
  if(!snap.exists()){$("scopeInfo").textContent="Tidak ada akses Pemeriksaan Cuti aktif untuk akun ini. Tidak ada pengajuan yang ditampilkan.";return{none:true}}
  const a=snap.data();
- if(a.uid_auth!==uid||a.nik!==currentNik||!["super_admin","leader","admin","petugas"].includes(a.role_tugas)||a.aktif!==true){$("scopeInfo").textContent="Akses Pemeriksaan Cuti tidak aktif atau tidak sesuai dengan akun ini.";return{none:true}}
+ if(a.uid_auth!==uid||a.nik!==currentNik||a.role_tugas!==currentRole||!["super_admin","leader","admin","petugas"].includes(a.role_tugas)||a.aktif!==true){$("scopeInfo").textContent="Akses Pemeriksaan Cuti tidak aktif atau tidak sesuai dengan akun ini.";return{none:true}}
  if(a.lingkup_tipe==="perorangan"&&Array.isArray(a.lingkup_nik)&&a.lingkup_nik.length){
   const nics=[...new Set(a.lingkup_nik.map(x=>String(x).trim()).filter(Boolean))];
   $("scopeInfo").textContent="Lingkup akses aktif — "+nics.length+" NIK unik. Pengajuan di luar daftar NIK tidak akan dimuat.";
