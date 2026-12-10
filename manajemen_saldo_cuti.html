@@ -112,6 +112,44 @@ footer,.footer{background:#f1eef5}
 }
 </style>
 
+
+<style>
+/* Search card: unified proportions and spacing */
+#viewPane>.panel{
+ border:1px solid #e8eaf0;border-radius:18px;
+ box-shadow:0 7px 22px rgba(23,33,59,.055);
+ background:#fff;
+}
+#viewPane>.panel .panel-body{padding:20px}
+#viewPane .searchrow{display:flex;align-items:center;gap:10px}
+#viewPane .searchrow input{
+ height:56px;min-height:56px;border:1px solid #dce1e9;border-radius:12px;
+ background-color:#fbfcfe;font-size:14px;padding-left:48px;
+ box-shadow:inset 0 1px 2px rgba(16,27,54,.025);
+}
+#viewPane .searchrow input:hover{background:#fff;border-color:#c8cfdb}
+#viewPane .searchrow input:focus{background:#fff}
+#viewPane .searchrow .btn.red{
+ flex:0 0 174px;width:174px;min-width:174px;max-width:174px;
+ height:54px;min-height:54px;border-radius:12px;
+ background:linear-gradient(135deg,#c9000b,#ad0009);
+ font-size:12px;font-weight:750;letter-spacing:.1px;
+ box-shadow:0 3px 9px rgba(201,0,11,.16);
+}
+#viewPane .searchrow .btn.red svg{width:17px;height:17px}
+#viewPane .results{margin-top:13px}
+#viewPane .results:empty{display:none}
+@media(max-width:650px){
+ #viewPane>.panel .panel-body{padding:14px}
+ #viewPane .searchrow{flex-direction:column;align-items:stretch;gap:10px}
+ #viewPane .searchrow input{height:54px;min-height:54px;width:100%;font-size:13px}
+ #viewPane .searchrow .btn.red{
+  align-self:flex-end;flex:0 0 44px;width:156px;min-width:156px;max-width:156px;
+  height:44px;min-height:44px;border-radius:10px;font-size:11px;
+ }
+}
+</style>
+
 </head>
 <body>
 <header class="topbar">
@@ -130,7 +168,7 @@ footer,.footer{background:#f1eef5}
  <section class="panel">
   <div class="panel-body">
    <div class="searchrow"><input id="employeeSearch" type="search" placeholder="Cari nama lengkap atau NIK karyawan..." autocomplete="off" aria-label="Cari nama atau NIK karyawan"><button class="btn red" id="searchBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><span>Cari Karyawan</span></button></div>
-   <div id="employeeResults" class="results"><div class="empty">Masukkan nama atau NIK untuk memulai pencarian.</div></div>
+   <div id="employeeResults" class="results" aria-live="polite"></div>
    <div id="pickedEmployee" class="picked"></div>
    <div id="message" class="message" role="status" aria-live="polite"></div>
   </div>
