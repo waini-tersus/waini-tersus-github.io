@@ -64,18 +64,32 @@ function addYear(d,n){const x=new Date(d);x.setFullYear(x.getFullYear()+n);retur
 function currentPeriod(tmk,at){if(!tmk)return null;let start=new Date(tmk);let years=at.getFullYear()-start.getFullYear();let candidate=addYear(start,years);if(candidate>at)candidate=addYear(start,years-1);const next=addYear(candidate,1);return{start:candidate,next,expiry:addDays(next,-1)}}
 function balanceLeft(x){const n=Number(x.saldo_sisa??x.sisa_saldo??x.saldo_tersisa??0);return Number.isFinite(n)?Math.max(0,n):0}
 function setBusy(msg){document.title=msg+" | Formulir Cuti"}
+async function validateCutAccess(nik,role,user,accountProfile){
+ if(!user?.uid||!nik||!role)throw Error("SESI_WAINI_TIDAK_LENGKAP");
+ if(!accountProfile||accountProfile.uid_auth!==user.uid||accountProfile.status!=="aktif"||!Array.isArray(accountProfile.roles)||!accountProfile.roles.includes(role))throw Error("PROFIL_ATAU_PERAN_TIDAK_AKTIF");
+ if(role==="super_admin")return{all:true};
+ if(!["leader","admin","petugas"].includes(role))throw Error("PERAN_TIDAK_DIIJINKAN");
+ const accessSnap=await getDoc(doc(db,"akses_pemeriksaan_cuti",user.uid));
+ if(!accessSnap.exists())throw Error("PENUGASAN_PEMERIKSAAN_CUTI_TIDAK_ADA");
+ const access=accessSnap.data();
+ if(access.uid_auth!==user.uid||access.nik!==nik||access.role_tugas!==role||access.aktif!==true||typeof access.penugasan_id!=="string"||!access.penugasan_id||typeof access.menu_id!=="string"||!access.menu_id)throw Error("PENUGASAN_PEMERIKSAAN_CUTI_TIDAK_AKTIF");
+ const assignmentSnap=await getDoc(doc(db,"penugasan_karyawan",access.penugasan_id));
+ if(!assignmentSnap.exists())throw Error("PENUGASAN_TIDAK_DITEMUKAN");
+ const task=assignmentSnap.data();
+ if(task.aktif!==true||task.nik!==nik||task.role_tugas!==role||task.menu_id!==access.menu_id||task.halaman_tujuan!=="pemeriksaan_cuti.html")throw Error("PENUGASAN_TIDAK_SESUAI");
+ const sameScope=task.lingkup_tipe===access.lingkup_tipe&&task.lingkup_departemen===access.lingkup_departemen&&task.lingkup_shift===access.lingkup_shift&&JSON.stringify(task.lingkup_nik||[])===JSON.stringify(access.lingkup_nik||[]);
+ if(!sameScope)throw Error("LINGKUP_PENUGASAN_TIDAK_SESUAI");
+ if(access.lingkup_tipe==="perorangan"&&Array.isArray(access.lingkup_nik)&&access.lingkup_nik.length)return{type:"perorangan",nics:[...new Set(access.lingkup_nik.map(x=>String(x).trim()).filter(Boolean))]};
+ if(access.lingkup_tipe==="departemen"&&typeof access.lingkup_departemen==="string"&&access.lingkup_departemen.trim())return{type:"departemen",value:access.lingkup_departemen};
+ if(access.lingkup_tipe==="shift"&&typeof access.lingkup_shift==="string"&&access.lingkup_shift.trim())return{type:"shift",value:access.lingkup_shift};
+ throw Error("LINGKUP_PENUGASAN_TIDAK_VALID");
+}
 async function load(){
  if(!id)throw Error("ID_PENGAJUAN_TIDAK_ADA");
  const user=auth.currentUser;if(!user)throw Error("SESI_LOGIN_TIDAK_ADA");
  const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");if(!nik||!role)throw Error("SESI_WAINI_TIDAK_ADA");
  const p=await getDoc(doc(db,"pengguna",nik));if(!p.exists()||p.data().uid_auth!==user.uid||p.data().status!=="aktif"||!(p.data().roles||[]).includes(role))throw Error("AKSES_DITOLAK");
- let scope=null;
- if(role!=="super_admin"){
-  const a=await getDoc(doc(db,"akses_pemeriksaan_cuti",user.uid));if(!a.exists())throw Error("PENUGASAN_PEMERIKSAAN_CUTI_TIDAK_ADA");scope=a.data();
-  if(scope.uid_auth!==user.uid||scope.nik!==nik||scope.role_tugas!==role||scope.aktif!==true||!scope.penugasan_id||!scope.menu_id)throw Error("PENUGASAN_PEMERIKSAAN_CUTI_TIDAK_AKTIF");
-  const assignment=await getDoc(doc(db,"penugasan_karyawan",scope.penugasan_id));if(!assignment.exists())throw Error("PENUGASAN_TIDAK_DITEMUKAN");const task=assignment.data();
-  if(task.aktif!==true||task.nik!==nik||task.role_tugas!==role||task.menu_id!==scope.menu_id||task.halaman_tujuan!=="pemeriksaan_cuti.html")throw Error("PENUGASAN_TIDAK_SESUAI");
- }
+ const scope=await validateCutAccess(nik,role,user,p.data());
  const snap=await getDoc(doc(db,"pengajuan_cuti",id));if(!snap.exists())throw Error("PENGAJUAN_TIDAK_DITEMUKAN");
  const r=snap.data(),e=r.identitas_karyawan||{};if(!e.nik)throw Error("NIK_PENGAJUAN_TIDAK_ADA");
  if(role!=="super_admin"){
