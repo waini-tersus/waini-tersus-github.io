@@ -129,22 +129,38 @@ function scopeLabel(a){
  if(a.lingkup_tipe==="shift"&&a.lingkup_shift)return "Shift: "+a.lingkup_shift;
  return "Belum ada lingkup pemeriksaan yang valid.";
 }
+async function validateCutAccess(nik,role,user,accountProfile){
+ if(!user?.uid||!nik||!role)throw Error("SESI_WAINI_TIDAK_LENGKAP");
+ if(!accountProfile||accountProfile.uid_auth!==user.uid||accountProfile.status!=="aktif"||!Array.isArray(accountProfile.roles)||!accountProfile.roles.includes(role))throw Error("PROFIL_ATAU_PERAN_TIDAK_AKTIF");
+ if(role==="super_admin")return{all:true};
+ if(!["leader","admin","petugas"].includes(role))throw Error("PERAN_TIDAK_DIIJINKAN");
+ const accessSnap=await getDoc(doc(db,"akses_pemeriksaan_cuti",user.uid));
+ if(!accessSnap.exists())throw Error("PENUGASAN_PEMERIKSAAN_CUTI_TIDAK_ADA");
+ const access=accessSnap.data();
+ if(access.uid_auth!==user.uid||access.nik!==nik||access.role_tugas!==role||access.aktif!==true||typeof access.penugasan_id!=="string"||!access.penugasan_id||typeof access.menu_id!=="string"||!access.menu_id)throw Error("PENUGASAN_PEMERIKSAAN_CUTI_TIDAK_AKTIF");
+ const assignmentSnap=await getDoc(doc(db,"penugasan_karyawan",access.penugasan_id));
+ if(!assignmentSnap.exists())throw Error("PENUGASAN_TIDAK_DITEMUKAN");
+ const task=assignmentSnap.data();
+ if(task.aktif!==true||task.nik!==nik||task.role_tugas!==role||task.menu_id!==access.menu_id||task.halaman_tujuan!=="pemeriksaan_cuti.html")throw Error("PENUGASAN_TIDAK_SESUAI");
+ const sameScope=task.lingkup_tipe===access.lingkup_tipe&&task.lingkup_departemen===access.lingkup_departemen&&task.lingkup_shift===access.lingkup_shift&&JSON.stringify(task.lingkup_nik||[])===JSON.stringify(access.lingkup_nik||[]);
+ if(!sameScope)throw Error("LINGKUP_PENUGASAN_TIDAK_SESUAI");
+ if(access.lingkup_tipe==="perorangan"&&Array.isArray(access.lingkup_nik)&&access.lingkup_nik.length)return{type:"perorangan",nics:[...new Set(access.lingkup_nik.map(x=>String(x).trim()).filter(Boolean))]};
+ if(access.lingkup_tipe==="departemen"&&typeof access.lingkup_departemen==="string"&&access.lingkup_departemen.trim())return{type:"departemen",value:access.lingkup_departemen};
+ if(access.lingkup_tipe==="shift"&&typeof access.lingkup_shift==="string"&&access.lingkup_shift.trim())return{type:"shift",value:access.lingkup_shift};
+ throw Error("LINGKUP_PENUGASAN_TIDAK_VALID");
+}
 async function loadScope(){
- if(currentRole==="super_admin"){$("scopeInfo").textContent="Lingkup akses: seluruh pengajuan cuti (Super Admin).";return{all:true}}
- const uid=auth.currentUser?.uid;if(!uid)throw Error("AUTH_UID_TIDAK_ADA");
- const snap=await getDoc(doc(db,"akses_pemeriksaan_cuti",uid));
- if(!snap.exists()){$("scopeInfo").textContent="Tidak ada akses Pemeriksaan Cuti aktif untuk akun ini. Tidak ada pengajuan yang ditampilkan.";return{none:true}}
- const a=snap.data();
- if(a.uid_auth!==uid||a.nik!==currentNik||a.role_tugas!==currentRole||!["super_admin","leader","admin","petugas"].includes(a.role_tugas)||a.aktif!==true){$("scopeInfo").textContent="Akses Pemeriksaan Cuti tidak aktif atau tidak sesuai dengan akun ini.";return{none:true}}
- if(a.lingkup_tipe==="perorangan"&&Array.isArray(a.lingkup_nik)&&a.lingkup_nik.length){
-  const nics=[...new Set(a.lingkup_nik.map(x=>String(x).trim()).filter(Boolean))];
-  $("scopeInfo").textContent="Lingkup akses aktif — "+nics.length+" NIK unik. Pengajuan di luar daftar NIK tidak akan dimuat.";
-  return nics.length?{type:"perorangan",nics}:{none:true};
+ const uid=auth.currentUser?.uid;
+ if(!uid)throw Error("AUTH_UID_TIDAK_ADA");
+ try{
+  const scope=await validateCutAccess(currentNik,currentRole,auth.currentUser,profile);
+  if(scope.all){$("scopeInfo").textContent="Lingkup akses: seluruh pengajuan cuti (Super Admin).";return scope}
+  $("scopeInfo").textContent="Lingkup akses aktif — "+scopeLabel({lingkup_tipe:scope.type,lingkup_nik:scope.nics,lingkup_departemen:scope.value,lingkup_shift:scope.value})+". Penugasan dan peran aktif telah tervalidasi.";
+  return scope;
+ }catch(error){
+  $("scopeInfo").textContent="Akses Pemeriksaan Cuti tidak aktif atau tidak sesuai. "+(error.message||"");
+  throw error;
  }
- // Kompatibilitas untuk penugasan lama yang masih menyimpan satu departemen atau shift.
- if(a.lingkup_tipe==="departemen"&&a.lingkup_departemen){$("scopeInfo").textContent="Lingkup akses aktif — "+scopeLabel(a);return{type:"departemen",value:a.lingkup_departemen}}
- if(a.lingkup_tipe==="shift"&&a.lingkup_shift){$("scopeInfo").textContent="Lingkup akses aktif — "+scopeLabel(a);return{type:"shift",value:a.lingkup_shift}}
- $("scopeInfo").textContent="Lingkup akses belum lengkap. Hubungi Super Admin.";return{none:true}
 }
 async function fetchScoped(scope){
  if(scope.all){const s=await getDocs(collection(db,"pengajuan_cuti"));return s.docs.map(d=>({id:d.id,...d.data()}))}
