@@ -144,9 +144,9 @@ async function validateCutAccess(nik,role,user,accountProfile){
  if(task.aktif!==true||task.nik!==nik||task.role_tugas!==role||task.menu_id!==access.menu_id||task.halaman_tujuan!=="pemeriksaan_cuti.html")throw Error("PENUGASAN_TIDAK_SESUAI");
  const sameScope=task.lingkup_tipe===access.lingkup_tipe&&task.lingkup_departemen===access.lingkup_departemen&&task.lingkup_shift===access.lingkup_shift&&JSON.stringify(task.lingkup_nik||[])===JSON.stringify(access.lingkup_nik||[]);
  if(!sameScope)throw Error("LINGKUP_PENUGASAN_TIDAK_SESUAI");
- if(access.lingkup_tipe==="perorangan"&&Array.isArray(access.lingkup_nik)&&access.lingkup_nik.length)return{type:"perorangan",nics:[...new Set(access.lingkup_nik.map(x=>String(x).trim()).filter(Boolean))]};
- if(access.lingkup_tipe==="departemen"&&typeof access.lingkup_departemen==="string"&&access.lingkup_departemen.trim())return{type:"departemen",value:access.lingkup_departemen};
- if(access.lingkup_tipe==="shift"&&typeof access.lingkup_shift==="string"&&access.lingkup_shift.trim())return{type:"shift",value:access.lingkup_shift};
+ if(access.lingkup_tipe==="perorangan"&&Array.isArray(access.lingkup_nik)&&access.lingkup_nik.length){const nics=[...new Set(access.lingkup_nik.map(x=>String(x).trim()).filter(Boolean))];return{type:"perorangan",nics,lingkup_tipe:"perorangan",lingkup_nik:nics,lingkup_departemen:"",lingkup_shift:""}}
+ if(access.lingkup_tipe==="departemen"&&typeof access.lingkup_departemen==="string"&&access.lingkup_departemen.trim())return{type:"departemen",value:access.lingkup_departemen,lingkup_tipe:"departemen",lingkup_nik:[],lingkup_departemen:access.lingkup_departemen,lingkup_shift:""};
+ if(access.lingkup_tipe==="shift"&&typeof access.lingkup_shift==="string"&&access.lingkup_shift.trim())return{type:"shift",value:access.lingkup_shift,lingkup_tipe:"shift",lingkup_nik:[],lingkup_departemen:"",lingkup_shift:access.lingkup_shift};
  throw Error("LINGKUP_PENUGASAN_TIDAK_VALID");
 }
 async function loadScope(){
