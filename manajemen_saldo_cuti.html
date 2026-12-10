@@ -150,6 +150,19 @@ footer,.footer{background:#f1eef5}
 }
 </style>
 
+
+<style>
+/* Live search: input-only autocomplete */
+#viewPane .searchrow{display:block}
+#viewPane .searchrow input{display:block;width:100%;height:58px;min-height:58px}
+#viewPane .results{margin-top:12px}
+#viewPane .results:empty{display:none}
+@media(max-width:650px){
+ #viewPane .searchrow{display:block}
+ #viewPane .searchrow input{width:100%;height:56px;min-height:56px}
+}
+</style>
+
 </head>
 <body>
 <header class="topbar">
@@ -167,7 +180,7 @@ footer,.footer{background:#f1eef5}
  <div id="viewPane" class="tabpane active">
  <section class="panel">
   <div class="panel-body">
-   <div class="searchrow"><input id="employeeSearch" type="search" placeholder="Cari nama lengkap atau NIK karyawan..." autocomplete="off" aria-label="Cari nama atau NIK karyawan"><button class="btn red" id="searchBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><span>Cari Karyawan</span></button></div>
+   <div class="searchrow"><input id="employeeSearch" type="search" placeholder="Ketik nama atau NIK karyawan..." autocomplete="off" aria-label="Cari nama atau NIK karyawan"></div>
    <div id="employeeResults" class="results" aria-live="polite"></div>
    <div id="pickedEmployee" class="picked"></div>
    <div id="message" class="message" role="status" aria-live="polite"></div>
@@ -255,7 +268,7 @@ import{getFirestore,doc,getDoc,collection,getDocs,query,orderBy,startAt,endAt,li
 const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
-let currentUser=null,currentProfile=null,selectedEmployee=null,selectedBalanceRows=[],busy=false;
+let currentUser=null,currentProfile=null,selectedEmployee=null,selectedBalanceRows=[],busy=false,searchTimer=null;
 const roleNames={super_admin:"Super Admin",leader:"Leader",admin:"Admin",petugas:"Petugas",karyawan:"Karyawan"};
 const leaveNames={lokal:"Cuti Lokal",roster:"Cuti Roster",masa_kerja:"Cuti Masa Kerja",pp:"Cuti PP"};
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
@@ -297,9 +310,9 @@ async function selectEmployee(employee){
 }
 async function searchEmployees(){
  const term=$("employeeSearch").value.trim();
- if(term.length<2){$("employeeResults").innerHTML='<div class="empty">Masukkan minimal 2 karakter nama atau NIK.</div>';return}
+ if(term.length<2){$("employeeResults").innerHTML="";return}
  if(busy)return;
- busy=true;$("searchBtn").disabled=true;
+ busy=true;
  $("employeeResults").innerHTML='<div class="empty">Mencari karyawan dan profil Super Admin...</div>';
  try{
   const numeric=/^\d+$/.test(term),lower=term.toLocaleLowerCase("id"),byNik=new Map();
@@ -330,7 +343,7 @@ async function searchEmployees(){
   $("employeeResults").querySelectorAll("[data-nik]").forEach(button=>button.addEventListener("click",()=>selectEmployee(rows.find(employee=>employee.nik===button.dataset.nik))));
  }catch(error){
   $("employeeResults").innerHTML='<div class="empty">Pencarian gagal. Kode: '+escapeHtml(error.code||error.message||"error")+'. Periksa izin baca koleksi data_karyawan.</div>';
- }finally{busy=false;$("searchBtn").disabled=false}
+ }finally{busy=false;if($("employeeSearch").value.trim()!==term&&$("employeeSearch").value.trim().length>=2)scheduleEmployeeSearch()}
 }
 
 function localISODate(date=new Date()){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return y+"-"+m+"-"+d}
@@ -615,8 +628,8 @@ $("resetPPGrant").addEventListener("click",()=>{$("ppAmount").value="";$("ppGran
 $("migrationDate").value=displayDateInput(new Date());
 $("adjustmentDate").value=displayDateInput(new Date());
 $("ppGrantDate").value=displayDateInput(new Date());
-$("searchBtn").addEventListener("click",searchEmployees);
-$("employeeSearch").addEventListener("keydown",event=>{if(event.key==="Enter")searchEmployees()});
+function scheduleEmployeeSearch(){clearTimeout(searchTimer);searchTimer=setTimeout(searchEmployees,300)}
+$("employeeSearch").addEventListener("input",scheduleEmployeeSearch);
 $("backBtn").addEventListener("click",()=>location.href="beranda.html");
 $("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
 onAuthStateChanged(auth,async user=>{
