@@ -799,7 +799,7 @@
     wrap.setAttribute("data-no-translate", "");
     wrap.setAttribute("role", "group");
     wrap.setAttribute("aria-label", "Pilih bahasa");
-    wrap.style.cssText = "position:fixed!important;left:50%!important;top:12px!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;z-index:2147483647!important;background:#ffffff!important;border:1px solid #cfd5df!important;border-radius:28px!important;padding:5px!important;box-shadow:0 4px 18px rgba(0,0,0,.28)!important;display:flex!important;flex-direction:row!important;gap:6px!important;align-items:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;isolation:isolate!important";
+    wrap.style.cssText = "position:fixed!important;left:auto!important;top:auto!important;right:14px!important;bottom:14px!important;transform:none!important;z-index:2147483647!important;background:#ffffff!important;border:1px solid #cfd5df!important;border-radius:28px!important;padding:5px!important;box-shadow:0 4px 18px rgba(0,0,0,.28)!important;display:flex!important;flex-direction:row!important;gap:6px!important;align-items:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;isolation:isolate!important";
     [["id","🇮🇩","Bahasa Indonesia"],["zh","🇨🇳","简体中文"]].forEach(([code,flag,label]) => {
       const button = document.createElement("button");
       button.type = "button";
