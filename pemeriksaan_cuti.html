@@ -286,7 +286,7 @@ function openRealization(id){
  $("realizationSummary").innerHTML=[["Nama",e.nama],["NIK",e.nik],["Jenis Cuti",leaveTypeName(r.jenis_cuti)],["Tanggal Pengajuan",dateText(r.tanggal_pengajuan)],["Periode Pengajuan",dateText(r.tanggal_mulai)+" s.d. "+dateText(r.tanggal_selesai)],["Jumlah Disetujui",approved+" hari"],["Sudah Terealisasi",used+" hari"],["Maksimal Realisasi Berikutnya",remaining+" hari"]].map(([k,v])=>'<div class="detail-item"><small>'+esc(k)+'</small><b>'+esc(v||"—")+'</b></div>').join("");
  setSystemDateValue("actualStartDate","");setSystemDateValue("actualEndDate","");$("actualDays").value="";$("actualNote").value="";$("finalRealization").checked=true;
  const type=["lokal","roster","masa_kerja","pp"].includes(r.jenis_cuti)?r.jenis_cuti:"";
- $("realizationRuleInfo").textContent=type?"Karyawan memilih "+leaveTypeName(type)+". Sistem hanya akan memotong saldo jenis ini. Jika total saldo jenis pilihan tidak mencukupi, transaksi dibatalkan tanpa mengambil jenis saldo lain.":"Jenis saldo tidak tercatat pada pengajuan ini. Sistem akan menggunakan FIFO lintas jenis saldo, berdasarkan tanggal kedaluwarsa terdekat.";
+ $("realizationRuleInfo").textContent=type?"Pemotongan hanya menggunakan saldo "+leaveTypeName(type)+". Jika saldo jenis pilihan tidak mencukupi, realisasi dibatalkan tanpa mengambil saldo jenis lain.":"Jenis cuti pada pengajuan tidak valid. Realisasi tidak dapat diproses.";
  $("realizationDetail").classList.add("show");
  $("realizationDetail").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
@@ -304,6 +304,7 @@ async function saveRealization(){
  const nik=String((r.identitas_karyawan||{}).nik||"").trim();
  if(!nik){showMessage("NIK karyawan tidak ditemukan pada identitas pengajuan.","error");return}
  const selectedType=["lokal","roster","masa_kerja","pp"].includes(r.jenis_cuti)?r.jenis_cuti:"";
+ if(!selectedType){showMessage("Jenis cuti pada pengajuan tidak valid. Realisasi dibatalkan; saldo tidak akan dipotong.","error");return}
  const btn=$("saveRealizationBtn");btn.disabled=true;btn.textContent="MEMPROSES REALISASI...";
  try{
   const balanceQuery=await getDocs(query(collection(db,"saldo_cuti"),where("nik","==",nik)));
@@ -323,7 +324,7 @@ async function saveRealization(){
    allocations.length=0;const snapshots=await Promise.all(balanceRefs.map(x=>tx.get(x.ref)));
    let candidates=snapshots.map((snap,i)=>snap.exists()?{id:balanceRefs[i].id,ref:balanceRefs[i].ref,...snap.data()}:null).filter(Boolean);
    candidates=candidates.filter(row=>{
-    if(selectedType&&row.jenis_cuti!==selectedType)return false;
+    if(row.jenis_cuti!==selectedType)return false;
     if(!["lokal","roster","masa_kerja","pp"].includes(row.jenis_cuti))return false;
     if(!["aktif","active"].includes(String(row.status||"aktif").toLowerCase()))return false;
     const expiry=parseDateValue(row.tanggal_kedaluwarsa),starts=parseDateValue(row.tanggal_mulai);
@@ -349,7 +350,7 @@ async function saveRealization(){
     left=Number((left-take).toFixed(4));
    }
    const newTotal=Number((latestUsed+days).toFixed(4)),finished=isFinal||newTotal+0.000001>=latestApproved;
-   tx.set(eventRef,{pengajuan_id:r.id,nomor_dokumen:latest.nomor_dokumen||"",nik,nama_karyawan:(latest.identitas_karyawan||{}).nama||"",jenis_cuti_dipilih:selectedType||null,metode_pemotongan:selectedType?"jenis_pilihan_karyawan":"fifo_lintas_jenis",tanggal_mulai_aktual:eventDateStart,tanggal_selesai_aktual:eventDateEnd,jumlah_hari_terealisasi:days,total_hari_terealisasi:newTotal,jumlah_hari_disetujui:latestApproved,jumlah_hari_tidak_terealisasi:finished?Number((latestApproved-newTotal).toFixed(4)):0,catatan:note,direalisasikan_oleh:currentNik,direalisasikan_oleh_nama:profile.nama||"",direalisasikan_oleh_role:currentRole,alokasi_saldo:allocations,created_at:serverTimestamp(),updated_at:serverTimestamp()});
+   tx.set(eventRef,{pengajuan_id:r.id,nomor_dokumen:latest.nomor_dokumen||"",nik,nama_karyawan:(latest.identitas_karyawan||{}).nama||"",jenis_cuti_dipilih:selectedType||null,metode_pemotongan:"jenis_pilihan_karyawan",tanggal_mulai_aktual:eventDateStart,tanggal_selesai_aktual:eventDateEnd,jumlah_hari_terealisasi:days,total_hari_terealisasi:newTotal,jumlah_hari_disetujui:latestApproved,jumlah_hari_tidak_terealisasi:finished?Number((latestApproved-newTotal).toFixed(4)):0,catatan:note,direalisasikan_oleh:currentNik,direalisasikan_oleh_nama:profile.nama||"",direalisasikan_oleh_role:currentRole,alokasi_saldo:allocations,created_at:serverTimestamp(),updated_at:serverTimestamp()});
    tx.update(applicationRef,{jumlah_hari_terealisasi:newTotal,jumlah_hari_tidak_terealisasi:finished?Number((latestApproved-newTotal).toFixed(4)):0,status_realisasi:finished?"selesai":"sebagian",tanggal_mulai_aktual:eventDateStart,tanggal_selesai_aktual:eventDateEnd,realisasi_terakhir:finished,realisasi_terakhir_id:eventRef.id,realisasi_diperbarui_oleh:currentNik,realisasi_diperbarui_pada:serverTimestamp(),updated_at:serverTimestamp()});
   });
   const latestTotal=already+days,finished=isFinal||latestTotal+0.000001>=approved;
