@@ -193,7 +193,7 @@ async function saveExamPrintDetails(options={}){
   if(!silent)showMessage("Data perjalanan dan persetujuan formulir cetak berhasil disimpan. Saldo sistem tidak berubah.","success");
   return true;
  }catch(error){
-  const message=error.message==="KEBIJAKAN_PERJALANAN_TIDAK_VALID"?"Tanggal perjalanan tidak valid. Pastikan tanggal mulai dan selesai benar serta durasi maksimal 30 hari.":error.message==="TANGGAL_MASUK_KERJA_TIDAK_VALID"?"Tanggal masuk kerja belum dapat dihitung. Periksa tanggal cuti dan perjalanan.":"Data formulir gagal disimpan ke Firestore. Kode: "+(error.code||error.message||"error")+". Periksa koneksi dan izin Firestore.";
+  const authEmail=auth.currentUser?.email||"(tidak terdeteksi)",sessionInfo="Akun Firebase: "+authEmail+" | NIK sesi: "+(currentNik||"(kosong)")+" | Peran: "+(currentRole||"(kosong)")+" | NIK pengajuan: "+(selected?.identitas_karyawan?.nik||"(kosong)");const message=error.message==="KEBIJAKAN_PERJALANAN_TIDAK_VALID"?"Tanggal perjalanan tidak valid. Pastikan tanggal mulai dan selesai benar serta durasi maksimal 30 hari.":error.message==="TANGGAL_MASUK_KERJA_TIDAK_VALID"?"Tanggal masuk kerja belum dapat dihitung. Periksa tanggal cuti dan perjalanan.":(error.code==="permission-denied"?"Firestore menolak penyimpanan data formulir. "+sessionInfo:"Data formulir gagal disimpan ke Firestore. Kode: "+(error.code||error.message||"error")+". "+sessionInfo);
   showMessage(message,"error");
   return false;
  }
