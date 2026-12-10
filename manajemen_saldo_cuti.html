@@ -194,13 +194,13 @@ async function searchEmployees(){
  busy=true;$("searchBtn").disabled=true;
  $("employeeResults").innerHTML='<div class="empty">Mencari karyawan dan profil Super Admin...</div>';
  try{
-  const numeric=/^\d+$/.test(term),lower=term.toLocaleLowerCase("id"),byNik=new Map();
+  const numeric=/^\\d+$/.test(term),lower=term.toLocaleLowerCase("id"),byNik=new Map();
   const employeeCollection=collection(db,"data_karyawan");
   const employeeQueries=numeric
-   ?[query(employeeCollection,orderBy(documentId()),startAt(term),endAt(term+"\uf8ff"),limit(40))]
+   ?[query(employeeCollection,orderBy(documentId()),startAt(term),endAt(term+"\\uf8ff"),limit(40))]
    :[
-     query(employeeCollection,orderBy("nama"),startAt(term),endAt(term+"\uf8ff"),limit(40)),
-     query(employeeCollection,orderBy("nama_lengkap"),startAt(term),endAt(term+"\uf8ff"),limit(40))
+     query(employeeCollection,orderBy("nama"),startAt(term),endAt(term+"\\uf8ff"),limit(40)),
+     query(employeeCollection,orderBy("nama_lengkap"),startAt(term),endAt(term+"\\uf8ff"),limit(40))
     ];
   const snapshots=await Promise.all(employeeQueries.map(getDocs));
   snapshots.forEach(snap=>snap.docs.forEach(d=>{
@@ -208,6 +208,24 @@ async function searchEmployees(){
    const nameMatches=[x.nama,x.nama_lengkap].some(name=>String(name||"").toLocaleLowerCase("id").startsWith(lower));
    if(employee.status_karyawan==="aktif"&&(numeric?employee.nik.startsWith(term):nameMatches))byNik.set(employee.nik,employee);
   }));
+  // Profil akun yang sedang masuk sudah dibaca dan diotorisasi saat autentikasi.
+  // Gunakan profil tersebut tanpa query seluruh koleksi pengguna.
+  const ownNik=sessionStorage.getItem("wt_nik")||"";
+  const profile=currentProfile||{},profileRoles=Array.isArray(profile.roles)?profile.roles:[];
+  const profileName=profile.nama||profile.nama_lengkap||"";
+  const profileMatches=numeric?ownNik.startsWith(term):profileName.toLocaleLowerCase("id").startsWith(lower);
+  if(ownNik&&profile.status==="aktif"&&profileRoles.includes("super_admin")&&profileMatches){
+   const existing=byNik.get(ownNik);
+   if(existing){existing.nama=existing.nama||profileName;existing.hasEmployeeData=true}
+   else byNik.set(ownNik,{nik:ownNik,nama:profileName||"Super Admin",departemen:profile.departemen||"",jabatan:profile.jabatan||"Super Admin",sistem_cuti:"",status_karyawan:"aktif",tmk:null,hasEmployeeData:false,profil_super_admin:true});
+  }
+  const rows=[...byNik.values()].sort((a,b)=>a.nama.localeCompare(b.nama,"id"));
+  $("employeeResults").innerHTML=rows.length?rows.map(employee=>'<button class="employee" type="button" data-nik="'+escapeHtml(employee.nik)+'"><span><b>'+escapeHtml(employee.nama)+'</b><small>NIK '+escapeHtml(employee.nik)+' · '+escapeHtml(employee.departemen||"—")+' · '+escapeHtml(employee.jabatan||"—")+(employee.hasEmployeeData?"":" · Profil Super Admin (data kepegawaian belum tersedia)")+'</small></span><b>PILIH →</b></button>').join(""):'<div class="empty">Tidak ditemukan karyawan aktif atau profil Super Admin yang cocok.</div>';
+  $("employeeResults").querySelectorAll("[data-nik]").forEach(button=>button.addEventListener("click",()=>selectEmployee(rows.find(employee=>employee.nik===button.dataset.nik))));
+ }catch(error){
+  $("employeeResults").innerHTML='<div class="empty">Pencarian gagal. Kode: '+escapeHtml(error.code||error.message||"error")+'. Periksa izin baca koleksi data_karyawan.</div>';
+ }finally{busy=false;$("searchBtn").disabled=false}
+}
 
 function localISODate(date=new Date()){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return y+"-"+m+"-"+d}
 function parseLocalDate(value){if(!value)return null;if(value&&typeof value.toDate==="function")value=value.toDate();if(value instanceof Date)return new Date(value.getFullYear(),value.getMonth(),value.getDate(),12,0,0,0);const s=String(value).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/),y,mo,d;if(m){y=+m[1];mo=+m[2];d=+m[3]}else{m=s.match(/^(\d{2})-(\d{2})-(\d{4})$/);if(!m)return null;d=+m[1];mo=+m[2];y=+m[3]}const out=new Date(y,mo-1,d,12,0,0,0);return out.getFullYear()===y&&out.getMonth()===mo-1&&out.getDate()===d?out:null}
