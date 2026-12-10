@@ -784,7 +784,7 @@
     const existing = document.getElementById("wt-language-switch");
     if (existing) {
       existing.querySelectorAll("button[data-lang]").forEach(button => {
-        if (button.dataset.wtBound === "1") return;
+        if (button.hasAttribute("onclick") || button.dataset.wtBound === "1") return;
         button.dataset.wtBound = "1";
         button.type = "button";
         button.addEventListener("click", event => {
