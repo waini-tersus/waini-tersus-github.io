@@ -616,7 +616,6 @@
     "Periode berhasil dimuat. Input, rekap, dan riwayat terhubung ke data periode ini.":"期间加载成功。录入、汇总和记录已连接到该期间的数据。",
     "Absensi tersimpan untuk ":"考勤已保存，员工人数：",
     " perubahan dicatat pada riwayat.":" 项变更已记录在历史记录中。",
-      /^(\d+)\s+karyawan\s+berubah,\s+belum\s+disimpan$/i,
     "Jumlah Karyawan Aktif":"在职员工人数",
     "SUMMARY ABSENSI":"考勤汇总",
     "PERIODE":"期间",
