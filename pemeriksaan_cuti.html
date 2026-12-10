@@ -88,7 +88,18 @@ function dateText(v){const d=parseDateValue(v);return d?String(d.getDate()).padS
 function dateInputValue(v){const d=parseDateValue(v);return d?String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear():""}
 function dateTimestamp(v){const d=parseDateValue(v);return d?Timestamp.fromDate(d):null}
 function attachDateInput(input){input.addEventListener("input",()=>{const digits=input.value.replace(/\D/g,"").slice(0,8);input.value=digits.length>4?digits.slice(0,2)+"-"+digits.slice(2,4)+"-"+digits.slice(4):digits.length>2?digits.slice(0,2)+"-"+digits.slice(2):digits})}
-document.querySelectorAll('[id^="approvalDate"]').forEach(attachDateInput);flatpickr("#travelStartDate",{dateFormat:"d-m-Y",locale:"id",allowInput:false,disableMobile:true,onChange:renderWorkStartDate});flatpickr("#travelEndDate",{dateFormat:"d-m-Y",locale:"id",allowInput:false,disableMobile:true,onChange:renderWorkStartDate});
+document.querySelectorAll('[id^="approvalDate"]').forEach(attachDateInput);
+function initTravelDatePickers(){
+ const startInput=$("travelStartDate"),endInput=$("travelEndDate");
+ if(typeof window.flatpickr==="function"){
+  const locale=window.flatpickr.l10ns?.id||"default";
+  window.flatpickr(startInput,{dateFormat:"d-m-Y",locale,allowInput:false,disableMobile:true,onChange:renderWorkStartDate});
+  window.flatpickr(endInput,{dateFormat:"d-m-Y",locale,allowInput:false,disableMobile:true,onChange:renderWorkStartDate});
+ }else{
+  [startInput,endInput].forEach(input=>{input.type="date";input.readOnly=false;input.removeAttribute("placeholder");input.addEventListener("change",renderWorkStartDate)});
+ }
+}
+initTravelDatePickers();
 function statusPill(s){const map={diajukan:["DIAJUKAN","warn"],diperiksa:["DIPERIKSA",""],perlu_perbaikan:["PERLU PERBAIKAN","warn"],ditolak:["DITOLAK","bad"],disetujui:["DISETUJUI","ok"]};const x=map[s]||[String(s||"—").toUpperCase(),""];return'<span class="pill '+x[1]+'">'+x[0]+'</span>'}
 function scopeLabel(a){
  const n=Array.isArray(a.lingkup_nik)?[...new Set(a.lingkup_nik.map(x=>String(x).trim()).filter(Boolean))]:[];
