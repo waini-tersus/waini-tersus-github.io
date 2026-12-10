@@ -163,6 +163,13 @@ footer,.footer{background:#f1eef5}
 }
 </style>
 
+<style id="date-picker-visibility-fix">
+.date-control{position:relative;display:flex;align-items:stretch;gap:7px;width:100%}
+.date-control>input:first-child{flex:1;min-width:0;cursor:pointer;background:#fff}
+.date-picker-trigger{flex:none;width:43px;border:1px solid #dfe3e9;border-radius:9px;background:#fff7f7;color:#b9000a;font-size:18px;display:grid;place-items:center}
+.date-picker-trigger:focus-visible{outline:3px solid #c9000b30;outline-offset:2px}
+.date-control .date-native-picker{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:0!important;bottom:0!important;padding:0!important;border:0!important;overflow:hidden!important}
+</style>
 </head>
 <body>
 <header class="topbar">
