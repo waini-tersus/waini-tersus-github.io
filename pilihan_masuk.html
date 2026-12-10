@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c9000b">
+<meta name="description" content="Pilihan peran akses WAINI-TERSUS">
+<title>Pilih Peran | WAINI-TERSUS</title>
+<style>
+:root{--red:#c9000b;--red-dark:#a90009;--ink:#101b36;--muted:#667085;--line:#ece7e9;--shadow:0 5px 16px rgba(23,35,61,.09)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,"Segoe UI",sans-serif;color:var(--ink)}
+body{min-height:100svh;background:#fff}
+button{font:inherit}
+.page{min-height:100svh;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+.hero{height:32svh;min-height:235px;max-height:330px;flex:none;position:relative;background:#f7d9dc url("assets/harbor.jpg") center 58%/cover no-repeat}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,249,251,.95),rgba(255,242,244,.76) 48%,rgba(255,222,219,.12))}
+.brand{position:absolute;z-index:2;top:7%;left:0;right:0;padding:0 16px;text-align:center;display:flex;align-items:center;flex-direction:column}
+.brand-logo{width:105px;height:76px;object-fit:contain}
+.brand-name{font-size:clamp(23px,5.8vw,31px);line-height:1.05;font-weight:900;letter-spacing:-.6px;color:#111b36}
+.brand-subtitle{font-size:clamp(12px,3.3vw,15px);line-height:1.3;font-weight:600;margin-top:5px;color:#171b29}
+.hero-wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:64px;display:block}
+.content{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px 22px;margin-top:-1px}
+.heading{margin:0 0 20px;font-size:clamp(23px,5.8vw,30px);line-height:1.2;font-weight:900;letter-spacing:-.5px;color:var(--ink)}
+.hello{margin:0 0 4px;font-size:14px;font-weight:400;letter-spacing:0;color:#596273;line-height:1.4}
+.roles{width:min(100%,590px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.role{position:relative;min-width:0;min-height:112px;padding:13px 8px 11px;border:1px solid #f0dfe1;border-radius:14px;background:#fff;box-shadow:var(--shadow);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s}
+.role:hover{transform:translateY(-2px);border-color:#d98b90;box-shadow:0 8px 19px rgba(23,35,61,.13)}
+.role:focus-visible{outline:3px solid #c9000b40;outline-offset:2px}
+.role-icon{width:35px;height:35px;border-radius:11px;background:#fff0f1;color:var(--red);display:grid;place-items:center;margin-bottom:8px}
+.role-icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.role strong{font-size:13px;line-height:1.25;color:var(--ink);margin-bottom:4px}
+.role span.description{font-size:10px;line-height:1.3;color:var(--muted);max-width:150px}
+.role-arrow{position:absolute;right:7px;top:7px;width:19px;height:19px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:15px;font-style:normal;line-height:1}
+.msg{grid-column:1/-1;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#596273;font-size:12px;line-height:1.5}
+.actions{width:min(100%,590px);display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}
+.logout{border:1px solid #e4c7ca;background:#fff;border-radius:24px;padding:9px 16px;color:#8f0008;font-size:12px;font-weight:800;cursor:pointer}
+.logout:hover{background:#fff5f5}
+.secure-note{font-size:10px;color:#7b8493;text-align:right}
+.footer{position:relative;flex:none;min-height:76px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:13px 16px 20px;background:#f8f6fc;font-size:11px;line-height:1.5;color:#171923;overflow:hidden;border-top:1px solid #f0edf3}
+.footer:after{content:"";position:absolute;left:-5%;right:-5%;bottom:-1px;height:15px;background:var(--red);clip-path:ellipse(62% 100% at 50% 100%)}
+.footer strong{font-size:12px;color:#151a2a}
+@media(max-width:520px){
+ .hero{height:29svh;min-height:220px;max-height:270px;background-position:center 58%}
+ .brand{top:6%}.brand-logo{width:96px;height:70px}
+ .hero-wave{height:55px}
+ .content{padding:0 17px 18px}
+ .heading{font-size:24px}
+ .hello{font-size:14px;margin-bottom:4px}
+ .roles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .role{min-height:105px;padding:11px 7px}
+ .role-icon{width:32px;height:32px;margin-bottom:7px}
+ .role-icon svg{width:18px;height:18px}
+ .role strong{font-size:12px}
+ .role span.description{font-size:9px}
+ .actions{margin-top:17px;align-items:center}
+ .secure-note{max-width:55%;font-size:9px}
+ .footer{min-height:68px}
+}
+@media(max-height:700px) and (max-width:520px){
+ .hero{height:26svh;min-height:185px}
+ .brand{top:4%}.brand-logo{width:82px;height:59px}
+ .hero-wave{height:44px}
+ .hello{margin-bottom:4px}
+ .role{min-height:92px}
+ .actions{margin-top:12px}
+}
+@media(min-width:800px){
+ .hero{height:31vh;max-height:320px}
+ .content{padding-top:3px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="hero" aria-label="WAINI-TERSUS">
+    <header class="brand">
+      <img class="brand-logo" src="assets/logo.png?v=20261205" alt="Logo WAINI-TERSUS">
+      <div class="brand-name">WAINI-TERSUS</div>
+      <div class="brand-subtitle">Wadah Informasi Internal<br>Terminal Khusus</div>
+    </header>
+    <svg class="hero-wave" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#c9000b" d="M0 18 C22 -2 54 0 100 57 L100 100 L0 100 Z"/>
+      <path fill="#ffffff" d="M0 53 C23 8 58 25 100 79 L100 100 L0 100 Z"/>
+    </svg>
+  </section>
+  <main class="content">
+    <p class="hello" id="hello">Memeriksa akun...</p>
+    <h1 class="heading">Pilih Peran Masuk</h1>
+    <div id="roles" class="roles"><div class="msg">Memuat hak akses...</div></div>
+    <div class="actions">
+      <button class="logout" id="logout" type="button">Keluar dari akun</button>
+      <span class="secure-note">Pilihan peran mengikuti hak akses akun yang terdaftar.</span>
+    </div>
+  </main>
+  <footer class="footer"><strong>Created by Buheti</strong><span>Administration Officer Operasional Pelabuhan</span></footer>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,collection,getDocs,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),rolesEl=document.getElementById("roles");
+await setPersistence(auth,browserLocalPersistence);
+await auth.authStateReady();
+const icons={super_admin:'<path d="M12 3 19 6v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/>',leader:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2M18 4l2 2 2-2"/>',admin:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h8"/>',petugas:'<path d="M4 19 19 4l2 2L6 21H4z"/><path d="m14 6 4 4"/>',karyawan:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'};
+document.getElementById("logout").addEventListener("click",async()=>{await signOut(auth);sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.href="index.html";});
+onAuthStateChanged(auth,async(user)=>{
+ const showDiagnostic=(code,detail)=>{
+  document.getElementById("hello").textContent="Pemeriksaan sesi belum berhasil";
+  rolesEl.innerHTML="";
+  const box=document.createElement("div");box.className="msg";
+  const title=document.createElement("strong");title.textContent="DIAGNOSIS: "+code;
+  const message=document.createElement("div");message.style.marginTop="6px";message.textContent=detail||"Informasi kesalahan tidak tersedia.";
+  const note=document.createElement("div");note.style.marginTop="6px";note.textContent="Sesi tidak dihapus dan tidak dialihkan otomatis. Catat kode diagnosis ini.";
+  box.append(title,message,note);rolesEl.appendChild(box);
+ };
+ if(!user){showDiagnostic("AUTH_USER_NULL","Firebase tidak mendeteksi akun login pada halaman Pemilihan Peran. Periksa kesinambungan sesi setelah login.");return;}
+ const nik=sessionStorage.getItem("wt_nik");
+ if(!nik){showDiagnostic("SESSION_NIK_MISSING","Akun Firebase terdeteksi, tetapi identitas NIK (wt_nik) tidak ditemukan di sessionStorage.");return;}
+ try{
+  const snap=await getDoc(doc(db,"pengguna",nik));
+  if(!snap.exists()){showDiagnostic("PROFILE_NOT_FOUND","Dokumen pengguna/"+nik+" tidak ditemukan di Firestore.");return;}
+  const p=snap.data();
+  if(p.uid_auth!==user.uid){showDiagnostic("PROFILE_UID_MISMATCH","UID akun Firebase tidak sama dengan uid_auth pada dokumen pengguna/"+nik+".");return;}
+  if(p.status!=="aktif"){showDiagnostic("PROFILE_NOT_ACTIVE","Status profil pengguna/"+nik+" adalah: "+String(p.status||"kosong")+".");return;}
+  const roles=Array.isArray(p.roles)?p.roles:(p.role?[p.role]:[]);
+  document.getElementById("hello").textContent="Selamat datang, "+(p.nama||"Pengguna WAINI");
+  rolesEl.innerHTML="";
+  // Dokumen peran dipakai bila tersedia. Katalog cadangan menjaga halaman
+  // tetap berfungsi bila koleksi peran belum dibuat/aturan baca belum dibuka.
+  const fallbackNames={super_admin:"Super Admin",leader:"Atasan",admin:"Admin",petugas:"Petugas",karyawan:"Karyawan"};
+  const fallbackOrder=["super_admin","leader","admin","petugas","karyawan"];
+  let roleCatalog=[];
+  try{
+   const roleCatalogSnap=await getDocs(collection(db,"peran"));
+   roleCatalog=roleCatalogSnap.docs.map(d=>({kode:d.id,...d.data()})).filter(item=>item.status==="aktif");
+  }catch(roleError){console.warn("Katalog peran tidak dapat dibaca; menggunakan katalog lokal.",roleError)}
+  const assignedRoles=new Set(roles);
+  const catalogCodes=new Set(roleCatalog.map(item=>item.kode));
+  roles.forEach(role=>{if(!catalogCodes.has(role)&&fallbackNames[role])roleCatalog.push({kode:role,nama:fallbackNames[role],deskripsi:"Akses sesuai peran yang diberikan pada profil."})});
+  roleCatalog.sort((a,b)=>{
+   const ai=fallbackOrder.indexOf(a.kode),bi=fallbackOrder.indexOf(b.kode);
+   return (ai<0?999:ai)-(bi<0?999:bi)||(Number(a.urutan)||999)-(Number(b.urutan)||999);
+  });
+  roleCatalog.forEach(item=>{
+   const role=item.kode;
+   if(!assignedRoles.has(role))return;
+   const b=document.createElement("button");b.type="button";b.className="role";
+   const icon=document.createElement("span");icon.className="role-icon";icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(icons[role]||icons.karyawan)+'</svg>';
+   const strong=document.createElement("strong"),span=document.createElement("span"),arrow=document.createElement("i");span.className="description";arrow.className="role-arrow";arrow.textContent="›";
+   strong.textContent=item.nama||role;span.textContent=item.deskripsi||"Akses sesuai peran yang diberikan.";
+   b.append(icon,strong,span,arrow);
+   b.addEventListener("click",async()=>{if(b.disabled)return;const buttons=[...rolesEl.querySelectorAll("button.role")];buttons.forEach(x=>x.disabled=true);const oldText=strong.textContent;strong.textContent="Menyimpan peran…";try{await updateDoc(doc(db,"pengguna",nik),{role_aktif:role,updated_at:serverTimestamp()});sessionStorage.setItem("wt_role",role);location.href="beranda.html"}catch(error){buttons.forEach(x=>x.disabled=false);strong.textContent=oldText;showDiagnostic("ROLE_SYNC_FAILED ("+(error.code||"unknown")+")","Peran tidak berhasil disinkronkan ke Firestore. Tidak dialihkan ke Beranda. Detail: "+(error.message||String(error)));}});
+   rolesEl.appendChild(b);
+  });
+  if(!rolesEl.children.length){
+   const detail=roles.length?("Peran pada profil: "+roles.join(", ")+". Tidak ada yang cocok dengan dokumen peran berstatus aktif."):"Field roles pada profil kosong atau bukan array.";
+   showDiagnostic("NO_ACTIVE_ASSIGNED_ROLE",detail);
+  }
+ }catch(e){
+  const code=e&&e.code?String(e.code):"UNKNOWN";
+  const detail=e&&e.message?String(e.message):String(e);
+  showDiagnostic("FIRESTORE_READ_ERROR ("+code+")",detail);
+ }
+});
+</script>
+</body>
+</html>

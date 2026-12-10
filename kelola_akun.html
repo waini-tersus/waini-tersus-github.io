@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c9000b">
+<title>WAINI-TERSUS</title>
+<style>
+:root{--red:#c9000b;--navy:#17213b;--ink:#202a40;--muted:#687386;--line:#f0dfe1;--bg:#f8f7fa;--shadow:0 5px 18px rgba(23,35,61,.08)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}button,input,select,textarea{font:inherit}body{visibility:hidden}.app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{min-height:68px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(14px,3vw,34px);box-shadow:0 3px 12px #78000820}
+.brand{display:flex;align-items:center;gap:11px}.mark{width:39px;height:39px;border:1px solid #ffffff80;border-radius:12px;display:grid;place-items:center;font-weight:900}.brand b{font-size:14px;letter-spacing:.3px}.brand small{display:block;font-size:10px;color:#ffe5e7;margin-top:3px}
+.account{display:flex;align-items:center;gap:10px;text-align:right;font-size:11px}.account strong{display:block}.account small{display:block;color:#ffe5e7;margin-top:3px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-size:11px;font-weight:850;cursor:pointer}.light{background:#fff;color:#a90009}.outline{background:#fff;color:var(--red);border:1px solid #e6bfc2}.red{background:var(--red);color:white}
+main{width:100%;max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);flex:1}
+.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}.eyebrow{font-size:10px;font-weight:900;letter-spacing:1.1px;color:var(--red);text-transform:uppercase}
+h1{font-size:clamp(23px,3vw,32px);line-height:1.15;margin:5px 0;color:var(--navy);letter-spacing:-.6px}.intro{font-size:12px;line-height:1.5;color:var(--muted);margin:0}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:0 0 12px;margin-bottom:18px;border-bottom:1px solid #eadde0}.tab{white-space:nowrap;border:1px solid #efdadd;background:#fff;color:#596579;border-radius:11px;padding:12px 16px;font-size:11px;font-weight:800;text-decoration:none}.tab.active{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 4px 10px #c9000b25}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}.panel-head{padding:15px 17px;border-bottom:1px solid #f2e8e9}.panel-head h2{font-size:14px;margin:0;color:var(--navy)}.panel-head p{font-size:10px;color:var(--muted);margin:4px 0 0}.panel-body{padding:17px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{min-width:0}.full{grid-column:1/-1}label{display:block;font-size:10px;font-weight:850;color:#485368;margin-bottom:6px}
+input,select,textarea{width:100%;border:1px solid #dfe3e9;border-radius:9px;padding:11px;background:#fff;color:var(--ink);font-size:12px;outline:none}input,select{height:42px}textarea{min-height:90px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px #c9000b12}
+.help{font-size:10px;color:var(--muted);line-height:1.6;margin:12px 0 0}.notice{padding:13px 15px;border-radius:11px;background:#fff8e9;border:1px solid #f4dfb5;color:#77551b;font-size:11px;line-height:1.6}
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#eef4ff;border:1px solid #cbdcf7;border-radius:13px;padding:12px}.toolbar input{max-width:440px;background:#fff;border:1px solid #9db8e5;box-shadow:inset 0 1px 2px #1d4e8910}.toolbar input:focus{border-color:#3568b2;box-shadow:0 0 0 3px #3568b226}.toolbar .count{color:#315486}.count{font-size:10px;color:var(--muted);font-weight:800}
+.table-wrap{overflow:auto;width:100%}table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:12px 11px;text-align:left;border-bottom:1px solid #f0edf0;font-size:10px}th{background:#fff8f8;color:#7b2630;font-size:9px;letter-spacing:.35px;text-transform:uppercase}td{color:#465166}.empty{text-align:center;padding:36px 18px;color:var(--muted);font-size:11px;line-height:1.6}
+.role-list{display:flex;flex-wrap:wrap;gap:9px}.role-chip{border:1px solid #eadde0;border-radius:10px;padding:10px 12px;font-size:11px;color:#485368;background:#fff}.role-chip input{width:auto;height:auto;margin-right:6px}
+.footer{text-align:center;padding:14px;background:#f1eef5;color:#6b7280;font-size:10px}.footer b{color:var(--red);font-style:italic}
+@media(max-width:650px){.topbar{min-height:60px;padding:10px 12px}.mark{width:34px;height:34px}.brand b{font-size:12px}.brand small{font-size:9px}.account{gap:6px}.account .btn{padding:8px 10px;font-size:9px}main{padding:15px 12px 22px}.heading{margin-bottom:14px}.intro{font-size:11px}.tab{padding:10px 12px;font-size:10px}.panel-head{padding:13px}.panel-body{padding:13px}.grid{gap:11px}}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+</style><style>
+/* WAINI-TERSUS shared visual refinement — CSS only */
+:root{--wt-red:#c9000b;--wt-navy:#101b36;--wt-line:#ebe8ef;--wt-bg:#f8f6fc}
+body{font-family:Arial,"Segoe UI",sans-serif}
+h1,h2,h3{letter-spacing:-.35px}
+.panel,.card,.content-card,.section-card{border-color:var(--wt-line)}
+button,.btn{transition:background-color .16s,border-color .16s,box-shadow .16s,transform .16s}
+button:hover:not(:disabled),.btn:hover:not(:disabled){box-shadow:0 5px 14px #101b3612}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wt-red);box-shadow:0 0 0 3px #c9000b12}
+table th{background:#fff5f6}
+tbody tr:hover td{background:#fffafb}
+footer,.footer{background:#f1eef5}
+@media(max-width:650px){button,.btn{max-width:100%}}
+</style>
+
+<style>
+
+</style>
+</head><body><div class="app"><header class="topbar"><div class="brand"><div class="mark">WT</div><div><b>WAINI-TERSUS</b><small>Wadah Informasi Internal · Terminal Khusus</small></div></div><div class="account"><div><strong id="accountName">Memeriksa akun…</strong><small id="accountRole">Super Admin</small></div><button class="btn light" id="logoutBtn">KELUAR</button></div></header>
+<main><div class="heading"><div><div class="eyebrow">Menu Super Admin / Manajemen Karyawan</div><h1>Kelola Akun &amp; Hak Akses</h1><p class="intro">Kelola akun pengguna dan penetapan peran sesuai kewenangan.</p></div><button class="btn outline" id="backBtn">← Dashboard</button></div>
+<nav class="tabs" aria-label="Tab Manajemen Karyawan">
+  <a class="tab" href="data_karyawan.html">Data Karyawan</a>
+  <a class="tab" href="verifikasi_pendaftaran.html">Verifikasi Pendaftaran</a>
+  <a class="tab active" href="kelola_akun.html" aria-current="page">Kelola Akun &amp; Hak Akses</a>
+ </nav>
+<div class="panel"><div class="panel-head"><h2>Daftar Akun Pengguna</h2><p>Telusuri akun berdasarkan NIK atau nama.</p></div><div class="panel-body"><div class="toolbar"><input type="search" id="accountSearch" placeholder="Cari NIK atau nama pengguna…" aria-label="Cari akun"><button class="btn outline" id="refreshAccountsBtn" type="button">MUAT ULANG</button><span class="count" id="accountCount">Memuat akun…</span></div><div id="accountMessage" class="help" role="status" aria-live="polite"></div></div><div class="table-wrap"><table><thead><tr><th>Aksi</th><th>NIK</th><th>Nama Pengguna</th><th>Status</th><th>Peran Aktif</th><th>Daftar Peran</th></tr></thead><tbody id="accountRows"><tr><td colspan="6" class="empty">Memuat daftar akun…</td></tr></tbody></table></div></div>
+<div class="panel"><div class="panel-head"><h2>Penetapan Akun &amp; Hak Akses</h2><p>Pilih akun pada tabel, lalu tentukan daftar peran dan peran aktifnya.</p></div><div class="panel-body"><div id="roleEditorMessage" class="notice">Pilih tombol ATUR PERAN pada salah satu akun untuk memulai. Akun Super Admin utama tidak dapat diubah melalui halaman ini.</div><div class="grid" style="margin-top:14px"><div class="field"><label>NIK Pengguna</label><input id="editNik" placeholder="Pilih akun dari tabel" readonly></div><div class="field"><label>Nama Pengguna</label><input id="editName" placeholder="—" readonly></div><div class="field full"><label>Peran yang Diberikan</label><div class="role-list"><label class="role-chip"><input type="checkbox" data-role="super_admin">Super Admin</label><label class="role-chip"><input type="checkbox" data-role="leader">Leader</label><label class="role-chip"><input type="checkbox" data-role="admin">Admin</label><label class="role-chip"><input type="checkbox" data-role="petugas">Petugas</label><label class="role-chip"><input type="checkbox" data-role="karyawan" checked disabled>Karyawan (wajib)</label></div></div><div class="field full"><label>Peran Aktif</label><select id="editActiveRole" disabled><option value="">Pilih peran aktif</option></select></div><div class="field full" style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn red" id="saveRolesBtn" type="button" disabled>SIMPAN PERUBAHAN PERAN</button><button class="btn outline" id="cancelRolesBtn" type="button">BATAL</button></div></div><p class="help">Perubahan hanya menyentuh field roles, role_aktif, dan updated_at. Status akun, NIK, nama, serta UID Auth tidak dapat diubah dari formulir ini. Peran Karyawan selalu dipertahankan.</p></div></div>
+<div class="notice">Akses penyimpanan dibatasi Firestore Rules: hanya Super Admin aktif yang dapat mengubah peran. Jika penyimpanan ditolak, data lama tetap dipertahankan dan pesan kesalahan akan ditampilkan.</div></main><footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer></div><script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,getDocs,collection,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let accountRecords=[];
+let selectedAccount=null;
+const roleLabels={super_admin:"Super Admin",leader:"Leader",admin:"Admin",petugas:"Petugas",karyawan:"Karyawan"};
+function esc(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function roleText(role){return roleLabels[role]||role||"—"}
+function renderAccounts(){
+ const q=$("accountSearch").value.trim().toLocaleLowerCase("id");
+ const rows=accountRecords.filter(x=>x.nik.toLocaleLowerCase("id").includes(q)||x.nama.toLocaleLowerCase("id").includes(q));
+ $("accountCount").textContent=rows.length+" dari "+accountRecords.length+" akun";
+ $("accountRows").innerHTML=rows.length?rows.map(x=>'<tr><td><button class="btn outline edit-role-btn" type="button" data-nik="'+esc(x.nik)+'">ATUR PERAN</button></td><td><strong>'+esc(x.nik)+'</strong></td><td>'+esc(x.nama||"—")+'</td><td>'+esc(x.status||"—")+'</td><td>'+esc(roleText(x.roleAktif))+'</td><td>'+esc(x.roles.map(roleText).join(", ")||"—")+'</td></tr>').join(""):'<tr><td colspan="6" class="empty">'+(accountRecords.length?"Tidak ada akun yang cocok dengan pencarian.":"Belum ada akun pengguna.")+'</td></tr>';
+}
+function updateActiveRoleOptions(roles,active){
+ const select=$("editActiveRole");
+ select.innerHTML='<option value="">Pilih peran aktif</option>'+roles.map(r=>'<option value="'+esc(r)+'">'+esc(roleText(r))+'</option>').join("");
+ select.value=roles.includes(active)?active:"";
+ select.disabled=!selectedAccount||selectedAccount.nik==="28B03150560";
+}
+function renderRoleEditor(record){
+ selectedAccount=record||null;
+ $("editNik").value=record?.nik||"";
+ $("editName").value=record?.nama||"";
+ const checks=[...document.querySelectorAll("[data-role]")];
+ checks.forEach(el=>{el.checked=record?record.roles.includes(el.dataset.role):el.dataset.role==="karyawan";el.disabled=el.dataset.role==="karyawan"||!record||record.nik==="28B03150560";});
+ const roles=record?[...new Set(["karyawan",...record.roles])].filter(r=>roleLabels[r]):[];
+ updateActiveRoleOptions(roles,record?.roleAktif||"karyawan");
+ $("saveRolesBtn").disabled=!record||record.nik==="28B03150560";
+ $("roleEditorMessage").textContent=!record?"Pilih tombol ATUR PERAN pada salah satu akun untuk memulai.":record.nik==="28B03150560"?"Akun Super Admin utama dilindungi dan tidak dapat diubah.":"Mengatur peran untuk "+record.nama+" (NIK "+record.nik+"). Pastikan peran aktif termasuk dalam daftar peran.";
+}
+function openRoleEditor(nik){
+ const record=accountRecords.find(x=>x.nik===nik);
+ if(!record)return;
+ renderRoleEditor(record);
+ document.getElementById("roleEditorMessage").scrollIntoView({behavior:"smooth",block:"center"});
+}
+document.addEventListener("change",e=>{
+ if(!e.target.matches("[data-role]")||!selectedAccount)return;
+ const roles=[...document.querySelectorAll("[data-role]:checked")].map(x=>x.dataset.role);
+ const active=$("editActiveRole").value;
+ updateActiveRoleOptions(roles,roles.includes(active)?active:(roles[0]||""));
+});
+document.addEventListener("click",e=>{
+ const btn=e.target.closest(".edit-role-btn");
+ if(btn)openRoleEditor(btn.dataset.nik);
+});
+$("cancelRolesBtn").addEventListener("click",()=>renderRoleEditor(null));
+$("saveRolesBtn").addEventListener("click",async()=>{
+ if(!selectedAccount)return;
+ const roles=[...new Set(["karyawan",...[...document.querySelectorAll("[data-role]:checked")].map(x=>x.dataset.role)])];
+ const active=$("editActiveRole").value;
+ if(!active||!roles.includes(active)){alert("Pilih peran aktif yang termasuk dalam daftar peran.");return;}
+ if(selectedAccount.nik==="28B03150560"){alert("Akun Super Admin utama dilindungi.");return;}
+ if(!confirm("Simpan peran untuk "+selectedAccount.nama+" (NIK "+selectedAccount.nik+")?"))return;
+ const btn=$("saveRolesBtn");btn.disabled=true;btn.textContent="MENYIMPAN…";
+ $("roleEditorMessage").textContent="Menyimpan perubahan peran…";
+ try{
+  const targetNik=selectedAccount.nik;
+  await updateDoc(doc(db,"pengguna",targetNik),{roles,role_aktif:active,updated_at:serverTimestamp()});
+  await loadAccounts();
+  const refreshed=accountRecords.find(x=>x.nik===targetNik);
+  renderRoleEditor(refreshed||null);
+  $("roleEditorMessage").textContent="✓ BERHASIL DISIMPAN. Peran akun "+(refreshed?.nama||selectedAccount?.nama||"pengguna")+" (NIK "+targetNik+") telah diperbarui.";
+ }catch(error){
+  $("roleEditorMessage").textContent="Gagal menyimpan perubahan. Kode: "+(error.code||"error")+". Data lama tidak diubah. Pastikan Rules sudah dipublikasikan dan akun yang digunakan adalah Super Admin aktif.";
+ }finally{
+  btn.disabled=!selectedAccount||selectedAccount.nik==="28B03150560";
+  btn.textContent="SIMPAN PERUBAHAN PERAN";
+ }
+});
+async function loadAccounts(){
+ $("accountRows").innerHTML='<tr><td colspan="6" class="empty">Memuat daftar akun…</td></tr>';
+ $("accountMessage").textContent="Mengambil akun dari pengguna dan mencocokkan nama dari data_karyawan…";
+ try{
+  const [usersSnap,employeesSnap]=await Promise.all([getDocs(collection(db,"pengguna")),getDocs(collection(db,"data_karyawan"))]);
+  const employees=new Map(employeesSnap.docs.map(d=>[d.id,d.data()]));
+  accountRecords=usersSnap.docs.map(d=>{
+   const p=d.data(),e=employees.get(d.id)||{};
+   const roles=Array.isArray(p.roles)?p.roles:(p.role_aktif?[p.role_aktif]:[]);
+   return {nik:d.id,nama:p.nama||e.nama||e.nama_lengkap||"",status:p.status||"—",roleAktif:p.role_aktif||"",roles};
+  }).sort((a,b)=>a.nama.localeCompare(b.nama,"id")||a.nik.localeCompare(b.nik));
+  renderAccounts();
+  $("accountMessage").textContent="Daftar akun berhasil dimuat. Tampilan ini masih hanya-baca; belum ada perubahan peran atau status.";
+ }catch(error){
+  accountRecords=[];
+  $("accountCount").textContent="Gagal memuat akun";
+  $("accountRows").innerHTML='<tr><td colspan="6" class="empty">Gagal membaca daftar akun. Kode: '+esc(error.code||"error")+'. Pastikan Firestore Rules mengizinkan Super Admin membaca daftar koleksi pengguna dan data_karyawan.</td></tr>';
+  $("accountMessage").textContent="Data tidak diubah. Periksa Rules jika muncul permission-denied.";
+ }
+}
+$("accountSearch").addEventListener("input",renderAccounts);
+renderRoleEditor(null);
+$("refreshAccountsBtn").addEventListener("click",loadAccounts);
+
+$("backBtn").addEventListener("click",()=>location.href="beranda.html");
+$("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
+onAuthStateChanged(auth,async user=>{
+ const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");
+ if(!user||!nik||!role){if(user)await signOut(auth).catch(()=>{});location.replace("index.html");return}
+ try{const s=await getDoc(doc(db,"pengguna",nik));if(!s.exists())throw Error("Profil tidak ditemukan");const p=s.data(),roles=Array.isArray(p.roles)?p.roles:[];
+ if(p.uid_auth!==user.uid||p.status!=="aktif"||!roles.includes(role)||role!=="super_admin")throw Error("Akses khusus Super Admin");
+ $("accountName").textContent=p.nama||"Pengguna WAINI";$("accountRole").textContent="Super Admin";document.body.style.visibility="visible";await loadAccounts();
+ }catch(e){alert("Halaman ini hanya dapat dibuka oleh akun Super Admin yang aktif.");location.replace("beranda.html")}
+});
+</script></body></html>

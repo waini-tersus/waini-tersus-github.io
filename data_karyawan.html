@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c9000b">
+<title>Data Karyawan | WAINI-TERSUS</title>
+<style>
+:root{--red:#c9000b;--red2:#e21b2b;--navy:#17213b;--ink:#202a40;--muted:#687386;--line:#f0dfe1;--bg:#f8f7fa;--white:#fff;--shadow:0 5px 18px rgba(23,35,61,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+body{visibility:hidden}
+.app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{min-height:68px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(14px,3vw,34px);box-shadow:0 3px 12px #78000820}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{width:39px;height:39px;border:1px solid #ffffff80;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:13px;flex:none}
+.brand-title{font-size:14px;font-weight:900;letter-spacing:.3px}
+.brand-sub{font-size:10px;color:#ffe5e7;margin-top:3px}
+.account{display:flex;align-items:center;gap:9px;font-size:11px;text-align:right}
+.account strong{display:block;font-size:12px}
+.account small{display:block;color:#ffe5e7;margin-top:3px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-size:11px;font-weight:850}
+.btn-light{background:#fff;color:#a90009}
+.btn-red{background:var(--red);color:#fff}
+.btn-outline{background:#fff;color:var(--red);border:1px solid #e6bfc2}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+main{width:100%;max-width:1500px;margin:0 auto;padding:clamp(14px,2.5vw,30px);flex:1}
+.page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.eyebrow{font-size:10px;font-weight:900;letter-spacing:1.1px;color:var(--red);text-transform:uppercase}
+h1{font-size:clamp(23px,3vw,32px);line-height:1.15;margin:5px 0;color:var(--navy);letter-spacing:-.6px}
+.intro{font-size:12px;line-height:1.5;color:var(--muted);margin:0}
+.back{white-space:nowrap}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:0 0 12px;margin-bottom:18px;border-bottom:1px solid #eadde0;scrollbar-width:thin}
+.tab{white-space:nowrap;border:1px solid #efdadd;background:#fff;color:#596579;border-radius:11px;padding:12px 16px;font-size:11px;font-weight:800;text-decoration:none}
+.tab.active{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 4px 10px #c9000b25}
+.workspace{display:grid;grid-template-columns:minmax(300px,.78fr) minmax(0,1.5fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{padding:15px 17px;border-bottom:1px solid #f2e8e9;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panel-head h2{font-size:14px;margin:0;color:var(--navy)}
+.panel-head p{font-size:10px;color:var(--muted);margin:4px 0 0}
+.panel-body{padding:17px}
+.mode-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:7px;padding:13px 17px 0}.mode-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;width:100%;border:1px solid #efdadd;background:#fff;color:#596579;border-radius:9px;padding:10px 7px;font-size:9px;font-weight:850;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s}.mode-btn span{min-width:0}.mode-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}.mode-btn:active{transform:translateY(1px)}.mode-btn.active{background:var(--red);border-color:var(--red);color:#fff}.mode-btn.export-mode-btn{margin-left:0;color:#087448;border-color:#cce8d8;background:#f5fcf7}.mode-btn.export-mode-btn:hover{background:#eaf8ef;border-color:#9ed3b3}.import-help{font-size:11px;line-height:1.55;color:var(--muted);margin:0 0 13px}.import-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.preview-wrap{overflow:auto;margin-top:13px;max-height:360px;border:1px solid #eee;border-radius:10px}.preview-table{min-width:720px}.status-chip{display:inline-block;padding:4px 7px;border-radius:20px;font-size:9px;font-weight:800;background:#eef5ff;color:#24558a}.status-chip.bad{background:#fff0f0;color:#a40008}.status-chip.ok{background:#edfaf3;color:#087448}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+label{display:block;font-size:10px;font-weight:850;color:#485368;margin-bottom:6px}
+input,select{width:100%;height:42px;border:1px solid #dfe3e9;border-radius:9px;padding:0 11px;background:#fff;color:var(--ink);font-size:12px;outline:none}
+input:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 3px #c9000b12}
+input[readonly]{background:#f4f5f7;color:#7b8492}
+.tmk-field{position:relative}
+.tmk-input-wrap{display:flex;gap:6px}
+.tmk-input-wrap input{flex:1;min-width:0;cursor:pointer;background:#fff}
+.tmk-open-btn{width:44px;flex:none;border:1px solid #dfe3e9;border-radius:9px;background:#fff;color:var(--red);font-size:20px;font-weight:900}
+.tmk-picker{position:absolute;z-index:20;top:100%;left:0;width:min(330px,calc(100vw - 54px));margin-top:7px;padding:13px;background:#fff;border:1px solid #eadadd;border-radius:13px;box-shadow:0 12px 32px #17213b26}
+.tmk-picker[hidden]{display:none}
+.tmk-picker-title{font-size:9px;letter-spacing:.55px;font-weight:900;color:var(--red);margin-bottom:10px}
+.tmk-picker-selects{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px}
+.tmk-picker-selects select{height:40px;font-size:12px;font-weight:800;border-color:#e7cfd2}
+.tmk-weekdays,.tmk-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.tmk-weekdays{margin-bottom:5px}
+.tmk-weekdays span{font-size:9px;font-weight:900;color:#7b8494;padding:5px 0}
+.tmk-days button{height:34px;border:0;border-radius:8px;background:#f7f7fa;color:#344056;font-size:11px;font-weight:700}
+.tmk-days button:hover{background:#ffe8ea;color:var(--red)}
+.tmk-days button.selected{background:var(--red);color:#fff}
+.tmk-days button.today{outline:1px solid #d98b91}
+.tmk-days button.blank{visibility:hidden}
+.tmk-picker-footer{display:flex;justify-content:space-between;margin-top:10px;padding-top:9px;border-top:1px solid #f0e7e9}
+.tmk-picker-footer button{border:0;background:transparent;color:var(--red);font-size:10px;font-weight:850;padding:6px 8px}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+.note{font-size:10px;color:#7a8494;line-height:1.5;margin:12px 0 0}
+.message{display:none;padding:10px 12px;border-radius:9px;font-size:11px;line-height:1.45;margin-top:12px}
+.message.show{display:block}.message.error{background:#fff0f0;color:#a40008;border:1px solid #ffd5d7}.message.success{background:#edfaf3;color:#087448;border:1px solid #c9efdc}.message.info{background:#eef5ff;color:#244d7b;border:1px solid #d8e7fa}
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.search{flex:1;min-width:190px}
+.search input{height:39px}
+.count{font-size:10px;color:var(--muted);font-weight:800;white-space:nowrap}
+.table-wrap{overflow:auto;width:100%}
+table{border-collapse:collapse;width:100%;min-width:880px}
+th,td{padding:12px 11px;text-align:left;border-bottom:1px solid #f0edf0;font-size:10px;vertical-align:middle}
+th{background:#fff8f8;color:#7b2630;font-size:9px;letter-spacing:.35px;text-transform:uppercase;position:sticky;top:0;z-index:1}
+td{color:#465166}
+td strong{display:block;color:var(--navy);font-size:11px}
+td small{display:block;color:var(--muted);margin-top:3px}
+.empty{text-align:center;padding:36px 18px;color:var(--muted);font-size:11px;line-height:1.6}
+.row-actions{display:flex;gap:6px}
+.row-actions button{border:1px solid #efdadd;background:#fff;color:var(--red);border-radius:7px;padding:6px 8px;font-size:9px;font-weight:800}
+
+.export-modal{position:fixed;inset:0;z-index:1000;background:#17213b88;display:none;align-items:center;justify-content:center;padding:18px}
+.export-modal.show{display:flex}
+.export-dialog{width:min(100%,430px);background:#fff;border-radius:17px;box-shadow:0 18px 55px #10182c55;overflow:hidden}
+.export-dialog-head{padding:17px 19px;background:#fdf5f6;border-bottom:1px solid #f0dfe1}
+.export-dialog-head h3{margin:0;color:var(--navy);font-size:16px}
+.export-dialog-head p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+.export-dialog-body{padding:18px}
+.export-dialog-body .field+.field{margin-top:14px}
+.export-dialog-actions{display:flex;justify-content:flex-end;gap:8px;padding:0 18px 18px}
+.export-dialog-count{font-size:10px;color:var(--muted);margin-top:12px}
+.footer{text-align:center;padding:14px;background:#f1eef5;color:#6b7280;font-size:10px}
+.footer b{color:var(--red);font-style:italic}
+@media(max-width:1000px){.workspace{grid-template-columns:1fr}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .topbar{min-height:60px;padding:10px 12px}.brand-mark{width:34px;height:34px}.brand-title{font-size:12px}.brand-sub{font-size:9px}.account strong{font-size:10px}.account small{font-size:9px}.account .btn{padding:8px 10px;font-size:9px}
+ main{padding:15px 12px 22px}.page-heading{margin-bottom:14px}.intro{font-size:11px}.back{padding:9px 10px;font-size:10px}
+ .tabs{gap:6px;margin-bottom:13px}.tab{padding:10px 12px;font-size:10px}
+ .panel-head{padding:13px}.panel-body{padding:13px}.form-grid{gap:11px}.field.full{grid-column:1/-1}
+ input,select{height:43px;font-size:12px}.panel-head h2{font-size:13px}
+ .toolbar{align-items:stretch}.search{min-width:100%}.count{padding:5px 0}
+}
+@media(max-width:380px){.account{gap:5px}.account .btn{padding:7px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+<style>
+:root{--navy:#101b36;--bg:#f8f6fc;--line:#ebe8ef;--shadow:0 8px 24px rgba(16,27,54,.08)}
+html,body{font-family:Arial,"Segoe UI",sans-serif;background:linear-gradient(180deg,#fff 0,#f8f6fc 300px);color:#20263a}
+.topbar{background:var(--red);box-shadow:0 5px 18px #a9000918;min-height:70px}
+.brand-mark{border-radius:50%;background:#ffffff12}.brand-title{letter-spacing:.45px}
+main{padding:clamp(14px,2.4vw,30px)}.page-heading{align-items:center;margin-bottom:20px}h1{font-weight:900;letter-spacing:-.7px}
+.btn{border-radius:999px;padding:10px 16px;transition:transform .16s,box-shadow .16s}.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 14px #c9000b1a}.btn-outline{background:#fff;border-color:#e9c7ca}
+.tab{border-radius:999px;padding:11px 17px}.tab.active{box-shadow:0 4px 12px #c9000b20}
+.panel{border-radius:18px;border-color:#ebe8ef;box-shadow:var(--shadow)}.panel-head{padding:16px 18px;background:linear-gradient(90deg,#fff,#fff9fa)}.panel-head h2{font-size:15px}.panel-body{padding:18px}
+.mode-switch{padding-top:15px}.mode-btn{border-radius:999px;transition:transform .16s,box-shadow .16s}.mode-btn.active{box-shadow:0 4px 12px #c9000b1a}
+input,select{border-radius:11px;transition:border-color .16s,box-shadow .16s}input:focus,select:focus{box-shadow:0 0 0 3px #c9000b14}
+.table-wrap,.preview-wrap{border-radius:12px;border-color:#ebe8ef}th{background:#fff5f6;color:#76252d}tbody tr:hover td{background:#fffafb}
+.export-dialog{border-radius:20px}.export-dialog-head{background:linear-gradient(120deg,#fff5f6,#f8f6fc)}
+.footer{background:#f1eef5;color:#6b7280;padding:18px}
+@media(max-width:600px){main{padding:13px}.page-heading{align-items:flex-start}.panel{border-radius:15px}.panel-body{padding:13px}}
+</style>
+
+<style>
+
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">WT</div><div><div class="brand-title">WAINI-TERSUS</div><div class="brand-sub">Wadah Informasi Internal · Terminal Khusus</div></div></div>
+ <div class="account"><div><strong id="accountName">Memeriksa akun…</strong><small id="accountRole">Super Admin</small></div><button class="btn btn-light" id="logoutBtn" type="button">KELUAR</button></div>
+</header>
+<main>
+ <div class="page-heading">
+  <div><div class="eyebrow">Menu Super Admin / Manajemen Karyawan</div><h1>Data Karyawan</h1><p class="intro">Input, perbarui, dan telusuri data induk karyawan WAINI-TERSUS.</p></div>
+  <button class="btn btn-outline back" id="backBtn" type="button">← Dashboard</button>
+ </div>
+ <nav class="tabs" aria-label="Tab Manajemen Karyawan">
+  <a class="tab active" href="data_karyawan.html" aria-current="page">Data Karyawan</a>
+  <a class="tab" href="verifikasi_pendaftaran.html">Verifikasi Pendaftaran</a>
+  <a class="tab" href="kelola_akun.html">Kelola Akun &amp; Hak Akses</a>
+ </nav>
+ <div class="workspace">
+  <section class="panel">
+   <div class="panel-head"><div><h2 id="formTitle">Input Data Karyawan</h2><p>Kolom bertanda * wajib diisi.</p></div></div>
+   <div class="mode-switch"><button class="mode-btn active" id="manualModeBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>INPUT</span></button><button class="mode-btn" id="importModeBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg><span>IMPORT EXCEL</span></button><button class="mode-btn export-mode-btn" id="exportExcelBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 17v3h16v-3"/></svg><span>EKSPOR EXCEL</span></button></div>
+   <div class="panel-body">
+    <div id="manualPanel"><form id="employeeForm">
+     <div class="form-grid">
+       <div class="field"><label for="divisi">Divisi</label><input id="divisi" name="divisi" maxlength="100" placeholder="Nama divisi"></div>
+       <div class="field"><label for="departemen">Departemen</label><input id="departemen" name="departemen" maxlength="100" placeholder="Nama departemen"></div>
+       <div class="field"><label for="nik">NIK *</label><input id="nik" name="nik" maxlength="30" autocomplete="off" placeholder="Masukkan NIK" required></div>
+       <div class="field"><label for="nama">Nama Lengkap *</label><input id="nama" name="nama" maxlength="120" placeholder="Nama sesuai identitas" required></div>
+       <div class="field"><label for="jabatan">Jabatan</label><input id="jabatan" name="jabatan" maxlength="100" placeholder="Jabatan karyawan"></div>
+        <div class="field"><label for="tmk">TMK (Tanggal Mulai Kerja)</label><input id="tmk" name="TMK" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy" autocomplete="off" aria-label="Tanggal mulai kerja, format dd-mm-yyyy"></div></div>
+       <div class="field"><label for="poh">POH</label><input id="poh" name="POH" maxlength="100" placeholder="Point of Hire"></div>
+       <div class="field"><label for="sistem_cuti">Sistem Cuti</label><select id="sistem_cuti" name="sistem_cuti"><option value="">Pilih sistem cuti</option><option value="Lokal">Lokal</option><option value="Roster">Roster</option></select></div>
+       <div class="field"><label for="shift_kerja">Shift Kerja</label><input id="shift_kerja" name="shift_kerja" maxlength="50" placeholder="Contoh: Shift A / Day Shift"></div>
+       <div class="field"><label for="grade">Grade</label><input id="grade" name="grade" maxlength="50" placeholder="Masukkan grade"></div>
+       <div class="field"><label for="lokasi_kerja">Lokasi Kerja</label><select id="lokasi_kerja" name="lokasi_kerja"><option value="">Pilih lokasi kerja</option><option value="Site">Site</option><option value="Head Office">Head Office</option><option value="Kantor Cabang">Kantor Cabang</option></select></div>
+       <div class="field"><label for="nowa">Nomor WhatsApp</label><input id="nowa" name="nowa" type="tel" inputmode="tel" maxlength="25" placeholder="Contoh: 08xxxxxxxxxx"></div>
+       <div class="field"><label for="status_karyawan">Status Karyawan</label><select id="status_karyawan" name="status_karyawan"><option value="aktif">Aktif</option><option value="resign">Resign</option></select></div>
+     </div>
+     <div class="form-actions"><button class="btn btn-red" id="saveBtn" type="submit">SIMPAN DATA</button><button class="btn btn-outline" id="resetBtn" type="button">BERSIHKAN FORM</button></div>
+     <p class="note">NIK menjadi identitas dokumen karyawan. Saat memperbarui data, gunakan NIK yang sama. Data lama dengan kolom lain tidak dihapus saat pembaruan.</p>
+     <div class="message" id="formMessage" role="status" aria-live="polite"></div>
+    </form></div>
+    <div id="importPanel" hidden><p class="import-help">Unggah Excel (.xlsx/.xls) atau CSV. Baris pertama adalah judul kolom. Kolom wajib: NIK dan Nama. Kolom lain: Nomor WhatsApp, Status Karyawan (aktif/resign), Jabatan, Shift Kerja, Grade, Departemen, Divisi, Lokasi Kerja, POH, Sistem Cuti, TMK. NIK yang sudah ada atau berulang akan dilewati.</p><div class="field"><label for="excelFile">Pilih file Excel / CSV</label><input id="excelFile" type="file" accept=".xlsx,.xls,.csv"></div><div class="import-actions"><button class="btn btn-outline" id="templateBtn" type="button">UNDUH TEMPLATE CSV</button><button class="btn btn-outline" id="clearImportBtn" type="button">BERSIHKAN</button></div><div class="message" id="importMessage" role="status"></div><div id="previewSummary" class="note">Pratinjau data akan muncul setelah file dipilih.</div><div class="preview-wrap" id="previewWrap" hidden><table class="preview-table"><thead><tr><th>Baris</th><th>NIK</th><th>Nama</th><th>Departemen</th><th>Jabatan</th><th>Status</th></tr></thead><tbody id="previewRows"></tbody></table></div><div class="import-actions"><button class="btn btn-red" id="importSaveBtn" type="button" disabled>SIMPAN DATA VALID</button></div><p class="note">Import tidak membuat akun login atau profil pengguna. Itu dikerjakan pada tahap Manajemen Akun.</p></div>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><div><h2>Daftar Data Karyawan</h2><p>Data yang tersimpan pada koleksi data_karyawan.</p></div><button class="btn btn-outline" id="refreshBtn" type="button">↻ Muat Ulang</button></div>
+   <div class="panel-body" style="padding-bottom:10px">
+    <div class="toolbar"><div class="search"><input id="searchInput" type="search" placeholder="Cari nama atau NIK karyawan…" aria-label="Cari nama atau NIK"></div><span class="count" id="recordCount">Memuat data…</span></div>
+   </div>
+   <div class="table-wrap">
+    <table>
+     <thead><tr><th>Divisi</th><th>Departemen</th><th>NIK</th><th>Nama Karyawan</th><th>Jabatan</th><th>TMK</th><th>POH</th><th>Sistem Cuti</th><th>Shift Kerja</th><th>Grade</th><th>Lokasi Kerja</th><th>Nomor WhatsApp</th><th>Status Karyawan</th><th>Aksi</th></tr></thead>
+     <tbody id="employeeRows"><tr><td colspan="14" class="empty">Memuat data karyawan…</td></tr></tbody>
+    </table>
+   </div>
+  </section>
+ </div>
+</main>
+
+<div class="export-modal" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+ <div class="export-dialog">
+  <div class="export-dialog-head"><h3 id="exportModalTitle">Ekspor Data Karyawan</h3><p>Pilih kelompok data yang ingin dimasukkan ke file Excel.</p></div>
+  <div class="export-dialog-body">
+   <div class="field"><label for="exportType">Jenis Ekspor</label><select id="exportType"><option value="all">Semua Data Karyawan</option><option value="departemen">Data per Departemen</option><option value="shift_kerja">Data per Shift Kerja</option><option value="sistem_cuti">Data per Sistem Cuti</option></select></div>
+   <div class="field" id="exportFilterField" hidden><label id="exportFilterLabel" for="exportFilter">Pilih data</label><select id="exportFilter"></select></div>
+   <div class="export-dialog-count" id="exportCount">Data tersedia: 0 karyawan</div>
+  </div>
+  <div class="export-dialog-actions"><button class="btn btn-outline" id="cancelExportBtn" type="button">BATAL</button><button class="btn btn-red" id="confirmExportBtn" type="button">UNDUH EXCEL</button></div>
+ </div>
+</div>
+<footer class="footer">© WAINI-TERSUS · Created by Buheti · <b>TOGETHER STRONGER</b></footer>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,collection,getDocs,setDoc,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let currentUser=null,employees=[],editingNik=null,importRows=[],employeesLoaded=false;
+const roleNames={super_admin:"Super Admin",leader:"Leader",admin:"Admin",petugas:"Petugas",karyawan:"Karyawan"};
+function showMessage(message,type="info"){const el=$("formMessage");el.textContent=message;el.className="message show "+type}
+function clearMessage(){$("formMessage").className="message"}
+function valueOf(data,...keys){for(const key of keys){if(data[key]!==undefined&&data[key]!==null&&data[key]!=="")return String(data[key])}return ""}
+function safeDate(value){if(!value)return "";if(value&&typeof value.toDate==="function")value=value.toDate();if(value instanceof Date)return value.getFullYear()+"-"+String(value.getMonth()+1).padStart(2,"0")+"-"+String(value.getDate()).padStart(2,"0");const v=String(value).trim();let m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+"-"+m[2]+"-"+m[3];m=v.match(/^(\d{2})-(\d{2})-(\d{4})$/);return m?m[3]+"-"+m[2]+"-"+m[1]:""}
+function displayDate(value){const iso=safeDate(value);const m=iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+"-"+m[2]+"-"+m[1]:iso}
+function dateToIso(value){const v=String(value||"").trim();if(!v)return "";let y,m,d;const iso=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);const local=v.match(/^(\d{2})-(\d{2})-(\d{4})$/);if(iso){y=Number(iso[1]);m=Number(iso[2]);d=Number(iso[3])}else if(local){d=Number(local[1]);m=Number(local[2]);y=Number(local[3])}else throw new Error("Gunakan format tanggal dd-mm-yyyy.");const check=new Date(y,m-1,d);if(check.getFullYear()!==y||check.getMonth()!==m-1||check.getDate()!==d)throw new Error("Tanggal TMK tidak valid.");return String(y).padStart(4,"0")+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+function dateFromISO(iso){if(!iso)return null;const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d,12,0,0,0)}
+function formatDateInput(input){input.addEventListener("input",()=>{const digits=input.value.replace(/\D/g,"").slice(0,8);input.value=digits.length>4?digits.slice(0,2)+"-"+digits.slice(2,4)+"-"+digits.slice(4):digits.length>2?digits.slice(0,2)+"-"+digits.slice(2):digits})}
+formatDateInput($("tmk"));
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function renderRows(){
+ const q=$("searchInput").value.trim().toLocaleLowerCase("id");
+ const filtered=employees.filter(e=>valueOf(e.data,"nama","nama_lengkap").toLocaleLowerCase("id").includes(q)||e.nik.toLocaleLowerCase("id").includes(q));
+ $("recordCount").textContent=filtered.length+" dari "+employees.length+" karyawan";
+ const body=$("employeeRows");
+ if(!filtered.length){body.innerHTML='<tr><td colspan="14" class="empty">'+(employees.length?"Tidak ada karyawan yang cocok dengan pencarian.":"Belum ada data karyawan atau data belum dapat dimuat.")+'</td></tr>';return}
+ body.innerHTML=filtered.map(({nik,data})=>'<tr><td>'+escapeHtml(valueOf(data,"divisi"))+'</td><td>'+escapeHtml(valueOf(data,"departemen"))+'</td><td><strong>'+escapeHtml(nik)+'</strong></td><td><strong>'+escapeHtml(valueOf(data,"nama","nama_lengkap"))+'</strong></td><td>'+escapeHtml(valueOf(data,"jabatan"))+'</td><td>'+escapeHtml(displayDate(data.TMK??data.tmk))+'</td><td>'+escapeHtml(valueOf(data,"POH","poh"))+'</td><td>'+escapeHtml(valueOf(data,"sistem_cuti"))+'</td><td>'+escapeHtml(valueOf(data,"shift_kerja","shift"))+'</td><td>'+escapeHtml(valueOf(data,"grade"))+'</td><td>'+escapeHtml(valueOf(data,"lokasi_kerja"))+'</td><td>'+escapeHtml(valueOf(data,"nowa"))+'</td><td><span class="status-chip '+((valueOf(data,"status_karyawan")||"aktif")==="resign"?"bad":"ok")+'">'+escapeHtml((valueOf(data,"status_karyawan")||"aktif")==="resign"?"Resign":"Aktif")+'</span></td><td><div class="row-actions"><button type="button" data-edit="'+escapeHtml(nik)+'">UBAH</button></div></td></tr>').join("");
+ body.querySelectorAll("[data-edit]").forEach(button=>button.addEventListener("click",()=>editEmployee(button.dataset.edit)));
+}
+async function loadEmployees(){
+ $("employeeRows").innerHTML='<tr><td colspan="14" class="empty">Memuat data karyawan…</td></tr>';
+ try{
+  const snap=await getDocs(collection(db,"data_karyawan"));
+  employees=snap.docs.map(d=>({nik:d.id,data:d.data()})).sort((a,b)=>valueOf(a.data,"nama","nama_lengkap").localeCompare(valueOf(b.data,"nama","nama_lengkap"),"id"));
+  employeesLoaded=true;renderRows();
+ }catch(error){
+  employeesLoaded=false;
+  $("recordCount").textContent="Data tidak dapat dimuat";
+  $("employeeRows").innerHTML='<tr><td colspan="14" class="empty">Gagal membaca data_karyawan. Periksa izin baca koleksi pada Firestore Rules. ('+escapeHtml(error.code||"error")+')</td></tr>';
+ }
+}
+
+function showImportMessage(message,type="info"){const el=$("importMessage");el.textContent=message;el.className="message show "+type}
+function setMode(mode){const manual=mode==="manual";$("manualPanel").hidden=!manual;$("importPanel").hidden=manual;$("manualModeBtn").classList.toggle("active",manual);$("importModeBtn").classList.toggle("active",!manual);if(!manual)resetForm()}
+$("manualModeBtn").addEventListener("click",()=>setMode("manual"));
+$("importModeBtn").addEventListener("click",()=>setMode("import"));
+function normalizeHeader(v){return String(v??"").trim().toLowerCase().replace(/[ _-]+/g,"").replace(/[^a-z0-9]/g,"")}
+const headerAliases={nik:["nik","nomorindukkaryawan","noindukkaryawan"],nama:["nama","namalengkap","namakaryawan"],nowa:["nowa","nomorwhatsapp","whatsapp","nohp","nomorhp"],status_karyawan:["statuskaryawan","status"],jabatan:["jabatan","posisi"],shift_kerja:["shiftkerja","shift"],grade:["grade","golongan"],departemen:["departemen","department"],divisi:["divisi"],lokasi_kerja:["lokasikerja","lokasi"],POH:["poh","pointofhire"],sistem_cuti:["sistemcuti"],TMK:["tmk","tanggalmulaikerja","tglmulaikerja"]};
+function mapImportRow(row){const normalized={};for(const [key,value] of Object.entries(row))normalized[normalizeHeader(key)]=value;const result={};for(const [field,aliases] of Object.entries(headerAliases)){const found=aliases.find(a=>Object.prototype.hasOwnProperty.call(normalized,a));if(found)result[field]=normalized[found]}if(typeof result.TMK==="number"&&result.TMK>20000){result.TMK=new Date(Date.UTC(1899,11,30)+result.TMK*86400000).toISOString().slice(0,10)}else if(result.TMK instanceof Date&&!isNaN(result.TMK)){result.TMK=result.TMK.toISOString().slice(0,10)}else if(result.TMK){let t=String(result.TMK).trim();const dm=t.match(/^(\d{2})-(\d{2})-(\d{4})$/);result.TMK=dm?dm[3]+"-"+dm[2]+"-"+dm[1]:t.slice(0,10)}if(result.status_karyawan)result.status_karyawan=String(result.status_karyawan).trim().toLowerCase();for(const k of Object.keys(result))if(result[k]!==undefined&&result[k]!==null)result[k]=String(result[k]).trim();return result}
+async function parseImportFile(file){const ext=file.name.split(".").pop().toLowerCase();let rows=[];if(ext==="csv"){const content=await file.text(),lines=content.replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim());if(!lines.length)throw new Error("File CSV kosong.");const parseLine=line=>{const out=[];let cur="",quoted=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'&&line[i+1]==='"'&&quoted){cur+='"';i++}else if(ch==='"')quoted=!quoted;else if(ch===","&&!quoted){out.push(cur.trim());cur=""}else cur+=ch}out.push(cur.trim());return out};const headers=parseLine(lines[0]);rows=lines.slice(1).map(line=>{const cells=parseLine(line),obj={};headers.forEach((h,i)=>obj[h]=cells[i]??"");return obj})}else if(ext==="xlsx"||ext==="xls"){const XLSX=await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");const workbook=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});const sheet=workbook.Sheets[workbook.SheetNames[0]];if(!sheet)throw new Error("Sheet pertama tidak ditemukan.");rows=XLSX.utils.sheet_to_json(sheet,{defval:"",raw:true})}else throw new Error("Format file harus XLSX, XLS, atau CSV.");return rows.map(mapImportRow).filter(r=>Object.values(r).some(v=>String(v??"").trim()!==""))}
+function renderImportPreview(){const seen=new Set(),existing=new Set(employees.map(e=>e.nik));importRows=importRows.map((row,index)=>{const nik=String(row.nik||"").trim(),nama=String(row.nama||"").trim();let issue="";if(!nik||!nama)issue="NIK dan nama wajib";else if(seen.has(nik))issue="NIK berulang dalam file";else if(existing.has(nik))issue="NIK sudah terdaftar";if(nik)seen.add(nik);return {...row,_line:index+2,_issue:issue}});const valid=importRows.filter(r=>!r._issue);$("previewSummary").textContent=importRows.length+" baris terbaca · "+valid.length+" siap diimpor · "+(importRows.length-valid.length)+" dilewati karena tidak valid/duplikat.";$("previewRows").innerHTML=importRows.slice(0,500).map(r=>'<tr><td>'+r._line+'</td><td>'+escapeHtml(r.nik||"")+'</td><td>'+escapeHtml(r.nama||"")+'</td><td>'+escapeHtml(r.departemen||"")+'</td><td>'+escapeHtml(r.jabatan||"")+'</td><td><span class="status-chip '+(r._issue?"bad":"ok")+'">'+escapeHtml(r._issue||"Siap diimpor")+'</span></td></tr>').join("");$("previewWrap").hidden=!importRows.length;$("importSaveBtn").disabled=!valid.length;if(importRows.length>500)$("previewSummary").textContent+=" Pratinjau dibatasi 500 baris; pemeriksaan mencakup seluruh file."}
+$("excelFile").addEventListener("change",async()=>{const file=$("excelFile").files?.[0];if(!file)return;$("importSaveBtn").disabled=true;$("previewSummary").textContent="Membaca file…";$("previewWrap").hidden=true;try{const parsed=await parseImportFile(file);if(!parsed.length)throw new Error("Tidak ada baris data ditemukan.");importRows=parsed;renderImportPreview();showImportMessage("File berhasil dibaca. Periksa pratinjau sebelum menyimpan.","success")}catch(error){importRows=[];$("previewSummary").textContent="Pratinjau belum tersedia.";$("previewWrap").hidden=true;showImportMessage(error.message||"File tidak dapat dibaca.","error")}});
+$("clearImportBtn").addEventListener("click",()=>{$("excelFile").value="";importRows=[];$("previewRows").innerHTML="";$("previewWrap").hidden=true;$("previewSummary").textContent="Pratinjau data akan muncul setelah file dipilih.";$("importSaveBtn").disabled=true;$("importMessage").className="message"});
+function exportFieldValue(data,field){return valueOf(data,field)}
+function selectedExportEmployees(){
+ const type=$("exportType").value;
+ if(type==="all")return employees;
+ const field=type,selected=$("exportFilter").value;
+ return employees.filter(({data})=>exportFieldValue(data,field)===selected);
+}
+function refreshExportChoices(){
+ const type=$("exportType").value,field=$("exportFilterField"),select=$("exportFilter"),label=$("exportFilterLabel");
+ if(type==="all"){field.hidden=true;$("exportCount").textContent="Data tersedia: "+employees.length+" karyawan";return}
+ const labels={departemen:"Departemen",shift_kerja:"Shift Kerja",sistem_cuti:"Sistem Cuti"};
+ const values=[...new Set(employees.map(({data})=>exportFieldValue(data,type).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id"));
+ label.textContent="Pilih "+labels[type];
+ select.innerHTML=values.length?values.map(v=>'<option value="'+escapeHtml(v)+'">'+escapeHtml(v)+'</option>').join(""):'<option value="">Tidak ada data tersedia</option>';
+ field.hidden=false;
+ updateExportCount();
+}
+function updateExportCount(){
+ const count=selectedExportEmployees().length;
+ $("exportCount").textContent="Data yang akan diekspor: "+count+" karyawan";
+ $("confirmExportBtn").disabled===undefined?null:null;
+}
+function openExportModal(){
+ $("exportType").value="all";refreshExportChoices();$("exportModal").classList.add("show");
+}
+function closeExportModal(){$("exportModal").classList.remove("show")}
+$("exportExcelBtn").addEventListener("click",()=>{
+ if(!employeesLoaded){alert("Data karyawan belum berhasil dimuat. Tekan Muat Ulang lalu coba lagi.");return}
+ if(!employees.length){alert("Belum ada data karyawan untuk diekspor.");return}
+ openExportModal();
+});
+$("exportType").addEventListener("change",refreshExportChoices);
+$("exportFilter").addEventListener("change",updateExportCount);
+$("cancelExportBtn").addEventListener("click",closeExportModal);
+$("exportModal").addEventListener("click",event=>{if(event.target===$("exportModal"))closeExportModal()});
+$("confirmExportBtn").addEventListener("click",async()=>{
+ const chosen=selectedExportEmployees();
+ if(!chosen.length){alert("Tidak ada data untuk pilihan ekspor tersebut.");return}
+ const button=$("confirmExportBtn"),old=button.textContent;button.disabled=true;button.textContent="MENYIAPKAN…";
+ try{
+  const XLSX=await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
+  const headers=["Divisi","Departemen","NIK","Nama","Jabatan","TMK","POH","Sistem Cuti","Shift Kerja","Grade","Lokasi Kerja","Nomor WhatsApp","Status Karyawan"];
+  const rows=chosen.map(({nik,data})=>({
+   "Divisi":valueOf(data,"divisi"),"Departemen":valueOf(data,"departemen"),"NIK":nik,
+   "Nama":valueOf(data,"nama","nama_lengkap"),"Jabatan":valueOf(data,"jabatan"),
+   "TMK":displayDate(data.TMK??data.tmk),"POH":valueOf(data,"POH","poh"),
+   "Sistem Cuti":valueOf(data,"sistem_cuti"),"Shift Kerja":valueOf(data,"shift_kerja","shift"),
+   "Grade":valueOf(data,"grade"),"Lokasi Kerja":valueOf(data,"lokasi_kerja"),
+   "Nomor WhatsApp":valueOf(data,"nowa"),
+   "Status Karyawan":(valueOf(data,"status_karyawan")||"aktif")==="resign"?"Resign":"Aktif"
+  }));
+  const sheet=XLSX.utils.json_to_sheet(rows,{header:headers});
+  sheet["!cols"]=[{wch:20},{wch:24},{wch:18},{wch:28},{wch:25},{wch:14},{wch:18},{wch:16},{wch:18},{wch:12},{wch:20},{wch:20},{wch:18}];
+  const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,sheet,"Data Karyawan");
+  const now=new Date(),stamp=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  const type=$("exportType").value,filter=type==="all"?"semua":$("exportFilter").value;
+  const safe=filter.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+  XLSX.writeFile(book,"data_karyawan_"+(type==="all"?"semua":type+"_"+safe)+"_"+stamp+".xlsx");
+  closeExportModal();
+ }catch(error){alert("Ekspor Excel gagal. Periksa koneksi internet lalu coba kembali. ("+(error.message||"error")+")")}
+ finally{button.disabled=false;button.textContent=old}
+});
+$("templateBtn").addEventListener("click",()=>{const csv="NIK,Nama,Nomor WhatsApp,Status Karyawan,Jabatan,Shift Kerja,Grade,Departemen,Divisi,Lokasi Kerja,POH,Sistem Cuti,TMK\n";const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="template_data_karyawan.csv";a.click();URL.revokeObjectURL(url)});
+$("importSaveBtn").addEventListener("click",async()=>{const valid=importRows.filter(r=>!r._issue);if(!valid.length||!currentUser)return;if(!employeesLoaded){showImportMessage("Data karyawan yang sudah ada belum berhasil dibaca. Muat data terlebih dahulu agar NIK lama tidak tertimpa. Periksa Firestore Rules.","error");return;}$("importSaveBtn").disabled=true;$("importSaveBtn").textContent="MENYIMPAN…";try{const {writeBatch}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");for(let start=0;start<valid.length;start+=450){const batch=writeBatch(db);valid.slice(start,start+450).forEach(r=>{const status=["aktif","resign"].includes(String(r.status_karyawan||"").toLowerCase())?String(r.status_karyawan).toLowerCase():"aktif";const payload={nik:r.nik,nama:r.nama,nowa:r.nowa||"",status_karyawan:status,jabatan:r.jabatan||"",shift_kerja:r.shift_kerja||"",grade:r.grade||"",departemen:r.departemen||"",divisi:r.divisi||"",lokasi_kerja:r.lokasi_kerja||"",POH:r.POH||"",sistem_cuti:r.sistem_cuti||"",TMK:r.TMK?Timestamp.fromDate(dateFromISO(dateToIso(r.TMK))):null,created_at:serverTimestamp(),updated_at:serverTimestamp(),created_by:sessionStorage.getItem("wt_nik"),updated_by:sessionStorage.getItem("wt_nik")};batch.set(doc(db,"data_karyawan",r.nik),payload,{merge:true})});await batch.commit()}showImportMessage(valid.length+" data karyawan berhasil disimpan.","success");$("excelFile").value="";importRows=[];$("previewRows").innerHTML="";$("previewWrap").hidden=true;$("previewSummary").textContent="Import selesai.";await loadEmployees()}catch(error){const msg=error.code==="permission-denied"?"Firestore menolak penyimpanan. Rules data_karyawan belum dibuka untuk Super Admin.":"Import gagal disimpan.";showImportMessage(msg+" ("+(error.code||error.message||"error")+")","error")}finally{$("importSaveBtn").disabled=!importRows.some(r=>!r._issue);$("importSaveBtn").textContent="SIMPAN DATA VALID"}});
+
+function resetForm(){
+ $("employeeForm").reset();$("nik").readOnly=false;editingNik=null;$("formTitle").textContent="Input Data Karyawan";$("saveBtn").textContent="SIMPAN DATA";clearMessage()
+}
+function editEmployee(nik){
+ const found=employees.find(e=>e.nik===nik);if(!found)return;
+ const d=found.data;editingNik=nik;
+ $("nik").value=nik;$("nik").readOnly=true;
+ $("nama").value=valueOf(d,"nama","nama_lengkap");$("nowa").value=valueOf(d,"nowa");$("status_karyawan").value=valueOf(d,"status_karyawan")||"aktif";$("jabatan").value=valueOf(d,"jabatan");
+ $("departemen").value=valueOf(d,"departemen");$("divisi").value=valueOf(d,"divisi");
+ $("lokasi_kerja").value=valueOf(d,"lokasi_kerja");
+ $("poh").value=valueOf(d,"POH","poh");$("shift_kerja").value=valueOf(d,"shift_kerja","shift");$("grade").value=valueOf(d,"grade");$("sistem_cuti").value=valueOf(d,"sistem_cuti");
+ $("tmk").value=displayDate(d.TMK??d.tmk);
+ $("formTitle").textContent="Perbarui Data Karyawan";$("saveBtn").textContent="SIMPAN PERUBAHAN";
+ clearMessage();window.scrollTo({top:0,behavior:"smooth"});
+}
+$("employeeForm").addEventListener("submit",async event=>{
+ event.preventDefault();if(!currentUser)return;
+ const nik=$("nik").value.trim(),nama=$("nama").value.trim();
+ if(!nik||!nama){showMessage("NIK dan Nama Lengkap wajib diisi.","error");return}
+ if(editingNik&&nik!==editingNik){showMessage("NIK tidak dapat diubah pada mode pembaruan.","error");return}
+ let tmkIso;try{tmkIso=dateToIso($("tmk").value)}catch(error){showMessage(error.message,"error");return}
+ const statusKaryawan=$("status_karyawan").value;if(!["aktif","resign"].includes(statusKaryawan)){showMessage("Status karyawan harus Aktif atau Resign.","error");return}
+ const payload={nik,nama,nowa:$("nowa").value.trim(),status_karyawan:statusKaryawan,jabatan:$("jabatan").value.trim(),shift_kerja:$("shift_kerja").value.trim(),grade:$("grade").value.trim(),departemen:$("departemen").value.trim(),divisi:$("divisi").value.trim(),lokasi_kerja:$("lokasi_kerja").value,POH:$("poh").value.trim(),sistem_cuti:$("sistem_cuti").value,TMK:tmkIso?Timestamp.fromDate(dateFromISO(tmkIso)):null,updated_at:serverTimestamp(),updated_by:sessionStorage.getItem("wt_nik")};
+ if(!editingNik)payload.created_at=serverTimestamp();
+ $("saveBtn").disabled=true;$("saveBtn").textContent="MENYIMPAN…";
+ try{
+  await setDoc(doc(db,"data_karyawan",nik),payload,{merge:true});
+  showMessage(editingNik?"Perubahan data karyawan berhasil disimpan.":"Data karyawan berhasil disimpan.","success");
+  resetForm();await loadEmployees();
+ }catch(error){
+  let msg="Data gagal disimpan.";
+  if(error.code==="permission-denied")msg="Firestore menolak penyimpanan. Aturan keamanan koleksi data_karyawan perlu mengizinkan Super Admin membuat dan memperbarui data.";
+  showMessage(msg+" ("+(error.code||"error")+")","error");
+ }finally{$("saveBtn").disabled=false;$("saveBtn").textContent=editingNik?"SIMPAN PERUBAHAN":"SIMPAN DATA"}
+});
+$("resetBtn").addEventListener("click",resetForm);
+$("refreshBtn").addEventListener("click",loadEmployees);
+$("searchInput").addEventListener("input",renderRows);
+$("backBtn").addEventListener("click",()=>location.href="beranda.html");
+$("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
+onAuthStateChanged(auth,async user=>{
+ const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");
+ if(!user||!nik||!role){if(user)await signOut(auth).catch(()=>{});location.replace("index.html");return}
+ try{
+  const snap=await getDoc(doc(db,"pengguna",nik));
+  if(!snap.exists())throw new Error("Profil tidak ditemukan");
+  const p=snap.data(),roles=Array.isArray(p.roles)?p.roles:[];
+  if(p.uid_auth!==user.uid||p.status!=="aktif"||!roles.includes(role)||role!=="super_admin")throw new Error("Akses khusus Super Admin");
+  currentUser=user;$("accountName").textContent=p.nama||"Pengguna WAINI";$("accountRole").textContent=roleNames[role]||role;
+  document.body.style.visibility="visible";await loadEmployees();
+ }catch(error){alert("Halaman Data Karyawan hanya dapat dibuka oleh akun Super Admin yang aktif.");location.replace("beranda.html")}
+});
+</script>
+</body>
+</html>
