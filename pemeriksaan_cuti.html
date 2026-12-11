@@ -443,7 +443,7 @@ document.querySelectorAll("[data-decision]").forEach(b=>b.addEventListener("clic
   showMessage("Menyimpan data formulir sebelum membuka cetakan…","info");
   const saved=await saveExamPrintDetails({silent:true});
   if(!saved){printWindow.close();return}
-  printWindow.location.href="cetak_pengajuan_cuti.html?id="+encodeURIComponent(requestId);
+  printWindow.location.href="cetak_pengajuan_cuti.html?id="+encodeURIComponent(requestId)+"&kembali=pemeriksaan_cuti.html";
   showMessage("Data berhasil disimpan. Formulir dibuka pada tab baru; pilih SIMPAN PDF untuk menyimpan.","success");
  }catch(error){
   try{printWindow.close()}catch(_){}
