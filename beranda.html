@@ -405,52 +405,58 @@ function loadDailyTasks(nik,role){
 document.getElementById("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
 // Kembali ke pemilihan peran tanpa mengakhiri sesi Firebase atau menghapus NIK.
 document.getElementById("switchRoleBtn").addEventListener("click",()=>{location.href="pilihan_masuk.html"});
-onAuthStateChanged(auth,async user=>{
- const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");
- if(!user||!nik||!role){if(user)await signOut(auth).catch(()=>{});sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html");return}
- try{
-  const snap=await getDoc(doc(db,"pengguna",nik));
-  if(!snap.exists()){throw new Error("Profil tidak ditemukan")}
-  const p=snap.data(),allowed=Array.isArray(p.roles)?p.roles:(p.role?[p.role]:[]);
-  if(p.uid_auth!==user.uid||p.status!=="aktif"||p.role_aktif!==role||!allowed.includes(role)||!roleNames[role])throw new Error("Sesi atau hak akses tidak valid");
-  document.getElementById("accountName").textContent=p.nama||"Pengguna WAINI";
-  document.getElementById("accountRole").textContent=roleNames[role];
-  await loadDailyTasks(nik,role);
-
-  // Menu Super Admin hanya dibuka setelah profil dan role_aktif tervalidasi.
-  // Default HTML hidden memastikan menu tidak tampil pada peran lain.
-  const menuSuperAdmin=document.getElementById("superAdminMenuGroup");
-  if(menuSuperAdmin) menuSuperAdmin.hidden=(role!=="super_admin");
-
-  // Monitoring & Evaluasi hanya untuk Leader (Atasan) dan Super Admin.
-  document.querySelectorAll(".menu-group").forEach(group=>{
-    const heading=group.querySelector(".group-title");
-    if(heading&&heading.textContent.trim()==="Monitoring & Evaluasi"){
-      group.hidden=!["leader","super_admin"].includes(role);
-    }
-  });
-
-  // PEMBATASAN TAMPILAN DASHBOARD BERDASARKAN PERAN AKTIF
-  if(role==="karyawan"){
-    document.querySelectorAll(".menu-group").forEach(group=>{
-      const heading=group.querySelector(".group-title");
-      const namaMenu=heading ? heading.textContent.trim().toUpperCase() : "";
-      const isDataUmumKaryawan=namaMenu==="DATA UMUM KARYAWAN";
-      const berisiPanduan=!!group.querySelector('a[href="panduan_bantuan.html"]');
-      // Karyawan dapat melihat dan menggunakan menu Data Umum Karyawan.
-      // Grup lain tetap disembunyikan, kecuali Panduan & Bantuan.
-      group.hidden = !isDataUmumKaryawan && !berisiPanduan;
-    });
-
-    // Karyawan hanya melihat panel Informasi & Pengumuman,
-    // bukan panel Informasi Sistem.
-    const panelSistem=document.querySelector(".lower .panel:nth-child(2)");
-    if(panelSistem) panelSistem.hidden=true;
+// Tunggu Firebase memulihkan sesi persisten sebelum memeriksa akun.
+ await auth.authStateReady();
+ onAuthStateChanged(auth,async user=>{
+  const nik=sessionStorage.getItem("wt_nik");
+  if(!user||!nik){
+   document.getElementById("accountName").textContent="Sesi belum tersedia";
+   document.getElementById("accountRole").textContent="Silakan masuk kembali";
+   document.body.style.visibility="visible";
+   location.replace("index.html");
+   return;
   }
-
-  document.body.style.visibility="visible";
- }catch(error){await signOut(auth).catch(()=>{});sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}
-});
+  try{
+   const snap=await getDoc(doc(db,"pengguna",nik));
+   if(!snap.exists())throw new Error("PROFIL_TIDAK_DITEMUKAN");
+   const p=snap.data();
+   const assignedRoles=Array.isArray(p.roles)?p.roles:(p.role?[p.role]:[]);
+   if(p.uid_auth!==user.uid)throw new Error("UID_AKUN_TIDAK_SESUAI_PROFIL");
+   if(p.status!=="aktif")throw new Error("AKUN_TIDAK_AKTIF");
+   // role_aktif Firestore adalah satu-satunya sumber hak akses aktif.
+   const role=p.role_aktif;
+   if(!role||!assignedRoles.includes(role)||!roleNames[role])throw new Error("ROLE_AKTIF_TIDAK_VALID");
+   // Pulihkan nilai sesi dari peran aktif yang sudah divalidasi.
+   sessionStorage.setItem("wt_role",role);
+   document.getElementById("accountName").textContent=p.nama||"Pengguna WAINI";
+   document.getElementById("accountRole").textContent=roleNames[role];
+   await loadDailyTasks(nik,role);
+   const menuSuperAdmin=document.getElementById("superAdminMenuGroup");
+   if(menuSuperAdmin)menuSuperAdmin.hidden=(role!=="super_admin");
+   document.querySelectorAll(".menu-group").forEach(group=>{
+    const heading=group.querySelector(".group-title");
+    if(heading&&heading.textContent.trim()==="Monitoring & Evaluasi")group.hidden=!["leader","super_admin"].includes(role);
+   });
+   if(role==="karyawan"){
+    document.querySelectorAll(".menu-group").forEach(group=>{
+     const heading=group.querySelector(".group-title");
+     const namaMenu=heading?heading.textContent.trim().toUpperCase():"";
+     const isDataUmumKaryawan=namaMenu==="DATA UMUM KARYAWAN";
+     const berisiPanduan=!!group.querySelector('a[href="panduan_bantuan.html"]');
+     group.hidden=!isDataUmumKaryawan&&!berisiPanduan;
+    });
+    const panelSistem=document.querySelector(".lower .panel:nth-child(2)");
+    if(panelSistem)panelSistem.hidden=true;
+   }
+   document.body.style.visibility="visible";
+  }catch(error){
+   console.error("Validasi sesi Beranda gagal:",error);
+   document.getElementById("accountName").textContent="Sesi perlu diperiksa";
+   document.getElementById("accountRole").textContent=error.message||"Gagal memvalidasi akun";
+   document.body.style.visibility="visible";
+   // Jangan mengakhiri sesi atau menghapus NIK/role saat terjadi kegagalan baca.
+  }
+ });
 </script>
 <script>
   function updateClock(){
