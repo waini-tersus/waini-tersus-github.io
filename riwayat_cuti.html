@@ -103,7 +103,7 @@ $("back").addEventListener("click",()=>location.href="beranda.html");
 $("logout").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
 $("search").addEventListener("input",render);
 $("statusFilter").addEventListener("change",render);
-onAuthStateChanged(auth,async user=>{
+auth.authStateReady().then(()=>onAuthStateChanged(auth,async user=>{
  const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");
  if(!user||!nik||!role){location.replace("index.html");return}
  try{
@@ -120,7 +120,7 @@ onAuthStateChanged(auth,async user=>{
   $("rows").innerHTML='<tr><td colspan="7" class="empty">Data belum dapat ditampilkan. Silakan hubungi administrator jika masalah berlanjut.</td></tr>';
   document.body.style.visibility="visible";
  }
-});
+}));
 </script>
 </body>
 </html>
