@@ -34,12 +34,22 @@ async function seed() {
   });
 }
 
-async function decision(db, withHistory) {
+async function decision(db, withHistory, withForm = false) {
   const r = refs(db);
   await runTransaction(db, async tx => {
     const latest = await tx.get(r.request);
     assert.equal(latest.exists(), true);
-    tx.update(r.request, {status:"diperiksa",catatan_pemeriksaan:"",pemeriksa_nik:NIK,pemeriksa_nama:"Petugas Uji",pemeriksa_role:"petugas",updated_at:serverTimestamp()});
+    const update = {status:"diperiksa",catatan_pemeriksaan:"",pemeriksa_nik:NIK,pemeriksa_nama:"Petugas Uji",pemeriksa_role:"petugas",updated_at:serverTimestamp()};
+    if (withForm) Object.assign(update, {
+      kebijakan_hari_perjalanan:0,
+      tanggal_mulai_perjalanan:null,
+      tanggal_selesai_perjalanan:null,
+      tanggal_mulai_bekerja:null,
+      persetujuan:{},
+      data_formulir_diperbarui_oleh:NIK,
+      data_formulir_diperbarui_pada:serverTimestamp()
+    });
+    tx.update(r.request, update);
     if (withHistory) tx.set(r.history, {pengajuan_id:REQUEST_ID,status_sebelumnya:"diajukan",status_baru:"diperiksa",catatan:"",pemeriksa_nik:NIK,pemeriksa_nama:"Petugas Uji",pemeriksa_role:"petugas",created_at:serverTimestamp()});
   });
 }
@@ -54,11 +64,16 @@ test("DIAG-A: Petugas boleh update pengajuan dalam lingkup", async () => {
   const db = env.authenticatedContext(UID,{email:EMAIL}).firestore();
   await assertSucceeds(decision(db,false));
 });
-test("DIAG-B: transaksi status + riwayat Petugas atomik diizinkan", async () => {
+test("DIAG-B: transaksi status + formulir lengkap + riwayat Petugas atomik diizinkan", async () => {
   const db = env.authenticatedContext(UID,{email:EMAIL}).firestore();
-  await assertSucceeds(decision(db,true));
-  const snap = await env.withSecurityRulesDisabled(ctx => ctx.firestore().doc("pengajuan_cuti/"+REQUEST_ID).get());
-  assert.equal(snap.data().status,"diperiksa");
+  await assertSucceeds(decision(db,true,true));
+  await env.withSecurityRulesDisabled(async ctx => {
+    const snap = await ctx.firestore().doc("pengajuan_cuti/"+REQUEST_ID).get();
+    assert.equal(snap.data().status,"diperiksa");
+    assert.equal(snap.data().data_formulir_diperbarui_oleh,NIK);
+    const history = await ctx.firestore().doc("riwayat_pemeriksaan_cuti/history-atomic-test").get();
+    assert.equal(history.exists,true);
+  });
 });
 test("pengajuan di luar departemen tetap ditolak", async () => {
   await env.withSecurityRulesDisabled(ctx => ctx.firestore().doc("pengajuan_cuti/"+REQUEST_ID).update({"identitas_karyawan.departemen":"Departemen Lain"}));
