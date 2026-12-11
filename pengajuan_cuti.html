@@ -93,7 +93,7 @@ async function loadEditRequest(){
  const snap=await getDoc(doc(db,"pengajuan_cuti",editRequestId));
  if(!snap.exists())throw Error("PENGAJUAN_TIDAK_DITEMUKAN");
  const data=snap.data(),ownerNik=data.identitas_karyawan?.nik||"",creatorNik=data.penginput_nik||"";
- const allowed=currentRole==="super_admin"?creatorNik===currentNik:(ownerNik===currentNik&&creatorNik===currentNik);
+ const allowed=currentRole==="super_admin"?creatorNik===currentNik:ownerNik===currentNik;
  if(!allowed)throw Error("TIDAK_BERHAK_MENGEDIT_PENGAJUAN");
  if(data.status!=="diajukan")throw Error("PENGAJUAN_SUDAH_DIPERIKSA");
  if(!ownerNik)throw Error("IDENTITAS_PENGAJUAN_TIDAK_VALID");
