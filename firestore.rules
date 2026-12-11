@@ -13,8 +13,46 @@ service cloud.firestore {
   function nikDalamLingkupAbsensi(nik){return aksesAbsensiAktif()&&nik is string&&get(/databases/$(database)/documents/akses_absensi/$(request.auth.uid)).data.lingkup_tipe=="perorangan"&&get(/databases/$(database)/documents/akses_absensi/$(request.auth.uid)).data.lingkup_nik is list&&nik in get(/databases/$(database)/documents/akses_absensi/$(request.auth.uid)).data.lingkup_nik;}
   function absensiBolehBaca(data){return superAdminAktif()||(data.nik is string&&nikDalamLingkupAbsensi(data.nik));}
   function absensiBolehSimpan(data){return aksesAbsensiAktif()&&data.nik is string&&nikDalamLingkupAbsensi(data.nik)&&data.diinput_oleh==get(/databases/$(database)/documents/akses_absensi/$(request.auth.uid)).data.nik&&data.role_penginput==get(/databases/$(database)/documents/akses_absensi/$(request.auth.uid)).data.role_tugas&&data.penugasan_id is string&&data.menu_id is string;}
-  function aksesCutiPetugasAktif(){return sudahLogin()&&exists(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid))&&get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.uid_auth==request.auth.uid&&get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.nik is string&&emailSesuaiNik(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.nik)&&get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.role_tugas in ["super_admin","leader","admin","petugas"]&&get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.aktif==true&&get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.penugasan_id is string&&get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.menu_id is string&&exists(/databases/$(database)/documents/pengguna/$(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.nik))&&get(/databases/$(database)/documents/pengguna/$(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.nik)).data.uid_auth==request.auth.uid&&get(/databases/$(database)/documents/pengguna/$(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.nik)).data.status=="aktif"&&get(/databases/$(database)/documents/pengguna/$(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.nik)).data.role_aktif==get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.role_tugas&&get(/databases/$(database)/documents/pengguna/$(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.nik)).data.roles.hasAny([get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.role_tugas])&&exists(/databases/$(database)/documents/penugasan_karyawan/$(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.penugasan_id))&&get(/databases/$(database)/documents/penugasan_karyawan/$(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.penugasan_id)).data.aktif==true&&get(/databases/$(database)/documents/penugasan_karyawan/$(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.penugasan_id)).data.nik==get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.nik&&get(/databases/$(database)/documents/penugasan_karyawan/$(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.penugasan_id)).data.role_tugas==get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.role_tugas&&get(/databases/$(database)/documents/penugasan_karyawan/$(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.penugasan_id)).data.menu_id==get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.menu_id&&get(/databases/$(database)/documents/penugasan_karyawan/$(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.penugasan_id)).data.halaman_tujuan=="pemeriksaan_cuti.html"&&((get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_tipe=="perorangan"&&get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_nik is list&&get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_nik.size()>0)||(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_tipe=="departemen"&&get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_departemen is string&&get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_departemen.size()>0)||(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_tipe=="shift"&&get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_shift is string&&get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_shift.size()>0));}
-  function pengajuanDalamLingkup(data){return aksesCutiPetugasAktif()&&((get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_tipe=="perorangan"&&data.identitas_karyawan.nik is string&&data.identitas_karyawan.nik in get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_nik)||(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_tipe=="departemen"&&data.identitas_karyawan.departemen==get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_departemen)||(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_tipe=="shift"&&data.identitas_karyawan.shift_kerja==get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_shift));}
+  function aksesCutiPetugasAktif(){
+   let aksesPath=/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid);
+   let akses=get(aksesPath).data;
+   let profilPath=/databases/$(database)/documents/pengguna/$(akses.nik);
+   let profil=get(profilPath).data;
+   let tugasPath=/databases/$(database)/documents/penugasan_karyawan/$(akses.penugasan_id);
+   let tugas=get(tugasPath).data;
+   return sudahLogin()
+    && exists(aksesPath)
+    && akses.uid_auth==request.auth.uid
+    && akses.nik is string
+    && emailSesuaiNik(akses.nik)
+    && akses.role_tugas in ["super_admin","leader","admin","petugas"]
+    && akses.aktif==true
+    && akses.penugasan_id is string
+    && akses.menu_id is string
+    && exists(profilPath)
+    && profil.uid_auth==request.auth.uid
+    && profil.status=="aktif"
+    && profil.role_aktif==akses.role_tugas
+    && profil.roles.hasAny([akses.role_tugas])
+    && exists(tugasPath)
+    && tugas.aktif==true
+    && tugas.nik==akses.nik
+    && tugas.role_tugas==akses.role_tugas
+    && tugas.menu_id==akses.menu_id
+    && tugas.halaman_tujuan=="pemeriksaan_cuti.html"
+    && ((akses.lingkup_tipe=="perorangan"&&akses.lingkup_nik is list&&akses.lingkup_nik.size()>0)
+      ||(akses.lingkup_tipe=="departemen"&&akses.lingkup_departemen is string&&akses.lingkup_departemen.size()>0)
+      ||(akses.lingkup_tipe=="shift"&&akses.lingkup_shift is string&&akses.lingkup_shift.size()>0));
+  }
+  function pengajuanDalamLingkupDenganAkses(data,akses){
+   return (akses.lingkup_tipe=="perorangan"&&data.identitas_karyawan.nik is string&&data.identitas_karyawan.nik in akses.lingkup_nik)
+    ||(akses.lingkup_tipe=="departemen"&&data.identitas_karyawan.departemen==akses.lingkup_departemen)
+    ||(akses.lingkup_tipe=="shift"&&data.identitas_karyawan.shift_kerja==akses.lingkup_shift);
+  }
+  function pengajuanDalamLingkup(data){
+   let akses=get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data;
+   return aksesCutiPetugasAktif()&&pengajuanDalamLingkupDenganAkses(data,akses);
+  }
   function cutiNIKDalamLingkup(nik){return aksesCutiPetugasAktif()&&nik is string&&((get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_tipe=="perorangan"&&get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_nik is list&&nik in get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_nik)||(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_tipe=="departemen"&&exists(/databases/$(database)/documents/data_karyawan/$(nik))&&get(/databases/$(database)/documents/data_karyawan/$(nik)).data.departemen==get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_departemen)||(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_tipe=="shift"&&exists(/databases/$(database)/documents/data_karyawan/$(nik))&&get(/databases/$(database)/documents/data_karyawan/$(nik)).data.shift_kerja==get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_shift));}
   function lingkupPenugasanCutiValid(data){return data.halaman_tujuan!="pemeriksaan_cuti.html"||(data.role_tugas in ["super_admin","leader","admin","petugas"]&&data.lingkup_tipe in ["perorangan","departemen","shift"]&&((data.lingkup_tipe=="perorangan"&&data.lingkup_nik is list&&data.lingkup_nik.size()>0&&data.lingkup_departemen==""&&data.lingkup_shift=="")||(data.lingkup_tipe=="departemen"&&data.lingkup_departemen is string&&data.lingkup_departemen.size()>0&&data.lingkup_nik is list&&data.lingkup_nik.size()==0&&data.lingkup_shift=="")||(data.lingkup_tipe=="shift"&&data.lingkup_shift is string&&data.lingkup_shift.size()>0&&data.lingkup_nik is list&&data.lingkup_nik.size()==0&&data.lingkup_departemen=="")));}
   function aksesPenilaianAktif(){return superAdminAktif()||(penggunaLoginAktif()&&get(/databases/$(database)/documents/pengguna/$(request.auth.token.email.split('@')[0].upper())).data.role_aktif in ["petugas","leader"]&&get(/databases/$(database)/documents/pengguna/$(request.auth.token.email.split('@')[0].upper())).data.roles.hasAny([get(/databases/$(database)/documents/pengguna/$(request.auth.token.email.split('@')[0].upper())).data.role_aktif]));}
@@ -99,7 +137,23 @@ service cloud.firestore {
   }
   match /riwayat_pemeriksaan_cuti/{id}{
    allow get,list: if superAdminAktif()||(sudahLogin()&&resource.data.pemeriksa_nik is string&&emailSesuaiNik(resource.data.pemeriksa_nik));
-   allow create: if sudahLogin()&&request.resource.data.keys().hasAll(["pengajuan_id","status_sebelumnya","status_baru","catatan","pemeriksa_nik","pemeriksa_nama","pemeriksa_role","created_at"])&&request.resource.data.keys().hasOnly(["pengajuan_id","status_sebelumnya","status_baru","catatan","pemeriksa_nik","pemeriksa_nama","pemeriksa_role","created_at"])&&request.resource.data.pengajuan_id is string&&request.resource.data.status_baru in ["diperiksa","perlu_perbaikan","ditolak","disetujui"]&&request.resource.data.catatan is string&&request.resource.data.pemeriksa_nik is string&&request.resource.data.pemeriksa_nama is string&&request.resource.data.pemeriksa_role in ["super_admin","leader","admin","petugas"]&&request.resource.data.created_at==request.time&&getAfter(/databases/$(database)/documents/pengajuan_cuti/$(request.resource.data.pengajuan_id)).data.status==request.resource.data.status_baru&&getAfter(/databases/$(database)/documents/pengajuan_cuti/$(request.resource.data.pengajuan_id)).data.pemeriksa_nik==request.resource.data.pemeriksa_nik&&((superAdminAktif()&&request.resource.data.pemeriksa_nik=="28B03150560"&&request.resource.data.pemeriksa_role=="super_admin")||(aksesCutiPetugasAktif()&&request.resource.data.pemeriksa_nik==get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.nik&&request.resource.data.pemeriksa_role==get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.role_tugas&&get(/databases/$(database)/documents/pengguna/$(request.resource.data.pemeriksa_nik)).data.role_aktif==request.resource.data.pemeriksa_role&&get(/databases/$(database)/documents/pengguna/$(request.resource.data.pemeriksa_nik)).data.roles.hasAny([request.resource.data.pemeriksa_role])&&pengajuanDalamLingkup(getAfter(/databases/$(database)/documents/pengajuan_cuti/$(request.resource.data.pengajuan_id)).data)));
+   allow create: if sudahLogin()
+    && request.resource.data.keys().hasAll(["pengajuan_id","status_sebelumnya","status_baru","catatan","pemeriksa_nik","pemeriksa_nama","pemeriksa_role","created_at"])
+    && request.resource.data.keys().hasOnly(["pengajuan_id","status_sebelumnya","status_baru","catatan","pemeriksa_nik","pemeriksa_nama","pemeriksa_role","created_at"])
+    && request.resource.data.pengajuan_id is string
+    && request.resource.data.status_baru in ["diperiksa","perlu_perbaikan","ditolak","disetujui"]
+    && request.resource.data.catatan is string
+    && request.resource.data.pemeriksa_nik is string
+    && request.resource.data.pemeriksa_nama is string
+    && request.resource.data.pemeriksa_role in ["super_admin","leader","admin","petugas"]
+    && request.resource.data.created_at==request.time
+    && getAfter(/databases/$(database)/documents/pengajuan_cuti/$(request.resource.data.pengajuan_id)).data.status==request.resource.data.status_baru
+    && getAfter(/databases/$(database)/documents/pengajuan_cuti/$(request.resource.data.pengajuan_id)).data.pemeriksa_nik==request.resource.data.pemeriksa_nik
+    && ((superAdminAktif()&&request.resource.data.pemeriksa_nik=="28B03150560"&&request.resource.data.pemeriksa_role=="super_admin")
+      ||(aksesCutiPetugasAktif()
+        && request.resource.data.pemeriksa_nik==get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.nik
+        && request.resource.data.pemeriksa_role==get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.role_tugas
+        && pengajuanDalamLingkup(getAfter(/databases/$(database)/documents/pengajuan_cuti/$(request.resource.data.pengajuan_id)).data)));
    allow update,delete: if false;
   }
   match /realisasi_cuti/{id}{
