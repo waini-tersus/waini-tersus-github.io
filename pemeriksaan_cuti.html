@@ -213,30 +213,39 @@ async function saveExamPrintDetails(options={}){
  const silent=options.silent===true,btn=$("savePrintDetailsBtn"),status=$("savePrintDetailsStatus");
  if(!selected){showMessage("Pilih pengajuan terlebih dahulu sebelum menyimpan data.","error");if(status)status.textContent="Pilih pengajuan terlebih dahulu.";return false}
  if(btn){btn.disabled=true;btn.textContent="MEMERIKSA..."}
- if(status)status.textContent="Memeriksa data tersimpan...";
+ if(status)status.textContent="Memeriksa data terbaru...";
  try{
   const data=collectExamPrintData(),ref=doc(db,"pengajuan_cuti",selected.id);
-  // selected berasal dari dokumen Firestore yang sudah dimuat ke daftar; gunakan sebagai baseline
-  // agar pemeriksaan "tidak ada perubahan" tidak memerlukan read tambahan yang bisa ditolak Rules.
-  const alreadySaved=Object.keys(data).every(key=>sameFormData(selected[key],data[key]));
-  if(alreadySaved){
-   Object.assign(selected,data);
-   if(status)status.textContent="Data sudah tersimpan.";
-   if(!silent)showMessage("Data formulir sudah tersimpan di Firestore. Tidak ada perubahan yang perlu disimpan.","success");
+  let latestData=null,changed=false;
+  // Samakan alur dengan Tandai Diperiksa: baca dokumen terbaru dan tulis dalam satu transaksi.
+  await runTransaction(db,async tx=>{
+   const latest=await tx.get(ref);
+   if(!latest.exists())throw Error("PENGAJUAN_TIDAK_ADA");
+   latestData=latest.data();
+   changed=!Object.keys(data).every(key=>sameFormData(latestData[key],data[key]));
+   if(!changed)return;
+   tx.update(ref,{
+    ...data,
+    data_formulir_diperbarui_oleh:currentNik,
+    data_formulir_diperbarui_pada:serverTimestamp(),
+    updated_at:serverTimestamp()
+   });
+  });
+  if(!changed){
+   Object.assign(selected,latestData,data);
+   if(status)status.textContent="Data sudah ada.";
+   if(!silent)showMessage("Data sudah ada.","success");
    return true;
   }
-  if(btn)btn.textContent="MENYIMPAN...";
-  if(status)status.textContent="Menyimpan perubahan ke Firestore...";
-  await updateDoc(ref,{...data,data_formulir_diperbarui_oleh:currentNik,data_formulir_diperbarui_pada:serverTimestamp(),updated_at:serverTimestamp()});
-  Object.assign(selected,data);
+  Object.assign(selected,latestData,data);
   if(status)status.textContent="Perubahan berhasil disimpan.";
-  if(!silent)showMessage("Perubahan data formulir berhasil disimpan ke Firestore.","success");
+  if(!silent)showMessage("Perubahan berhasil disimpan.","success");
   return true;
  }catch(error){
-  const authEmail=auth.currentUser?.email||"(tidak terdeteksi)",sessionInfo="Akun Firebase: "+authEmail+" | NIK sesi: "+(currentNik||"(kosong)")+" | Peran: "+(currentRole||"(kosong)")+" | NIK pengajuan: "+(selected?.identitas_karyawan?.nik||"(kosong)");
-  const message=error.message==="KEBIJAKAN_PERJALANAN_TIDAK_VALID"?"Tanggal perjalanan tidak valid. Pastikan tanggal mulai dan selesai benar serta durasi maksimal 30 hari.":error.message==="TANGGAL_MASUK_KERJA_TIDAK_VALID"?"Tanggal masuk kerja belum dapat dihitung. Periksa tanggal cuti dan perjalanan.":(error.code==="permission-denied"?"Firestore menolak pemeriksaan atau penyimpanan data formulir. "+sessionInfo:"Data formulir gagal diproses. Kode: "+(error.code||error.message||"error")+". "+sessionInfo);
+  const authEmail=auth.currentUser?.email||"(tidak terdeteksi)",sessionInfo="Akun Firebase: "+authEmail+" | NIK sesi: "+(currentNik||"(kosong)")+" | Peran aktif: "+(currentRole||"(kosong)")+" | NIK pengajuan: "+(selected?.identitas_karyawan?.nik||"(kosong)");
+  const detail=error.code==="permission-denied"?"Firestore menolak transaksi penyimpanan formulir. Pemeriksaan dan penyimpanan sekarang memakai dokumen terbaru dalam satu transaksi. "+sessionInfo:"Data formulir gagal diproses. Kode: "+(error.code||error.message||"error")+". "+sessionInfo;
   if(status)status.textContent=error.code==="permission-denied"?"Gagal: akses Firestore ditolak.":"Gagal memproses data.";
-  showMessage(message,"error");
+  showMessage(detail,"error");
   return false;
  }finally{
   if(btn){btn.disabled=false;btn.textContent="SIMPAN DATA"}
