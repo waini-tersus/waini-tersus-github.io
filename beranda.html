@@ -410,10 +410,20 @@ document.getElementById("switchRoleBtn").addEventListener("click",()=>{location.
  onAuthStateChanged(auth,async user=>{
   const nik=sessionStorage.getItem("wt_nik");
   if(!user||!nik){
-   document.getElementById("accountName").textContent="Sesi belum tersedia";
-   document.getElementById("accountRole").textContent="Silakan masuk kembali";
+   document.getElementById("accountName").textContent="Pemeriksaan sesi belum berhasil";
+   document.getElementById("accountRole").textContent=!user
+    ?"AUTH_USER_NULL — Firebase tidak mendeteksi sesi login."
+    :"SESSION_NIK_MISSING — NIK tidak ditemukan pada sesi halaman.";
+   // Jangan menghapus sesi atau mengalihkan ke Index secara otomatis.
+   // Pertahankan halaman agar penyebab kegagalan dapat diketahui.
    document.body.style.visibility="visible";
-   location.replace("index.html");
+   const diagnostic=document.createElement("div");
+   diagnostic.setAttribute("role","alert");
+   diagnostic.style.cssText="margin:18px 28px;padding:14px;border:1px solid #f0c7ca;border-radius:10px;background:#fff0f1;color:#8f0008;font-size:12px;line-height:1.6";
+   diagnostic.textContent=!user
+    ?"Diagnosis: AUTH_USER_NULL. Firebase belum memulihkan akun login pada Beranda. Sesi tidak dihapus dan halaman tidak dialihkan."
+    :"Diagnosis: SESSION_NIK_MISSING. Identitas NIK tidak tersedia pada sesi Beranda. Sesi tidak dihapus dan halaman tidak dialihkan.";
+   document.querySelector(".content")?.prepend(diagnostic);
    return;
   }
   try{
