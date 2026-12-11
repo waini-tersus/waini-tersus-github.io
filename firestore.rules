@@ -76,7 +76,7 @@ service cloud.firestore {
    let kunci=["jenis_cuti","nama_jenis_cuti","tanggal_mulai","tanggal_selesai","jumlah_hari","alasan","penanggung_jawab_tugas","kota_tujuan","kontak_selama_cuti","updated_at"];
    return sudahLogin()
     &&lama.status=="diajukan"&&baru.status=="diajukan"
-    &&((emailSesuaiNik(lama.identitas_karyawan.nik)&&lama.penginput_nik==lama.identitas_karyawan.nik)
+    &&(emailSesuaiNik(lama.identitas_karyawan.nik)
       ||(superAdminAktif()&&lama.penginput_nik=="28B03150560"))
     &&berubah.hasOnly(kunci)
     &&baru.jenis_cuti in ["lokal","roster","masa_kerja","pp"]
