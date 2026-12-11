@@ -33,70 +33,89 @@ footer{text-align:center;padding:15px;color:#7b8493;font-size:10px}@media(max-wi
 </main><footer>© WAINI-TERSUS · TOGETHER STRONGER</footer>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getAuth,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,doc,getDoc,collection,getDocs,query,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
 const cfg={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrl-O-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-// Tunggu Firebase menyelesaikan pemulihan sesi persisten sebelum memeriksa akun.
-await auth.authStateReady();
 const allowedRoles=["super_admin","leader","admin","petugas","karyawan"];
+const roleNames={super_admin:"Super Admin",leader:"Atasan",admin:"Admin",petugas:"Petugas",karyawan:"Karyawan"};
 const statusNames={diajukan:"Diajukan",diperiksa:"Diperiksa",perlu_perbaikan:"Perlu Perbaikan",disetujui:"Disetujui",ditolak:"Ditolak"};
 const typeNames={lokal:"Cuti Lokal",roster:"Cuti Roster",masa_kerja:"Cuti Masa Kerja",pp:"Cuti PP"};
 let records=[];
+
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function asDate(v){if(!v)return null;if(typeof v.toDate==="function")return v.toDate();if(v instanceof Date)return v;const d=new Date(v);return Number.isNaN(d.getTime())?null:d}
 function dateText(v){const d=asDate(v);return d?new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"long",year:"numeric"}).format(d):"—"}
-function statusKey(v){return String(v||"diajukan").toLowerCase().replace(/\s+/g,"_")}
+function statusKey(v){return String(v||"diajukan").toLowerCase().replace(/\\s+/g,"_")}
+function show(msg,type="info"){$("message").textContent=msg;$("message").className="message show "+type}
 function render(){
  const term=$("search").value.trim().toLocaleLowerCase("id"),filter=$("statusFilter").value;
  const rows=records.filter(r=>{const s=statusKey(r.status),blob=[r.nomor_dokumen,r.nama_jenis_cuti,typeNames[r.jenis_cuti],r.alasan,r.kota_tujuan].join(" ").toLocaleLowerCase("id");return(!filter||s===filter)&&(!term||blob.includes(term))});
  $("list").innerHTML=rows.length?rows.map(r=>{
-  const s=statusKey(r.status),label=statusNames[s]||String(r.status||"Diajukan"),name=typeNames[r.jenis_cuti]||r.nama_jenis_cuti||"Cuti";
-  const dates=dateText(r.tanggal_mulai)+" – "+dateText(r.tanggal_selesai);
-  const id=encodeURIComponent(r.id);
+  const s=statusKey(r.status),label=statusNames[s]||String(r.status||"Diajukan"),name=typeNames[r.jenis_cuti]||r.nama_jenis_cuti||"Cuti",dates=dateText(r.tanggal_mulai)+" – "+dateText(r.tanggal_selesai),id=encodeURIComponent(r.id);
   return '<article class="item"><div class="item-top"><div><div class="item-title">'+esc(name)+'</div><div class="item-number">No. '+esc(r.nomor_dokumen||r.id)+'</div></div><span class="status '+esc(s)+'">'+esc(label)+'</span></div><div class="details"><div class="detail"><span>Tanggal Pengajuan</span><b>'+esc(dateText(r.tanggal_pengajuan))+'</b></div><div class="detail"><span>Periode Cuti</span><b>'+esc(dates)+'</b></div><div class="detail"><span>Jumlah Hari</span><b>'+esc(r.jumlah_hari??"—")+' hari</b></div></div><div class="reason"><b>Alasan:</b> '+esc(r.alasan||"—")+(r.kota_tujuan?'<br><b>Kota tujuan:</b> '+esc(r.kota_tujuan):"")+'</div><div class="item-actions"><a href="cetak_pengajuan_cuti.html?id='+id+'" target="_blank" rel="noopener">LIHAT / CETAK PENGAJUAN ↗</a></div></article>';
  }).join(""):'<div class="empty">'+(records.length?"Tidak ada pengajuan yang sesuai dengan pencarian atau filter.":"Belum ada pengajuan cuti atas NIK Anda.")+'</div>';
 }
-function show(msg,type="info"){$("message").textContent=msg;$("message").className="message show "+type}
+function diagnostic(code,detail){
+ show("Riwayat cuti belum dapat dimuat. Kode: "+code+". "+detail,"error");
+ $("list").innerHTML='<div class="empty">Sistem tidak menghapus sesi dan tidak mengalihkan halaman. Periksa diagnosis di atas atau hubungi administrator.</div>';
+ $("name").textContent="Pemeriksaan akun belum berhasil";
+ document.body.style.visibility="visible";
+}
+
 $("back").addEventListener("click",()=>location.href="beranda.html");
-$("logout").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
+$("logout").addEventListener("click",async()=>{try{await signOut(auth)}catch(e){console.error("Keluar:",e)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
 $("search").addEventListener("input",render);$("statusFilter").addEventListener("change",render);
-onAuthStateChanged(auth,async user=>{
- const nik=sessionStorage.getItem("wt_nik");
- const sessionRole=sessionStorage.getItem("wt_role");
- if(!user){
-  show("Sesi Firebase belum terdeteksi. Silakan kembali ke halaman masuk dan autentikasi ulang.","error");
-  $("list").innerHTML='<div class="empty">Akun belum terautentikasi. Data pribadi tidak dibuka.</div>';
-  document.body.style.visibility="visible";return;
- }
- if(!nik){
-  show("Identitas NIK pada sesi (wt_nik) tidak ditemukan. Silakan masuk kembali melalui halaman Pemilihan Peran.","error");
-  $("list").innerHTML='<div class="empty">NIK sesi tidak tersedia. Data pribadi tidak dibuka.</div>';
-  document.body.style.visibility="visible";return;
- }
+
+async function start(){
  try{
-  const pSnap=await getDoc(doc(db,"pengguna",nik));
-  if(!pSnap.exists())throw Error("PROFIL_TIDAK_ADA");
-  const p=pSnap.data(),roles=Array.isArray(p.roles)?p.roles:[];
-  if(p.uid_auth!==user.uid)throw Error("UID_AKUN_TIDAK_SESUAI_PROFIL");
-  if(p.status!=="aktif")throw Error("AKUN_TIDAK_AKTIF");
+  // Tunggu pemulihan Firebase Auth sebelum membaca identitas sesi.
+  await auth.authStateReady();
+  const user=auth.currentUser;
+  if(!user){diagnostic("AUTH_USER_NULL","Firebase tidak menemukan pengguna yang sedang login. Silakan masuk kembali melalui halaman login.");return}
+  const nik=String(sessionStorage.getItem("wt_nik")||"").trim();
+  if(!nik){diagnostic("SESSION_NIK_MISSING","NIK sesi tidak ditemukan. Masuk kembali melalui Halaman Peran agar NIK dipasang pada sesi.");return}
+
+  // NIK hanya menjadi kunci identitas. Hak akses selalu ditentukan oleh role_aktif.
+  const profileSnap=await getDoc(doc(db,"pengguna",nik));
+  if(!profileSnap.exists()){diagnostic("PROFILE_NOT_FOUND","Dokumen pengguna/"+nik+" tidak ditemukan.");return}
+  const p=profileSnap.data();
+  if(p.uid_auth!==user.uid){diagnostic("PROFILE_UID_MISMATCH","UID login tidak cocok dengan uid_auth pada profil.");return}
+  if(p.status!=="aktif"){diagnostic("ACCOUNT_NOT_ACTIVE","Status akun bukan aktif.");return}
+
+  const assignedRoles=Array.isArray(p.roles)?p.roles:(p.role?[p.role]:[]);
   const activeRole=p.role_aktif;
-  if(!activeRole||!roles.includes(activeRole)||!allowedRoles.includes(activeRole))throw Error("ROLE_AKTIF_TIDAK_VALID");
-  if(sessionRole&&sessionRole!==activeRole)throw Error("ROLE_SESI_BERBEDA_DARI_ROLE_AKTIF");
-  // Firestore role_aktif adalah sumber otoritatif; pulihkan wt_role hanya jika belum ada.
-  if(!sessionRole)sessionStorage.setItem("wt_role",activeRole);
-  $("name").textContent=p.nama||"Pengguna WAINI";$("nik").textContent="NIK "+nik;
-  // Query dibatasi ke NIK sesi. Tidak ada input NIK atau akses lintas karyawan.
+  if(!activeRole||!allowedRoles.includes(activeRole)||!assignedRoles.includes(activeRole)){
+   diagnostic("ACTIVE_ROLE_INVALID","role_aktif tidak tersedia, tidak diizinkan, atau tidak termasuk roles yang ditugaskan.");return;
+  }
+  // Jangan menolak sesi hanya karena wt_role lama berbeda. Firestore role_aktif menang.
+  sessionStorage.setItem("wt_role",activeRole);
+  $("name").textContent=p.nama||"Pengguna WAINI";
+  $("nik").textContent="NIK "+nik;
+  const tag=document.querySelector(".tag");
+  if(tag)tag.textContent="RIWAYAT PRIBADI · "+roleNames[activeRole].toUpperCase();
+
+  // Pembacaan selalu dibatasi ke NIK yang telah diverifikasi pada profil login.
   const snap=await getDocs(query(collection(db,"pengajuan_cuti"),where("identitas_karyawan.nik","==",nik)));
   records=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(asDate(b.tanggal_pengajuan)?.getTime()||0)-(asDate(a.tanggal_pengajuan)?.getTime()||0));
   const count=s=>records.filter(r=>statusKey(r.status)===s).length;
-  $("total").textContent=records.length;$("countDiajukan").textContent=count("diajukan");$("countDiperiksa").textContent=count("diperiksa");$("countDisetujui").textContent=count("disetujui");$("countDitolak").textContent=count("ditolak");
-  render();if(!records.length)show("Belum ada pengajuan cuti yang tercatat atas NIK ini.");document.body.style.visibility="visible";
+  $("total").textContent=records.length;
+  $("countDiajukan").textContent=count("diajukan");
+  $("countDiperiksa").textContent=count("diperiksa");
+  $("countDisetujui").textContent=count("disetujui");
+  $("countDitolak").textContent=count("ditolak");
+  render();
+  if(!records.length)show("Belum ada pengajuan cuti yang tercatat atas NIK ini.");
+  document.body.style.visibility="visible";
  }catch(e){
-  console.error("Riwayat Cuti:",{code:e.code||"",message:e.message||"",sessionRole,nik});
-  const detail=e.code==="permission-denied"?"Firestore menolak pembacaan data. Periksa izin baca profil atau pengajuan pribadi.":(e.message||e.code||"error");
-  show("Riwayat cuti tidak dapat dimuat. Diagnosis: "+detail,"error");
-  $("list").innerHTML='<div class="empty">Data tidak dapat ditampilkan. Silakan muat ulang atau hubungi administrator.</div>';document.body.style.visibility="visible";
+  console.error("Riwayat Cuti gagal dimuat:",{code:e.code||"",message:e.message||String(e)});
+  const code=e.code||"UNEXPECTED_ERROR";
+  const detail=code==="permission-denied"?"Firestore menolak pembacaan profil atau daftar pengajuan pribadi. Periksa Rules baca yang berlaku.":(e.message||String(e));
+  diagnostic(code,detail);
  }
-});
+}
+document.body.style.visibility="visible";
+$("list").innerHTML='<div class="empty">Memulihkan sesi dan memeriksa peran aktif…</div>';
+start();
 </script></body></html>
