@@ -646,7 +646,7 @@ onAuthStateChanged(auth,async user=>{
   const snap=await getDoc(doc(db,"pengguna",nik));
   if(!snap.exists())throw new Error("Profil tidak ditemukan");
   const profile=snap.data(),roles=Array.isArray(profile.roles)?profile.roles:[];
-  if(profile.uid_auth!==user.uid||profile.status!=="aktif"||!roles.includes(role)||role!=="super_admin")throw new Error("Akses khusus Super Admin");
+  if(profile.uid_auth!==user.uid||profile.status!=="aktif"||profile.role_aktif!==role||!roles.includes(role)||role!=="super_admin")throw new Error("Akses khusus Super Admin");
   currentUser=user;currentProfile=profile;
   $("accountName").textContent=profile.nama||"Pengguna WAINI";
   $("accountRole").textContent=roleNames[role]||role;
