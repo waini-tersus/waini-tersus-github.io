@@ -281,7 +281,7 @@ footer,.footer{background:#f1eef5}
         </div>
       </section>
 
-      <section class="menu-group">
+      <section class="menu-group" id="superAdminMenuGroup" hidden>
         <h2 class="group-title">MENU SUPER ADMIN</h2>
         <div class="menu-items super-admin-menu">
           <button class="module admin-entry" type="button" data-menu="karyawan" aria-label="Buka tab Manajemen Karyawan">
@@ -416,15 +416,10 @@ onAuthStateChanged(auth,async user=>{
   document.getElementById("accountRole").textContent=roleNames[role];
   await loadDailyTasks(nik,role);
 
-  // MENU SUPER ADMIN HANYA BOLEH DILIHAT OLEH SUPER ADMIN.
-  // Berlaku untuk Atasan, Admin, Petugas, dan Karyawan.
-  if(role!=="super_admin"){
-    document.querySelectorAll(".menu-group").forEach(group=>{
-      const heading=group.querySelector(".group-title");
-      const namaMenu=heading ? heading.textContent.trim() : "";
-      if(namaMenu==="MENU SUPER ADMIN") group.hidden=true;
-    });
-  }
+  // Menu Super Admin hanya dibuka setelah profil dan role_aktif tervalidasi.
+  // Default HTML hidden memastikan menu tidak tampil pada peran lain.
+  const menuSuperAdmin=document.getElementById("superAdminMenuGroup");
+  if(menuSuperAdmin) menuSuperAdmin.hidden=(role!=="super_admin");
 
   // Monitoring & Evaluasi hanya untuk Leader (Atasan) dan Super Admin.
   document.querySelectorAll(".menu-group").forEach(group=>{
