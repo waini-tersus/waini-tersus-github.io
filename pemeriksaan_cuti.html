@@ -216,20 +216,25 @@ async function saveExamPrintDetails(options={}){
  if(status)status.textContent="Memeriksa data terbaru...";
  try{
   const data=collectExamPrintData(),ref=doc(db,"pengajuan_cuti",selected.id);
-  let latestData=null,changed=false;
-  // Samakan alur dengan Tandai Diperiksa: baca dokumen terbaru dan tulis dalam satu transaksi.
+  let latestData=null,changed=false,tahap="MEMULAI_TRANSAKSI";
+  // Bedakan penolakan baca dokumen dari penolakan update saat commit.
   await runTransaction(db,async tx=>{
+   tahap="MEMBACA_DOKUMEN_TERBARU";
    const latest=await tx.get(ref);
    if(!latest.exists())throw Error("PENGAJUAN_TIDAK_ADA");
    latestData=latest.data();
+   tahap="MEMBANDINGKAN_DATA_FORMULIR";
    changed=!Object.keys(data).every(key=>sameFormData(latestData[key],data[key]));
    if(!changed)return;
+   tahap="MENYIAPKAN_UPDATE_FORMULIR";
    tx.update(ref,{
     ...data,
     data_formulir_diperbarui_oleh:currentNik,
     data_formulir_diperbarui_pada:serverTimestamp(),
     updated_at:serverTimestamp()
    });
+   tahap="MENUNGGU_KOMIT_TRANSAKSI";
+  });
   });
   if(!changed){
    Object.assign(selected,latestData,data);
@@ -243,7 +248,7 @@ async function saveExamPrintDetails(options={}){
   return true;
  }catch(error){
   const authEmail=auth.currentUser?.email||"(tidak terdeteksi)",sessionInfo="Akun Firebase: "+authEmail+" | NIK sesi: "+(currentNik||"(kosong)")+" | Peran aktif: "+(currentRole||"(kosong)")+" | NIK pengajuan: "+(selected?.identitas_karyawan?.nik||"(kosong)");
-  const detail=error.code==="permission-denied"?"Firestore menolak transaksi penyimpanan formulir. Pemeriksaan dan penyimpanan sekarang memakai dokumen terbaru dalam satu transaksi. "+sessionInfo:"Data formulir gagal diproses. Kode: "+(error.code||error.message||"error")+". "+sessionInfo;
+  const detail="Tahap: "+tahap+" | Kode: "+(error.code||error.message||"error")+". "+(error.code==="permission-denied"?"Firestore menolak akses pada tahap tersebut. ":"")+" "+sessionInfo;
   if(status)status.textContent=error.code==="permission-denied"?"Gagal: akses Firestore ditolak.":"Gagal memproses data.";
   showMessage(detail,"error");
   return false;
