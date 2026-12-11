@@ -47,7 +47,7 @@ let records=[];
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function asDate(v){if(!v)return null;if(typeof v.toDate==="function")return v.toDate();if(v instanceof Date)return v;const d=new Date(v);return Number.isNaN(d.getTime())?null:d}
 function dateText(v){const d=asDate(v);return d?new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"long",year:"numeric"}).format(d):"—"}
-function statusKey(v){return String(v||"diajukan").toLowerCase().replace(/\\s+/g,"_")}
+function statusKey(v){return String(v||"diajukan").toLowerCase().replace(/\s+/g,"_")}
 function show(msg,type="info"){$("message").textContent=msg;$("message").className="message show "+type}
 function render(){
  const term=$("search").value.trim().toLocaleLowerCase("id"),filter=$("statusFilter").value;
