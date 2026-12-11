@@ -86,9 +86,23 @@ function render(){
   return '<tr><td><strong>'+esc(r.nomor_dokumen||"Nomor belum tersedia")+'</strong><small>'+esc(r.id)+'</small></td><td><strong>'+esc(r.nama_jenis_cuti||typeNames[r.jenis_cuti]||r.jenis_cuti||"—")+'</strong><div class="detail">'+esc(r.alasan||"")+'</div></td><td>'+esc(dateText(r.tanggal_pengajuan))+'</td><td>'+esc(dateText(r.tanggal_mulai))+' s.d. '+esc(dateText(r.tanggal_selesai))+'</td><td>'+num(r.jumlah_hari)+' hari</td><td><span class="status '+statusClass(status)+'">'+esc(statusNames[status]||status||"Status tidak tersedia")+'</span>'+(note?'<div class="detail">Catatan: '+esc(note)+'</div>':"")+'</td><td><strong>'+realized+' / '+num(r.jumlah_hari)+' hari</strong><small>'+esc(realization)+'</small>'+(actualPeriod?'<small>'+esc(actualPeriod)+'</small>':"")+'</td></tr>';
  }).join(""):'<tr><td colspan="7" class="empty">'+(applications.length?"Tidak ada riwayat yang cocok dengan pencarian atau filter.":"Belum ada pengajuan cuti atas NIK Anda.")+'</td></tr>';
 }
+async function loadHistory(nik){
+  const snap=await getDocs(query(collection(db,"pengajuan_cuti"),where("identitas_karyawan.nik","==",nik)));
+  applications=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>dateValue(b.created_at||b.tanggal_pengajuan)-dateValue(a.created_at||a.tanggal_pengajuan));
+  const approved=applications.filter(r=>r.status==="disetujui").length;
+  const pending=applications.filter(r=>["diajukan","diperiksa","perlu_perbaikan"].includes(r.status)).length;
+  const realized=applications.reduce((sum,r)=>sum+num(r.jumlah_hari_terealisasi),0);
+  $("total").textContent=applications.length;
+  $("approved").textContent=approved;
+  $("pending").textContent=pending;
+  $("realized").textContent=realized;
+  render();
+  if(!applications.length)show("Belum ada pengajuan cuti yang tercatat untuk akun ini.");
+}
 $("back").addEventListener("click",()=>location.href="beranda.html");
 $("logout").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
-$("search").addEventListener("input",render);$("statusFilter").addEventListener("change",render);
+$("search").addEventListener("input",render);
+$("statusFilter").addEventListener("change",render);
 onAuthStateChanged(auth,async user=>{
  const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");
  if(!user||!nik||!role){location.replace("index.html");return}
@@ -97,15 +111,9 @@ onAuthStateChanged(auth,async user=>{
   if(!profileSnap.exists())throw new Error("Profil tidak ditemukan");
   const p=profileSnap.data(),roles=Array.isArray(p.roles)?p.roles:(p.role?[p.role]:[]);
   if(p.uid_auth!==user.uid||p.status!=="aktif"||p.role_aktif!==role||!roles.includes(role))throw new Error("Sesi atau hak akses tidak valid");
-  $("name").textContent=p.nama||"Pengguna WAINI";$("nik").textContent="NIK "+nik;
-  const snap=await getDocs(query(collection(db,"pengajuan_cuti"),where("identitas_karyawan.nik","==",nik)));
-  applications=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>dateValue(b.created_at||b.tanggal_pengajuan)-dateValue(a.created_at||a.tanggal_pengajuan));
-  const approved=applications.filter(r=>r.status==="disetujui").length;
-  const pending=applications.filter(r=>["diajukan","diperiksa","perlu_perbaikan"].includes(r.status)).length;
-  const realized=applications.reduce((sum,r)=>sum+num(r.jumlah_hari_terealisasi),0);
-  $("total").textContent=applications.length;$("approved").textContent=approved;$("pending").textContent=pending;$("realized").textContent=realized;
-  render();
-  if(!applications.length)show("Belum ada pengajuan cuti yang tercatat untuk akun ini.");
+  $("name").textContent=p.nama||"Pengguna WAINI";
+  $("nik").textContent="NIK "+nik;
+  await loadHistory(nik);
   document.body.style.visibility="visible";
  }catch(e){
   show("Riwayat cuti tidak dapat dimuat. "+(e.code||e.message||"Periksa akses data."),"error");
