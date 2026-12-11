@@ -261,7 +261,6 @@ footer,.footer{background:#f1eef5}
           <a class="module" href="pengajuan_cuti.html" aria-label="Buka Pengajuan Cuti"><div class="module-icon"><svg viewBox="0 0 48 48"><rect x="8" y="9" width="32" height="32" rx="4"/><path d="M16 5v9M32 5v9M8 19h32M16 27h16M16 34h10"/></svg></div><b>Pengajuan Cuti</b></a>
           <div class="module"><div class="module-icon"><svg viewBox="0 0 48 48"><path d="M12 7h24a3 3 0 0 1 3 3v29H9V10a3 3 0 0 1 3-3Z"/><path d="M17 17h14M17 24h14M17 31h9"/></svg></div><b>Pengajuan Izin</b></div>
           <a class="module" href="under_construction.html" aria-label="Buka Perjalanan Dinas"><div class="module-icon"><svg viewBox="0 0 48 48"><path d="M6 13h36v25H6zM6 19l18 12 18-12M17 13V8h14v5"/></svg></div><b>Perjalanan Dinas</b></a>
-          <a class="module" href="./riwayat_cuti.html?v=20261212-3" aria-label="Buka Riwayat Cuti"><div class="module-icon"><svg viewBox="0 0 48 48"><rect x="7" y="8" width="34" height="33" rx="4"/><path d="M15 5v8M33 5v8M7 18h34M15 25h18M15 32h13"/></svg></div><b>Riwayat Cuti</b><small>Lihat status dan catatan pengajuan cuti pribadi</small></a>
           <a class="module" href="saldo_cuti.html" aria-label="Buka Saldo Cuti"><div class="module-icon"><svg viewBox="0 0 48 48"><rect x="7" y="9" width="34" height="32" rx="4"/><path d="M7 19h34M15 27h8M15 34h18"/><circle cx="34" cy="29" r="4"/></svg></div><b>Saldo Cuti</b><small>Lihat sisa saldo cuti pribadi</small></a>
           <a class="module" href="riwayat_absen_pribadi.html" aria-label="Buka Riwayat Absen Pribadi"><div class="module-icon"><svg viewBox="0 0 48 48"><rect x="7" y="9" width="34" height="32" rx="4"/><path d="M16 5v9M32 5v9M7 19h34M15 27h5M25 27h8M15 34h5"/></svg></div><b>Riwayat Absen Pribadi</b><small>Lihat catatan kehadiran pribadi</small></a>
         </div>
@@ -405,68 +404,52 @@ function loadDailyTasks(nik,role){
 document.getElementById("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
 // Kembali ke pemilihan peran tanpa mengakhiri sesi Firebase atau menghapus NIK.
 document.getElementById("switchRoleBtn").addEventListener("click",()=>{location.href="pilihan_masuk.html"});
-// Tunggu Firebase memulihkan sesi persisten sebelum memeriksa akun.
- await auth.authStateReady();
- onAuthStateChanged(auth,async user=>{
-  const nik=sessionStorage.getItem("wt_nik");
-  if(!user||!nik){
-   document.getElementById("accountName").textContent="Pemeriksaan sesi belum berhasil";
-   document.getElementById("accountRole").textContent=!user
-    ?"AUTH_USER_NULL — Firebase tidak mendeteksi sesi login."
-    :"SESSION_NIK_MISSING — NIK tidak ditemukan pada sesi halaman.";
-   // Jangan menghapus sesi atau mengalihkan ke Index secara otomatis.
-   // Pertahankan halaman agar penyebab kegagalan dapat diketahui.
-   document.body.style.visibility="visible";
-   const diagnostic=document.createElement("div");
-   diagnostic.setAttribute("role","alert");
-   diagnostic.style.cssText="margin:18px 28px;padding:14px;border:1px solid #f0c7ca;border-radius:10px;background:#fff0f1;color:#8f0008;font-size:12px;line-height:1.6";
-   diagnostic.textContent=!user
-    ?"Diagnosis: AUTH_USER_NULL. Firebase belum memulihkan akun login pada Beranda. Sesi tidak dihapus dan halaman tidak dialihkan."
-    :"Diagnosis: SESSION_NIK_MISSING. Identitas NIK tidak tersedia pada sesi Beranda. Sesi tidak dihapus dan halaman tidak dialihkan.";
-   document.querySelector(".content")?.prepend(diagnostic);
-   return;
-  }
-  try{
-   const snap=await getDoc(doc(db,"pengguna",nik));
-   if(!snap.exists())throw new Error("PROFIL_TIDAK_DITEMUKAN");
-   const p=snap.data();
-   const assignedRoles=Array.isArray(p.roles)?p.roles:(p.role?[p.role]:[]);
-   if(p.uid_auth!==user.uid)throw new Error("UID_AKUN_TIDAK_SESUAI_PROFIL");
-   if(p.status!=="aktif")throw new Error("AKUN_TIDAK_AKTIF");
-   // role_aktif Firestore adalah satu-satunya sumber hak akses aktif.
-   const role=p.role_aktif;
-   if(!role||!assignedRoles.includes(role)||!roleNames[role])throw new Error("ROLE_AKTIF_TIDAK_VALID");
-   // Pulihkan nilai sesi dari peran aktif yang sudah divalidasi.
-   sessionStorage.setItem("wt_role",role);
-   document.getElementById("accountName").textContent=p.nama||"Pengguna WAINI";
-   document.getElementById("accountRole").textContent=roleNames[role];
-   await loadDailyTasks(nik,role);
-   const menuSuperAdmin=document.getElementById("superAdminMenuGroup");
-   if(menuSuperAdmin)menuSuperAdmin.hidden=(role!=="super_admin");
-   document.querySelectorAll(".menu-group").forEach(group=>{
+onAuthStateChanged(auth,async user=>{
+ const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");
+ if(!user||!nik||!role){if(user)await signOut(auth).catch(()=>{});sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html");return}
+ try{
+  const snap=await getDoc(doc(db,"pengguna",nik));
+  if(!snap.exists()){throw new Error("Profil tidak ditemukan")}
+  const p=snap.data(),allowed=Array.isArray(p.roles)?p.roles:(p.role?[p.role]:[]);
+  if(p.uid_auth!==user.uid||p.status!=="aktif"||p.role_aktif!==role||!allowed.includes(role)||!roleNames[role])throw new Error("Sesi atau hak akses tidak valid");
+  document.getElementById("accountName").textContent=p.nama||"Pengguna WAINI";
+  document.getElementById("accountRole").textContent=roleNames[role];
+  await loadDailyTasks(nik,role);
+
+  // Menu Super Admin hanya dibuka setelah profil dan role_aktif tervalidasi.
+  // Default HTML hidden memastikan menu tidak tampil pada peran lain.
+  const menuSuperAdmin=document.getElementById("superAdminMenuGroup");
+  if(menuSuperAdmin) menuSuperAdmin.hidden=(role!=="super_admin");
+
+  // Monitoring & Evaluasi hanya untuk Leader (Atasan) dan Super Admin.
+  document.querySelectorAll(".menu-group").forEach(group=>{
     const heading=group.querySelector(".group-title");
-    if(heading&&heading.textContent.trim()==="Monitoring & Evaluasi")group.hidden=!["leader","super_admin"].includes(role);
-   });
-   if(role==="karyawan"){
+    if(heading&&heading.textContent.trim()==="Monitoring & Evaluasi"){
+      group.hidden=!["leader","super_admin"].includes(role);
+    }
+  });
+
+  // PEMBATASAN TAMPILAN DASHBOARD BERDASARKAN PERAN AKTIF
+  if(role==="karyawan"){
     document.querySelectorAll(".menu-group").forEach(group=>{
-     const heading=group.querySelector(".group-title");
-     const namaMenu=heading?heading.textContent.trim().toUpperCase():"";
-     const isDataUmumKaryawan=namaMenu==="DATA UMUM KARYAWAN";
-     const berisiPanduan=!!group.querySelector('a[href="panduan_bantuan.html"]');
-     group.hidden=!isDataUmumKaryawan&&!berisiPanduan;
+      const heading=group.querySelector(".group-title");
+      const namaMenu=heading ? heading.textContent.trim().toUpperCase() : "";
+      const isDataUmumKaryawan=namaMenu==="DATA UMUM KARYAWAN";
+      const berisiPanduan=!!group.querySelector('a[href="panduan_bantuan.html"]');
+      // Karyawan dapat melihat dan menggunakan menu Data Umum Karyawan.
+      // Grup lain tetap disembunyikan, kecuali Panduan & Bantuan.
+      group.hidden = !isDataUmumKaryawan && !berisiPanduan;
     });
+
+    // Karyawan hanya melihat panel Informasi & Pengumuman,
+    // bukan panel Informasi Sistem.
     const panelSistem=document.querySelector(".lower .panel:nth-child(2)");
-    if(panelSistem)panelSistem.hidden=true;
-   }
-   document.body.style.visibility="visible";
-  }catch(error){
-   console.error("Validasi sesi Beranda gagal:",error);
-   document.getElementById("accountName").textContent="Sesi perlu diperiksa";
-   document.getElementById("accountRole").textContent=error.message||"Gagal memvalidasi akun";
-   document.body.style.visibility="visible";
-   // Jangan mengakhiri sesi atau menghapus NIK/role saat terjadi kegagalan baca.
+    if(panelSistem) panelSistem.hidden=true;
   }
- });
+
+  document.body.style.visibility="visible";
+ }catch(error){await signOut(auth).catch(()=>{});sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}
+});
 </script>
 <script>
   function updateClock(){
