@@ -103,7 +103,7 @@ $("back").addEventListener("click",()=>location.href="beranda.html");
 $("logout").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
 $("search").addEventListener("input",render);
 $("statusFilter").addEventListener("change",render);
-auth.authStateReady().then(()=>onAuthStateChanged(auth,async user=>{
+onAuthStateChanged(auth,async user=>{
  const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");
  if(!user||!nik||!role){
   show("Sesi login atau identitas NIK tidak tersedia pada halaman ini. Halaman tetap dibuka; silakan kembali ke Beranda lalu buka Riwayat Cuti lagi.","error");
