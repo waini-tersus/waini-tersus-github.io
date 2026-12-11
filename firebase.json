@@ -1,15 +1,5 @@
 {
-  "firestore": {
-    "rules": "firestore.rules"
-  },
-  "hosting": {
-    "public": ".",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ],
-    "cleanUrls": false,
-    "trailingSlash": false
-  }
+  "firestore":{"rules":"firestore.rules"},
+  "hosting":{"public":".","ignore":["firebase.json","**/.*","**/node_modules/**"],"cleanUrls":false,"trailingSlash":false},
+  "emulators":{"firestore":{"port":8080},"ui":{"enabled":false}}
 }
