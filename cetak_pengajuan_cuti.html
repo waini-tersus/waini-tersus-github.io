@@ -66,7 +66,7 @@ function balanceLeft(x){const n=Number(x.saldo_sisa??x.sisa_saldo??x.saldo_tersi
 function setBusy(msg){document.title=msg+" | Formulir Cuti"}
 async function validateCutAccess(nik,role,user,accountProfile){
  if(!user?.uid||!nik||!role)throw Error("SESI_WAINI_TIDAK_LENGKAP");
- if(!accountProfile||accountProfile.uid_auth!==user.uid||accountProfile.status!=="aktif"||!Array.isArray(accountProfile.roles)||!accountProfile.roles.includes(role))throw Error("PROFIL_ATAU_PERAN_TIDAK_AKTIF");
+ if(!accountProfile||accountProfile.uid_auth!==user.uid||accountProfile.status!=="aktif"||accountProfile.role_aktif!==role||!Array.isArray(accountProfile.roles)||!accountProfile.roles.includes(role))throw Error("PROFIL_ATAU_PERAN_TIDAK_AKTIF");
  if(role==="super_admin")return{all:true};
  if(!["leader","admin","petugas"].includes(role))throw Error("PERAN_TIDAK_DIIJINKAN");
  const accessSnap=await getDoc(doc(db,"akses_pemeriksaan_cuti",user.uid));
