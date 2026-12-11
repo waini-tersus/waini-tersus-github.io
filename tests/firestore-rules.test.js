@@ -34,7 +34,7 @@ async function seed() {
   });
 }
 
-async function decision(db, withHistory, withForm = false) {
+async function decision(db, withHistory, withForm = true) {
   const r = refs(db);
   await runTransaction(db, async tx => {
     const latest = await tx.get(r.request);
@@ -45,7 +45,7 @@ async function decision(db, withHistory, withForm = false) {
       tanggal_mulai_perjalanan:null,
       tanggal_selesai_perjalanan:null,
       tanggal_mulai_bekerja:null,
-      persetujuan:{},
+      persetujuan:{karyawan:{nama:"",tanggal:null},atasan_langsung:{nama:"",tanggal:null},pimpinan_divisi:{nama:"",tanggal:null},hr:{nama:"",tanggal:null},atasan_pimpinan_divisi:{nama:"",tanggal:null},pimpinan_perusahaan:{nama:"",tanggal:null}},
       data_formulir_diperbarui_oleh:NIK,
       data_formulir_diperbarui_pada:serverTimestamp()
     });
@@ -62,7 +62,7 @@ after(async () => { if (env) await env.cleanup(); });
 
 test("DIAG-A: Petugas boleh update pengajuan dalam lingkup", async () => {
   const db = env.authenticatedContext(UID,{email:EMAIL}).firestore();
-  await assertSucceeds(decision(db,false));
+  await assertSucceeds(decision(db,false,true));
 });
 test("DIAG-B: transaksi status + formulir lengkap + riwayat Petugas atomik diizinkan", async () => {
   const db = env.authenticatedContext(UID,{email:EMAIL}).firestore();
@@ -78,5 +78,5 @@ test("DIAG-B: transaksi status + formulir lengkap + riwayat Petugas atomik diizi
 test("pengajuan di luar departemen tetap ditolak", async () => {
   await env.withSecurityRulesDisabled(ctx => ctx.firestore().doc("pengajuan_cuti/"+REQUEST_ID).update({"identitas_karyawan.departemen":"Departemen Lain"}));
   const db = env.authenticatedContext(UID,{email:EMAIL}).firestore();
-  await assertFails(decision(db,true));
+  await assertFails(decision(db,true,true));
 });
