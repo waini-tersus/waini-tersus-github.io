@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c9000b">
+<title>Riwayat Cuti | WAINI-TERSUS</title>
+<style>
+:root{--red:#c9000b;--navy:#101b36;--ink:#20263a;--muted:#687386;--line:#ebe8ef;--bg:#f8f6fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Segoe UI",sans-serif;visibility:hidden}
+.top{background:var(--red);color:#fff;padding:13px clamp(14px,4vw,40px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}.mark{width:38px;height:38px;border:1px solid #ffffff80;border-radius:12px;display:grid;place-items:center;font-weight:900}.brand b{font-size:13px}.brand small{display:block;font-size:10px;color:#ffe5e7;margin-top:3px}
+.actions{display:flex;gap:8px}.btn{border:1px solid #ffffff90;background:#fff;color:#a90009;border-radius:20px;padding:9px 13px;font-size:10px;font-weight:850;cursor:pointer}
+main{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,32px)}.eyebrow{color:var(--red);font-size:10px;font-weight:900;letter-spacing:1.1px;text-transform:uppercase}
+h1{font-size:clamp(25px,4vw,36px);color:var(--navy);margin:6px 0}.intro{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 20px}
+.profile{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin-bottom:16px}
+.profile strong{font-size:13px;color:var(--navy)}.profile small{display:block;font-size:10px;color:var(--muted);margin-top:4px}.badge{background:#fff0f1;color:var(--red);border-radius:99px;padding:7px 10px;font-size:9px;font-weight:900;white-space:nowrap}
+.totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}.total{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.total span{display:block;color:var(--muted);font-size:10px;font-weight:750}.total b{display:block;color:var(--navy);font-size:25px;margin-top:7px}.total small{font-size:9px;color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden}.panelhead{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.panelhead b{font-size:13px;color:var(--navy)}.panelhead small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+.toolbar{display:flex;gap:8px;padding:13px 15px;border-bottom:1px solid var(--line)}.toolbar input,.toolbar select{min-width:0;border:1px solid #dfe3e9;border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);font:inherit;font-size:11px}.toolbar input{flex:1}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{padding:12px 13px;border-bottom:1px solid #f0edf2;text-align:left;font-size:11px;vertical-align:top}
+th{background:#fff5f6;color:#8e2832;font-size:9px;letter-spacing:.4px;text-transform:uppercase}td strong{color:var(--navy)}td small{display:block;color:var(--muted);font-size:9px;margin-top:4px;line-height:1.45}
+.status{display:inline-block;padding:5px 8px;border-radius:99px;background:#eef2f7;color:#526078;font-size:9px;font-weight:850;white-space:nowrap}
+.status.ok{background:#eaf8f0;color:#16734d}.status.bad{background:#fff0f0;color:#a3212a}.status.warn{background:#fff7e8;color:#8b5b12}.status.info{background:#eef5ff;color:#315582}
+.empty{padding:24px;text-align:center;color:var(--muted);font-size:11px;line-height:1.6}.message{display:none;margin:14px 0;padding:12px;border-radius:10px;font-size:11px;line-height:1.5}
+.message.show{display:block}.message.error{background:#fff0f0;color:#99131c}.message.info{background:#eef5ff;color:#315582}
+.detail{margin-top:5px;color:var(--muted);font-size:9px;line-height:1.5;max-width:260px;white-space:normal}
+.foot{text-align:center;padding:16px;color:#788193;font-size:10px;background:#f1eef5}.foot b{color:var(--red);font-style:italic}
+@media(max-width:680px){.top{padding:10px 12px}.mark{width:33px;height:33px}.brand b{font-size:11px}.brand small{font-size:9px}.btn{padding:8px 9px;font-size:9px}main{padding:16px 12px}.totals{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.total{padding:13px}.total b{font-size:23px}.profile{padding:13px}.profile strong{font-size:11px}.badge{font-size:8px}.toolbar{flex-direction:column}.toolbar input,.toolbar select{width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><div class="mark">WT</div><div><b>WAINI-TERSUS</b><small>Terminal Khusus · Informasi Cuti</small></div></div>
+ <div class="actions"><button class="btn" id="back" type="button">← DASHBOARD</button><button class="btn" id="logout" type="button">KELUAR</button></div>
+</header>
+<main>
+ <div class="eyebrow">Data Umum / Riwayat Cuti</div>
+ <h1>Riwayat Cuti Saya</h1>
+ <p class="intro">Lihat pengajuan cuti, hasil pemeriksaan, dan realisasi hari cuti yang tercatat atas NIK akun Anda. Halaman ini hanya menampilkan data pribadi.</p>
+ <div class="profile"><div><strong id="name">Memeriksa akun...</strong><small id="nik">NIK —</small></div><span class="badge">RIWAYAT PRIBADI</span></div>
+ <div class="totals">
+  <div class="total"><span>Total Pengajuan</span><b id="total">—</b><small>Seluruh pengajuan tercatat</small></div>
+  <div class="total"><span>Disetujui</span><b id="approved">—</b><small>Pengajuan berstatus disetujui</small></div>
+  <div class="total"><span>Menunggu / Diproses</span><b id="pending">—</b><small>Diajukan atau diperiksa</small></div>
+  <div class="total"><span>Hari Direalisasikan</span><b id="realized">—</b><small>Akumulasi realisasi tercatat</small></div>
+ </div>
+ <div id="message" class="message" role="status" aria-live="polite"></div>
+ <section class="panel">
+  <div class="panelhead"><div><b>Daftar Riwayat Pengajuan</b><small>Urut dari pengajuan terbaru. Gunakan pencarian atau filter status.</small></div></div>
+  <div class="toolbar"><input id="search" type="search" placeholder="Cari nomor dokumen atau jenis cuti..." aria-label="Cari riwayat cuti"><select id="statusFilter" aria-label="Filter status"><option value="">Semua status</option><option value="diajukan">Diajukan</option><option value="diperiksa">Diperiksa</option><option value="perlu_perbaikan">Perlu Perbaikan</option><option value="ditolak">Ditolak</option><option value="disetujui">Disetujui</option></select></div>
+  <div class="tablewrap"><table><thead><tr><th>Nomor Dokumen</th><th>Jenis Cuti</th><th>Tanggal Pengajuan</th><th>Periode Cuti</th><th>Hari Diajukan</th><th>Status</th><th>Realisasi</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Memuat riwayat cuti...</td></tr></tbody></table></div>
+ </section>
+</main>
+<footer class="foot">© WAINI-TERSUS · <b>TOGETHER STRONGER</b></footer>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,getDoc,collection,getDocs,query,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let applications=[];
+const typeNames={lokal:"Cuti Lokal",roster:"Cuti Roster",masa_kerja:"Cuti Masa Kerja",pp:"Cuti PP"};
+const statusNames={diajukan:"Diajukan",diperiksa:"Diperiksa",perlu_perbaikan:"Perlu Perbaikan",ditolak:"Ditolak",disetujui:"Disetujui"};
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function num(v){const n=Number(v);return Number.isFinite(n)?n:0}
+function date(v){if(!v)return null;if(typeof v.toDate==="function")v=v.toDate();if(v instanceof Date)return v;const s=String(v),m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3],12);const d=s.match(/^(\d{2})-(\d{2})-(\d{4})$/);return d?new Date(+d[3],+d[2]-1,+d[1],12):null}
+function dateText(v){const d=date(v);return d?String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear():"—"}
+function dateValue(v){const d=date(v);return d?d.getTime():0}
+function statusClass(s){return s==="disetujui"?"ok":s==="ditolak"?"bad":["diajukan","perlu_perbaikan"].includes(s)?"warn":"info"}
+function show(msg,type="info"){$("message").textContent=msg;$("message").className="message show "+type}
+function render(){
+ const term=$("search").value.trim().toLocaleLowerCase("id"),filter=$("statusFilter").value;
+ const rows=applications.filter(r=>{
+  const hay=[r.nomor_dokumen,r.nama_jenis_cuti,typeNames[r.jenis_cuti],r.jenis_cuti,r.alasan].join(" ").toLocaleLowerCase("id");
+  return (!term||hay.includes(term))&&(!filter||r.status===filter);
+ });
+ $("rows").innerHTML=rows.length?rows.map(r=>{
+  const status=r.status||"";
+  const realized=num(r.jumlah_hari_terealisasi);
+  const realization=r.status_realisasi?String(r.status_realisasi).replace("_"," ").toUpperCase():"Belum direalisasikan";
+  const actualPeriod=r.tanggal_mulai_aktual||r.tanggal_selesai_aktual?dateText(r.tanggal_mulai_aktual)+" s.d. "+dateText(r.tanggal_selesai_aktual):"";
+  const note=r.catatan_pemeriksaan||"";
+  return '<tr><td><strong>'+esc(r.nomor_dokumen||"Nomor belum tersedia")+'</strong><small>'+esc(r.id)+'</small></td><td><strong>'+esc(r.nama_jenis_cuti||typeNames[r.jenis_cuti]||r.jenis_cuti||"—")+'</strong><div class="detail">'+esc(r.alasan||"")+'</div></td><td>'+esc(dateText(r.tanggal_pengajuan))+'</td><td>'+esc(dateText(r.tanggal_mulai))+' s.d. '+esc(dateText(r.tanggal_selesai))+'</td><td>'+num(r.jumlah_hari)+' hari</td><td><span class="status '+statusClass(status)+'">'+esc(statusNames[status]||status||"Status tidak tersedia")+'</span>'+(note?'<div class="detail">Catatan: '+esc(note)+'</div>':"")+'</td><td><strong>'+realized+' / '+num(r.jumlah_hari)+' hari</strong><small>'+esc(realization)+'</small>'+(actualPeriod?'<small>'+esc(actualPeriod)+'</small>':"")+'</td></tr>';
+ }).join(""):'<tr><td colspan="7" class="empty">'+(applications.length?"Tidak ada riwayat yang cocok dengan pencarian atau filter.":"Belum ada pengajuan cuti atas NIK Anda.")+'</td></tr>';
+}
+$("back").addEventListener("click",()=>location.href="beranda.html");
+$("logout").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
+$("search").addEventListener("input",render);$("statusFilter").addEventListener("change",render);
+onAuthStateChanged(auth,async user=>{
+ const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");
+ if(!user||!nik||!role){location.replace("index.html");return}
+ try{
+  const profileSnap=await getDoc(doc(db,"pengguna",nik));
+  if(!profileSnap.exists())throw new Error("Profil tidak ditemukan");
+  const p=profileSnap.data(),roles=Array.isArray(p.roles)?p.roles:(p.role?[p.role]:[]);
+  if(p.uid_auth!==user.uid||p.status!=="aktif"||p.role_aktif!==role||!roles.includes(role))throw new Error("Sesi atau hak akses tidak valid");
+  $("name").textContent=p.nama||"Pengguna WAINI";$("nik").textContent="NIK "+nik;
+  const snap=await getDocs(query(collection(db,"pengajuan_cuti"),where("identitas_karyawan.nik","==",nik)));
+  applications=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>dateValue(b.created_at||b.tanggal_pengajuan)-dateValue(a.created_at||a.tanggal_pengajuan));
+  const approved=applications.filter(r=>r.status==="disetujui").length;
+  const pending=applications.filter(r=>["diajukan","diperiksa","perlu_perbaikan"].includes(r.status)).length;
+  const realized=applications.reduce((sum,r)=>sum+num(r.jumlah_hari_terealisasi),0);
+  $("total").textContent=applications.length;$("approved").textContent=approved;$("pending").textContent=pending;$("realized").textContent=realized;
+  render();
+  if(!applications.length)show("Belum ada pengajuan cuti yang tercatat untuk akun ini.");
+  document.body.style.visibility="visible";
+ }catch(e){
+  show("Riwayat cuti tidak dapat dimuat. "+(e.code||e.message||"Periksa akses data."),"error");
+  $("rows").innerHTML='<tr><td colspan="7" class="empty">Data belum dapat ditampilkan. Silakan hubungi administrator jika masalah berlanjut.</td></tr>';
+  document.body.style.visibility="visible";
+ }
+});
+</script>
+</body>
+</html>
