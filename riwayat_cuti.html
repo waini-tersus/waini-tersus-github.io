@@ -115,6 +115,13 @@ async function start(user){
  }
 }
 document.body.style.visibility="visible";
-$("list").innerHTML='<div class="empty">Memulihkan sesi dan memeriksa peran aktif…</div>';
-onAuthStateChanged(auth,user=>{start(user)});
+$("list").innerHTML='<div class="empty">Memulihkan sesi Firebase sebelum memeriksa peran aktif…</div>';
+// Samakan urutan pemulihan sesi dengan Beranda dan Halaman Peran.
+try{
+ await auth.authStateReady();
+ onAuthStateChanged(auth,user=>{start(user)});
+}catch(error){
+ console.error("Firebase Auth belum siap:",{code:error.code||"",message:error.message||String(error)});
+ diagnostic(error.code||"AUTH_STATE_NOT_READY",error.message||"Firebase gagal memulihkan status autentikasi.");
+}
 </script></body></html>
