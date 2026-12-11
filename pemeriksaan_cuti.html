@@ -214,9 +214,10 @@ async function saveExamPrintDetails(options={}){
  if(!selected){showMessage("Pilih pengajuan terlebih dahulu sebelum menyimpan data.","error");if(status)status.textContent="Pilih pengajuan terlebih dahulu.";return false}
  if(btn){btn.disabled=true;btn.textContent="MEMERIKSA..."}
  if(status)status.textContent="Memeriksa data terbaru...";
+ let tahap="MEMULAI_TRANSAKSI";
  try{
   const data=collectExamPrintData(),ref=doc(db,"pengajuan_cuti",selected.id);
-  let latestData=null,changed=false,tahap="MEMULAI_TRANSAKSI";
+  let latestData=null,changed=false;
   // Bedakan penolakan baca dokumen dari penolakan update saat commit.
   await runTransaction(db,async tx=>{
    tahap="MEMBACA_DOKUMEN_TERBARU";
