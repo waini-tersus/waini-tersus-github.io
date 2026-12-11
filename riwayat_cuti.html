@@ -33,7 +33,7 @@ footer{text-align:center;padding:15px;color:#7b8493;font-size:10px}@media(max-wi
 </main><footer>© WAINI-TERSUS · TOGETHER STRONGER</footer>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,signOut,setPersistence,browserLocalPersistence}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,doc,getDoc,collection,getDocs,query,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const cfg={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrl-O-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
@@ -68,12 +68,10 @@ $("back").addEventListener("click",()=>location.href="beranda.html");
 $("logout").addEventListener("click",async()=>{try{await signOut(auth)}catch(e){console.error("Keluar:",e)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
 $("search").addEventListener("input",render);$("statusFilter").addEventListener("change",render);
 
-async function start(){
+async function start(user){
  try{
-  // Tunggu pemulihan Firebase Auth sebelum membaca identitas sesi.
-  await setPersistence(auth,browserLocalPersistence);
-  await auth.authStateReady();
-  const user=auth.currentUser;
+  // Gunakan callback onAuthStateChanged seperti halaman pribadi lain yang sudah berjalan.
+  // Callback ini menerima hasil pemulihan sesi Firebase, bukan membaca currentUser terlalu dini.
   if(!user){diagnostic("AUTH_USER_NULL","Firebase tidak menemukan pengguna yang sedang login. Silakan masuk kembali melalui halaman login.");return}
   const nik=String(sessionStorage.getItem("wt_nik")||"").trim();
   if(!nik){diagnostic("SESSION_NIK_MISSING","NIK sesi tidak ditemukan. Masuk kembali melalui Halaman Peran agar NIK dipasang pada sesi.");return}
@@ -118,5 +116,5 @@ async function start(){
 }
 document.body.style.visibility="visible";
 $("list").innerHTML='<div class="empty">Memulihkan sesi dan memeriksa peran aktif…</div>';
-start();
+onAuthStateChanged(auth,user=>{start(user)});
 </script></body></html>
