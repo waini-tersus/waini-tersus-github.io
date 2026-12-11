@@ -105,7 +105,12 @@ $("search").addEventListener("input",render);
 $("statusFilter").addEventListener("change",render);
 auth.authStateReady().then(()=>onAuthStateChanged(auth,async user=>{
  const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");
- if(!user||!nik||!role){location.replace("index.html");return}
+ if(!user||!nik||!role){
+  show("Sesi login atau identitas NIK tidak tersedia pada halaman ini. Halaman tetap dibuka; silakan kembali ke Beranda lalu buka Riwayat Cuti lagi.","error");
+  $("rows").innerHTML='<tr><td colspan="7" class="empty">Sesi belum terbaca. Muat ulang halaman dari Beranda setelah memastikan login aktif.</td></tr>';
+  document.body.style.visibility="visible";
+  return;
+ }
  try{
   const profileSnap=await getDoc(doc(db,"pengguna",nik));
   if(!profileSnap.exists())throw new Error("Profil tidak ditemukan");
