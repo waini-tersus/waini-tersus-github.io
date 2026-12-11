@@ -156,7 +156,7 @@ onAuthStateChanged(auth,async user=>{
  const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");
  if(!user||!nik||!role){if(user)await signOut(auth).catch(()=>{});location.replace("index.html");return}
  try{const s=await getDoc(doc(db,"pengguna",nik));if(!s.exists())throw Error("Profil tidak ditemukan");const p=s.data(),roles=Array.isArray(p.roles)?p.roles:[];
- if(p.uid_auth!==user.uid||p.status!=="aktif"||!roles.includes(role)||role!=="super_admin")throw Error("Akses khusus Super Admin");
+ if(p.uid_auth!==user.uid||p.status!=="aktif"||p.role_aktif!==role||!roles.includes(role)||role!=="super_admin")throw Error("Akses khusus Super Admin");
  $("accountName").textContent=p.nama||"Pengguna WAINI";$("accountRole").textContent="Super Admin";document.body.style.visibility="visible";await loadAccounts();
  }catch(e){alert("Halaman ini hanya dapat dibuka oleh akun Super Admin yang aktif.");location.replace("beranda.html")}
 });
