@@ -403,7 +403,7 @@ async function saveRealization(){
    const newTotal=Number((latestUsed+days).toFixed(4)),finished=isFinal||newTotal+0.000001>=latestApproved;
    savePhase="mencatat dokumen realisasi";
    tx.set(eventRef,{pengajuan_id:r.id,nomor_dokumen:latest.nomor_dokumen||"",nik,nama_karyawan:(latest.identitas_karyawan||{}).nama||"",jenis_cuti_dipilih:selectedType||null,metode_pemotongan:"jenis_pilihan_karyawan",tanggal_mulai_aktual:eventDateStart,tanggal_selesai_aktual:eventDateEnd,jumlah_hari_terealisasi:days,total_hari_terealisasi:newTotal,jumlah_hari_disetujui:latestApproved,jumlah_hari_tidak_terealisasi:finished?Number((latestApproved-newTotal).toFixed(4)):0,catatan:note,direalisasikan_oleh:currentNik,direalisasikan_oleh_nama:profile.nama||"",direalisasikan_oleh_role:currentRole,alokasi_saldo:allocations,created_at:serverTimestamp(),updated_at:serverTimestamp()});
-   savePhase="memperbarui pengajuan cuti";
+   savePhase="menyimpan seluruh perubahan transaksi (saldo, realisasi, dan pengajuan)";
    tx.update(applicationRef,{jumlah_hari_terealisasi:newTotal,jumlah_hari_tidak_terealisasi:finished?Number((latestApproved-newTotal).toFixed(4)):0,status_realisasi:finished?"selesai":"sebagian",tanggal_mulai_aktual:eventDateStart,tanggal_selesai_aktual:eventDateEnd,realisasi_terakhir:finished,realisasi_terakhir_id:eventRef.id,realisasi_diperbarui_oleh:currentNik,realisasi_diperbarui_pada:serverTimestamp(),updated_at:serverTimestamp()});
   });
   const latestTotal=already+days,finished=isFinal||latestTotal+0.000001>=approved;
