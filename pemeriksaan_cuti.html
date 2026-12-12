@@ -352,14 +352,18 @@ async function saveRealization(){
  const selectedType=["lokal","roster","masa_kerja","pp"].includes(r.jenis_cuti)?r.jenis_cuti:"";
  if(!selectedType){showMessage("Jenis cuti pada pengajuan tidak valid. Realisasi dibatalkan; saldo tidak akan dipotong.","error");return}
  const btn=$("saveRealizationBtn");btn.disabled=true;btn.textContent="MEMPROSES REALISASI...";
+ let savePhase="memulai proses";
  try{
+  savePhase="mencari saldo cuti";
   const balanceQuery=await getDocs(query(collection(db,"saldo_cuti"),where("nik","==",nik)));
   const balanceRefs=balanceQuery.docs.map(d=>({id:d.id,ref:d.ref}));
   if(!balanceRefs.length)throw new Error("NO_BALANCE_RECORDS");
   const applicationRef=doc(db,"pengajuan_cuti",r.id),eventRef=doc(collection(db,"realisasi_cuti"));
   const eventDateStart=dateTimestamp(start),eventDateEnd=dateTimestamp(end);
   const allocations=[];
+  savePhase="menjalankan transaksi Firestore";
   await runTransaction(db,async tx=>{
+   savePhase="membaca pengajuan";
    const applicationSnap=await tx.get(applicationRef);
    if(!applicationSnap.exists())throw new Error("APPLICATION_MISSING");
    const latest=applicationSnap.data();
@@ -367,6 +371,7 @@ async function saveRealization(){
    if(latest.status_realisasi==="selesai")throw new Error("ALREADY_FINALIZED");
    const latestApproved=Number(latest.jumlah_hari)||0,latestUsed=Number(latest.jumlah_hari_terealisasi)||0,latestRemaining=latestApproved-latestUsed;
    if(days>latestRemaining+0.000001)throw new Error("REALIZATION_EXCEEDS_APPROVAL");
+   savePhase="membaca seluruh saldo";
    allocations.length=0;const snapshots=await Promise.all(balanceRefs.map(x=>tx.get(x.ref)));
    let candidates=snapshots.map((snap,i)=>snap.exists()?{id:balanceRefs[i].id,ref:balanceRefs[i].ref,...snap.data()}:null).filter(Boolean);
    candidates=candidates.filter(row=>{
@@ -392,11 +397,14 @@ async function saveRealization(){
     const allocation={saldo_id:row.id,jenis_cuti:row.jenis_cuti,jumlah_diambil:take,saldo_sebelum:before,saldo_sesudah:after,tanggal_kedaluwarsa:row.tanggal_kedaluwarsa||null};
     allocations.push(allocation);
     const history=Array.isArray(row.riwayat_realisasi)?row.riwayat_realisasi:[];
+    savePhase="memperbarui saldo "+row.id;
     tx.update(row.ref,{saldo_sisa:after,sisa_saldo:after,saldo_tersisa:after,jumlah_terpakai:usedAfter,terpakai:usedAfter,saldo_terpakai:usedAfter,status:after<=0.000001?"habis":"aktif",riwayat_realisasi:[...history,{pengajuan_id:r.id,jumlah_diambil:take,saldo_sebelum:before,saldo_sesudah:after,tanggal_mulai_aktual:eventDateStart,tanggal_selesai_aktual:eventDateEnd,direalisasikan_oleh:currentNik,created_at:Timestamp.now()}],updated_at:serverTimestamp()});
     left=Number((left-take).toFixed(4));
    }
    const newTotal=Number((latestUsed+days).toFixed(4)),finished=isFinal||newTotal+0.000001>=latestApproved;
+   savePhase="mencatat dokumen realisasi";
    tx.set(eventRef,{pengajuan_id:r.id,nomor_dokumen:latest.nomor_dokumen||"",nik,nama_karyawan:(latest.identitas_karyawan||{}).nama||"",jenis_cuti_dipilih:selectedType||null,metode_pemotongan:"jenis_pilihan_karyawan",tanggal_mulai_aktual:eventDateStart,tanggal_selesai_aktual:eventDateEnd,jumlah_hari_terealisasi:days,total_hari_terealisasi:newTotal,jumlah_hari_disetujui:latestApproved,jumlah_hari_tidak_terealisasi:finished?Number((latestApproved-newTotal).toFixed(4)):0,catatan:note,direalisasikan_oleh:currentNik,direalisasikan_oleh_nama:profile.nama||"",direalisasikan_oleh_role:currentRole,alokasi_saldo:allocations,created_at:serverTimestamp(),updated_at:serverTimestamp()});
+   savePhase="memperbarui pengajuan cuti";
    tx.update(applicationRef,{jumlah_hari_terealisasi:newTotal,jumlah_hari_tidak_terealisasi:finished?Number((latestApproved-newTotal).toFixed(4)):0,status_realisasi:finished?"selesai":"sebagian",tanggal_mulai_aktual:eventDateStart,tanggal_selesai_aktual:eventDateEnd,realisasi_terakhir:finished,realisasi_terakhir_id:eventRef.id,realisasi_diperbarui_oleh:currentNik,realisasi_diperbarui_pada:serverTimestamp(),updated_at:serverTimestamp()});
   });
   const latestTotal=already+days,finished=isFinal||latestTotal+0.000001>=approved;
@@ -405,7 +413,7 @@ async function saveRealization(){
   showMessage("Realisasi "+days+" hari berhasil disimpan. Saldo dipotong sesuai "+(selectedType?leaveTypeName(selectedType):"FIFO lintas jenis")+". "+(finished?"Realisasi pengajuan ditandai selesai.":"Realisasi tersimpan sebagian; sisa hari dapat dicatat pada realisasi berikutnya."),"success");
  }catch(error){
   console.error("Gagal menyimpan realisasi cuti:",error);
-  let message="Realisasi gagal disimpan. Kode: "+(error.code||"error")+". Detail: "+(error.message||String(error));
+  let message="Realisasi gagal disimpan pada tahap: "+savePhase+". Kode: "+(error.code||"error")+". Detail: "+(error.message||String(error));
   if(error.message==="NO_BALANCE_RECORDS")message="Tidak ditemukan catatan saldo untuk NIK ini. Tidak ada saldo yang dipotong.";
   else if(error.message==="INSUFFICIENT_SELECTED_BALANCE")message=selectedType?"Saldo "+leaveTypeName(selectedType)+" tidak mencukupi. Sistem tidak mengambil dari jenis saldo lain dan tidak ada perubahan yang disimpan.":"Total saldo aktif tidak mencukupi. Tidak ada perubahan yang disimpan.";
   else if(error.message==="APPLICATION_NOT_APPROVED")message="Pengajuan tidak lagi berstatus DISETUJUI. Realisasi dibatalkan.";
