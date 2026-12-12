@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { initializeTestEnvironment, assertSucceeds, assertFails } = require("@firebase/rules-unit-testing");
-const { doc, setDoc, updateDoc, runTransaction, serverTimestamp, Timestamp, collection, query, where, getDocs } = require("firebase/firestore");
+const { doc, setDoc, updateDoc, runTransaction, serverTimestamp, Timestamp, collection, query, where, getDocs, deleteField } = require("firebase/firestore");
 
 const PROJECT_ID = "waini-tersus-rules-test";
 const UID = "uid-petugas-test";
@@ -177,7 +177,8 @@ test("DIAG-REALISASI: payload pembaruan persis seperti aplikasi diterima pada da
   await assertSucceeds(updateDoc(doc(db,"pengajuan_cuti",REQUEST_ID),realizationApplicationPayload()));
 });
 test("DIAG-REALISASI: pengajuan lama tanpa jumlah_hari_terealisasi diperlakukan sebagai nol", async () => {
-  await seedRealizationApplication({jumlah_hari_terealisasi:undefined});
+  await seedRealizationApplication();
+  await env.withSecurityRulesDisabled(ctx=>ctx.firestore().doc("pengajuan_cuti/"+REQUEST_ID).update({jumlah_hari_terealisasi:deleteField()}));
   const db=env.authenticatedContext(UID,{email:EMAIL}).firestore();
   await assertSucceeds(updateDoc(doc(db,"pengajuan_cuti",REQUEST_ID),realizationApplicationPayload("realisasi-legacy-missing-used")));
 });
