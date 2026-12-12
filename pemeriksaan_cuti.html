@@ -419,7 +419,7 @@ async function saveRealization(){
   else if(error.message==="ALREADY_FINALIZED")message="Pengajuan ini sudah ditandai selesai direalisasikan.";
   else if(error.message==="REALIZATION_EXCEEDS_APPROVAL")message="Jumlah hari melebihi sisa pengajuan yang disetujui. Tidak ada perubahan yang disimpan.";
   else if(error.message==="APPLICATION_MISSING")message="Dokumen pengajuan tidak ditemukan.";
-  else if(error.code==="permission-denied")message="Firestore menolak akses realisasi. Periksa izin Petugas untuk membaca/memperbarui saldo_cuti, memperbarui pengajuan_cuti, dan membuat realisasi_cuti.";
+  else if(error.code==="permission-denied")message="Firestore menolak akses realisasi pada tahap: "+savePhase+". Periksa izin Petugas untuk operasi tersebut.";
   showMessage(message,"error");
  }finally{btn.disabled=false;btn.textContent="SIMPAN REALISASI & POTONG SALDO"}
 }
