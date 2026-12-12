@@ -132,3 +132,54 @@ test("pengajuan di luar departemen tetap ditolak", async () => {
   const db = env.authenticatedContext(UID,{email:EMAIL}).firestore();
   await assertFails(decision(db,true,true));
 });
+
+test("Petugas dapat membaca dan memotong saldo, memperbarui pengajuan, serta membuat realisasi dalam satu transaksi", async () => {
+  const BALANCE_ID = "saldo-realisasi-test";
+  const EVENT_ID = "realisasi-atomic-test";
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db=ctx.firestore();
+    await setDoc(db.doc("data_karyawan/"+APPLICANT),{nik:APPLICANT,nama:"Karyawan Uji",departemen:"Operasional Pelabuhan",status_karyawan:"aktif"});
+    await setDoc(db.doc("pengajuan_cuti/"+REQUEST_ID),{
+      status:"disetujui",
+      identitas_karyawan:{nik:APPLICANT,nama:"Karyawan Uji",departemen:"Operasional Pelabuhan"},
+      jumlah_hari:2,
+      jumlah_hari_terealisasi:0,
+      nomor_dokumen:"TERSUS/12/2026/001",
+      updated_at:Timestamp.fromDate(new Date("2026-12-01T12:00:00Z"))
+    });
+    await setDoc(db.doc("saldo_cuti/"+BALANCE_ID),{
+      nik:APPLICANT,nama_karyawan:"Karyawan Uji",jenis_cuti:"pp",dibuat_oleh:"28B03150560",
+      hak_awal:5,jumlah_terpakai:0,saldo_sisa:5,status:"aktif"
+    });
+  });
+  const db=env.authenticatedContext(UID,{email:EMAIL}).firestore();
+  const balanceRef=doc(db,"saldo_cuti",BALANCE_ID);
+  const requestRef=doc(db,"pengajuan_cuti",REQUEST_ID);
+  const eventRef=doc(db,"realisasi_cuti",EVENT_ID);
+  await assertSucceeds(runTransaction(db,async tx=>{
+    const requestSnap=await tx.get(requestRef);
+    const balanceSnap=await tx.get(balanceRef);
+    assert.equal(requestSnap.exists(),true);
+    assert.equal(balanceSnap.exists(),true);
+    const updatedAt=serverTimestamp();
+    tx.update(balanceRef,{saldo_sisa:3,sisa_saldo:3,saldo_tersisa:3,jumlah_terpakai:2,terpakai:2,saldo_terpakai:2,status:"aktif",updated_at:updatedAt});
+    tx.set(eventRef,{
+      pengajuan_id:REQUEST_ID,nomor_dokumen:"TERSUS/12/2026/001",nik:APPLICANT,nama_karyawan:"Karyawan Uji",
+      jenis_cuti_dipilih:"pp",metode_pemotongan:"jenis_pilihan_karyawan",
+      tanggal_mulai_aktual:Timestamp.fromDate(new Date("2026-12-10T12:00:00Z")),
+      tanggal_selesai_aktual:Timestamp.fromDate(new Date("2026-12-11T12:00:00Z")),
+      jumlah_hari_terealisasi:2,total_hari_terealisasi:2,jumlah_hari_disetujui:2,
+      jumlah_hari_tidak_terealisasi:0,catatan:"",direalisasikan_oleh:NIK,
+      direalisasikan_oleh_nama:"Petugas Uji",direalisasikan_oleh_role:"petugas",
+      alokasi_saldo:[{saldo_id:BALANCE_ID,jenis_cuti:"pp",jumlah_diambil:2,saldo_sebelum:5,saldo_sesudah:3}],
+      created_at:serverTimestamp(),updated_at:serverTimestamp()
+    });
+    tx.update(requestRef,{
+      jumlah_hari_terealisasi:2,jumlah_hari_tidak_terealisasi:0,status_realisasi:"selesai",
+      tanggal_mulai_aktual:Timestamp.fromDate(new Date("2026-12-10T12:00:00Z")),
+      tanggal_selesai_aktual:Timestamp.fromDate(new Date("2026-12-11T12:00:00Z")),
+      realisasi_terakhir:true,realisasi_terakhir_id:EVENT_ID,realisasi_diperbarui_oleh:NIK,
+      realisasi_diperbarui_pada:serverTimestamp(),updated_at:serverTimestamp()
+    });
+  }));
+});
