@@ -34,7 +34,7 @@ service cloud.firestore {
   function realisasiSaldoBolehUpdate(lama,baru){
    let akses=get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data;
    let berubah=baru.diff(lama).affectedKeys();
-   return aksesCutiValid(akses)&&saldoDalamLingkup(lama.nik,akses)&&baru.nik==lama.nik&&baru.jenis_cuti==lama.jenis_cuti&&baru.dibuat_oleh==lama.dibuat_oleh&&berubah.hasOnly(["saldo_sisa","sisa_saldo","saldo_tersisa","jumlah_terpakai","terpakai","saldo_terpakai","status","updated_at"])&&baru.saldo_sisa is number&&baru.saldo_sisa>=0&&baru.jumlah_terpakai is number&&baru.jumlah_terpakai>=0&&baru.status in ["aktif","habis"]&&baru.updated_at==request.time;
+   return aksesCutiValid(akses)&&saldoDalamLingkup(lama.nik,akses)&&baru.nik==lama.nik&&baru.jenis_cuti==lama.jenis_cuti&&berubah.hasOnly(["saldo_sisa","sisa_saldo","saldo_tersisa","jumlah_terpakai","terpakai","saldo_terpakai","status","updated_at"])&&baru.saldo_sisa is number&&baru.saldo_sisa>=0&&baru.jumlah_terpakai is number&&baru.jumlah_terpakai>=0&&baru.status in ["aktif","habis"]&&baru.updated_at==request.time;
   }
   function realisasiPengajuanBolehUpdate(lama,baru,id){
    let akses=get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data;
