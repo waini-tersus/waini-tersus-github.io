@@ -63,7 +63,7 @@ footer,.footer{background:#f1eef5}
 <div class="realization-fields">
 <div><label for="actualStartDate">TANGGAL MULAI AKTUAL · dd-mm-yyyy</label><input id="actualStartDate" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy"></div>
 <div><label for="actualEndDate">TANGGAL SELESAI AKTUAL · dd-mm-yyyy</label><input id="actualEndDate" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy"></div>
-<div><label for="actualDays">JUMLAH HARI BENAR-BENAR TERPAKAI</label><input id="actualDays" type="number" min="1" max="365" step="1" placeholder="Contoh: 5"></div>
+<div><label for="actualDays">JUMLAH HARI BENAR-BENAR TERPAKAI</label><input id="actualDays" type="number" min="1" max="365" step="1" placeholder="Otomatis dari tanggal aktual" readonly aria-readonly="true"></div>
 <div><label for="actualNote">CATATAN REALISASI</label><textarea id="actualNote" maxlength="1200" placeholder="Catatan pelaksanaan cuti, bila ada…"></textarea></div>
 </div>
 <label class="realization-check"><input id="finalRealization" type="checkbox" checked><span>Tandai sebagai realisasi terakhir. Centang jika karyawan sudah selesai menjalankan cuti untuk pengajuan ini. Jika belum, realisasi dapat dicatat lagi kemudian.</span></label>
@@ -322,7 +322,8 @@ function renderRealizationList(){
  }).join(""):'<tr><td colspan="7" class="empty">Tidak ada pengajuan disetujui yang menunggu realisasi dalam lingkup tugas ini.</td></tr>';
  $("realizationRows").querySelectorAll(".realization-open-btn").forEach(b=>b.addEventListener("click",()=>openRealization(b.dataset.id)));
 }
-function openRealization(id){
+function updateActualDays(){const start=parseDateValue($("actualStartDate").value.trim()),end=parseDateValue($("actualEndDate").value.trim());if(!start||!end||end<start){$("actualDays").value="";return 0}const days=Math.floor((Date.UTC(end.getFullYear(),end.getMonth(),end.getDate())-Date.UTC(start.getFullYear(),start.getMonth(),start.getDate()))/86400000)+1;$("actualDays").value=days;return days}
+ function openRealization(id){
  realizationSelected=requests.find(r=>r.id===id);
  if(!realizationSelected)return;
  const r=realizationSelected,e=r.identitas_karyawan||{},approved=Number(r.jumlah_hari)||0,used=Number(r.jumlah_hari_terealisasi)||0,remaining=Math.max(0,approved-used);
@@ -337,7 +338,7 @@ function openRealization(id){
 }
 async function saveRealization(){
  const r=realizationSelected;if(!r){showMessage("Pilih pengajuan yang akan direalisasikan.","error");return}
- const startText=$("actualStartDate").value.trim(),endText=$("actualEndDate").value.trim(),start=parseDateValue(startText),end=parseDateValue(endText),daysRaw=$("actualDays").value.trim(),days=Number(daysRaw),note=$("actualNote").value.trim(),isFinal=$("finalRealization").checked;
+ const startText=$("actualStartDate").value.trim(),endText=$("actualEndDate").value.trim(),start=parseDateValue(startText),end=parseDateValue(endText),days=updateActualDays(),note=$("actualNote").value.trim(),isFinal=$("finalRealization").checked;
  if(!start||!end||startText.length!==10||endText.length!==10){showMessage("Tanggal mulai dan selesai aktual wajib diisi dengan format dd-mm-yyyy.","error");return}
  if(start>end){showMessage("Tanggal mulai aktual tidak boleh melewati tanggal selesai aktual.","error");return}
  const today=new Date();today.setHours(12,0,0,0);
@@ -422,7 +423,7 @@ $("realizationTabBtn").addEventListener("click",()=>switchMainTab("realization")
 $("realizationSearch").addEventListener("input",renderRealizationList);
 $("refreshRealizationBtn").addEventListener("click",loadRequests);
 $("cancelRealizationBtn").addEventListener("click",()=>{$("realizationDetail").classList.remove("show");realizationSelected=null});
-$("saveRealizationBtn").addEventListener("click",saveRealization);
+$("actualStartDate").addEventListener("input",updateActualDays);$("actualStartDate").addEventListener("change",updateActualDays);$("actualEndDate").addEventListener("input",updateActualDays);$("actualEndDate").addEventListener("change",updateActualDays);$("saveRealizationBtn").addEventListener("click",saveRealization);
 
 document.querySelectorAll("[data-decision]").forEach(b=>b.addEventListener("click",()=>saveDecision(b.dataset.decision)));$("searchInput").addEventListener("input",render);$("statusFilter").addEventListener("change",render);$("printFormBtn").addEventListener("click",async()=>{
  const btn=$("printFormBtn");
