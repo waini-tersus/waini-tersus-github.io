@@ -404,7 +404,8 @@ async function saveRealization(){
   realizationSelected=null;$("realizationDetail").classList.remove("show");renderRealizationList();
   showMessage("Realisasi "+days+" hari berhasil disimpan. Saldo dipotong sesuai "+(selectedType?leaveTypeName(selectedType):"FIFO lintas jenis")+". "+(finished?"Realisasi pengajuan ditandai selesai.":"Realisasi tersimpan sebagian; sisa hari dapat dicatat pada realisasi berikutnya."),"success");
  }catch(error){
-  let message="Realisasi gagal disimpan. Kode: "+(error.code||error.message||"error")+".";
+  console.error("Gagal menyimpan realisasi cuti:",error);
+  let message="Realisasi gagal disimpan. Kode: "+(error.code||"error")+". Detail: "+(error.message||String(error));
   if(error.message==="NO_BALANCE_RECORDS")message="Tidak ditemukan catatan saldo untuk NIK ini. Tidak ada saldo yang dipotong.";
   else if(error.message==="INSUFFICIENT_SELECTED_BALANCE")message=selectedType?"Saldo "+leaveTypeName(selectedType)+" tidak mencukupi. Sistem tidak mengambil dari jenis saldo lain dan tidak ada perubahan yang disimpan.":"Total saldo aktif tidak mencukupi. Tidak ada perubahan yang disimpan.";
   else if(error.message==="APPLICATION_NOT_APPROVED")message="Pengajuan tidak lagi berstatus DISETUJUI. Realisasi dibatalkan.";
