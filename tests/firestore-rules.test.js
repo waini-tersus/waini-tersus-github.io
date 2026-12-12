@@ -133,6 +133,88 @@ test("pengajuan di luar departemen tetap ditolak", async () => {
   await assertFails(decision(db,true,true));
 });
 
+
+function approvedRealizationApplication(overrides = {}) {
+  const base = editableApplication(APPLICANT);
+  return {
+    ...base,
+    status:"disetujui",
+    nomor_dokumen:"TERSUS/12/2026/001",
+    jumlah_hari:2,
+    jumlah_hari_terealisasi:0,
+    ...overrides
+  };
+}
+function realizationApplicationPayload(eventId = "realisasi-payload-test") {
+  const start=Timestamp.fromDate(new Date("2026-12-10T12:00:00Z"));
+  const end=Timestamp.fromDate(new Date("2026-12-11T12:00:00Z"));
+  return {
+    jumlah_hari_terealisasi:2,
+    jumlah_hari_tidak_terealisasi:0,
+    status_realisasi:"selesai",
+    tanggal_mulai_aktual:start,
+    tanggal_selesai_aktual:end,
+    realisasi_terakhir:true,
+    realisasi_terakhir_id:eventId,
+    realisasi_diperbarui_oleh:NIK,
+    realisasi_diperbarui_pada:serverTimestamp(),
+    updated_at:serverTimestamp()
+  };
+}
+async function seedRealizationApplication(overrides = {}) {
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db=ctx.firestore();
+    await setDoc(db.doc("data_karyawan/"+APPLICANT),{
+      nik:APPLICANT,nama:"Karyawan Uji",departemen:"Operasional Pelabuhan",
+      divisi:"Terminal Khusus",shift_kerja:"A",status_karyawan:"aktif"
+    });
+    await setDoc(db.doc("pengajuan_cuti/"+REQUEST_ID),approvedRealizationApplication(overrides));
+  });
+}
+test("DIAG-REALISASI: payload pembaruan persis seperti aplikasi diterima pada data pengajuan lengkap", async () => {
+  await seedRealizationApplication();
+  const db=env.authenticatedContext(UID,{email:EMAIL}).firestore();
+  await assertSucceeds(updateDoc(doc(db,"pengajuan_cuti",REQUEST_ID),realizationApplicationPayload()));
+});
+test("DIAG-REALISASI: pengajuan lama tanpa jumlah_hari_terealisasi diperlakukan sebagai nol", async () => {
+  await seedRealizationApplication({jumlah_hari_terealisasi:undefined});
+  const db=env.authenticatedContext(UID,{email:EMAIL}).firestore();
+  await assertSucceeds(updateDoc(doc(db,"pengajuan_cuti",REQUEST_ID),realizationApplicationPayload("realisasi-legacy-missing-used")));
+});
+test("DIAG-REALISASI: pengajuan lama tanpa updated_at tetap dapat direalisasikan", async () => {
+  const legacy=approvedRealizationApplication();
+  delete legacy.updated_at;
+  await seedRealizationApplication(legacy);
+  const db=env.authenticatedContext(UID,{email:EMAIL}).firestore();
+  await assertSucceeds(updateDoc(doc(db,"pengajuan_cuti",REQUEST_ID),realizationApplicationPayload("realisasi-legacy-no-updated")));
+});
+test("DIAG-REALISASI: pengajuan tanpa salinan departemen tetap memakai lingkup data_karyawan", async () => {
+  const legacy=approvedRealizationApplication();
+  delete legacy.identitas_karyawan.departemen;
+  await seedRealizationApplication(legacy);
+  const db=env.authenticatedContext(UID,{email:EMAIL}).firestore();
+  await assertSucceeds(updateDoc(doc(db,"pengajuan_cuti",REQUEST_ID),realizationApplicationPayload("realisasi-legacy-no-dept")));
+});
+test("DIAG-REALISASI: Petugas tidak boleh merealisasikan pengajuan di luar lingkup", async () => {
+  await seedRealizationApplication();
+  await env.withSecurityRulesDisabled(ctx=>ctx.firestore().doc("data_karyawan/"+APPLICANT).update({departemen:"Departemen Lain"}));
+  const db=env.authenticatedContext(UID,{email:EMAIL}).firestore();
+  await assertFails(updateDoc(doc(db,"pengajuan_cuti",REQUEST_ID),realizationApplicationPayload("realisasi-out-of-scope")));
+});
+test("DIAG-REALISASI: Petugas tidak boleh merealisasikan pengajuan yang belum disetujui", async () => {
+  await seedRealizationApplication({status:"diperiksa"});
+  const db=env.authenticatedContext(UID,{email:EMAIL}).firestore();
+  await assertFails(updateDoc(doc(db,"pengajuan_cuti",REQUEST_ID),realizationApplicationPayload("realisasi-not-approved")));
+});
+test("DIAG-REALISASI: Petugas tidak boleh melebihi jumlah hari yang disetujui", async () => {
+  await seedRealizationApplication();
+  const db=env.authenticatedContext(UID,{email:EMAIL}).firestore();
+  await assertFails(updateDoc(doc(db,"pengajuan_cuti",REQUEST_ID),{
+    ...realizationApplicationPayload("realisasi-over-approved"),
+    jumlah_hari_terealisasi:3
+  }));
+});
+
 test("Petugas dapat membaca dan memotong saldo, memperbarui pengajuan, serta membuat realisasi dalam satu transaksi", async () => {
   const BALANCE_ID = "saldo-realisasi-test";
   const EVENT_ID = "realisasi-atomic-test";
