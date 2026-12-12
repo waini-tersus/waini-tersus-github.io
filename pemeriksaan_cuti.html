@@ -392,7 +392,7 @@ async function saveRealization(){
     const allocation={saldo_id:row.id,jenis_cuti:row.jenis_cuti,jumlah_diambil:take,saldo_sebelum:before,saldo_sesudah:after,tanggal_kedaluwarsa:row.tanggal_kedaluwarsa||null};
     allocations.push(allocation);
     const history=Array.isArray(row.riwayat_realisasi)?row.riwayat_realisasi:[];
-    tx.update(row.ref,{saldo_sisa:after,sisa_saldo:after,saldo_tersisa:after,jumlah_terpakai:usedAfter,terpakai:usedAfter,saldo_terpakai:usedAfter,status:after<=0.000001?"habis":"aktif",riwayat_realisasi:[...history,{pengajuan_id:r.id,jumlah_diambil:take,saldo_sebelum:before,saldo_sesudah:after,tanggal_mulai_aktual:eventDateStart,tanggal_selesai_aktual:eventDateEnd,direalisasikan_oleh:currentNik,created_at:serverTimestamp()}],updated_at:serverTimestamp()});
+    tx.update(row.ref,{saldo_sisa:after,sisa_saldo:after,saldo_tersisa:after,jumlah_terpakai:usedAfter,terpakai:usedAfter,saldo_terpakai:usedAfter,status:after<=0.000001?"habis":"aktif",riwayat_realisasi:[...history,{pengajuan_id:r.id,jumlah_diambil:take,saldo_sebelum:before,saldo_sesudah:after,tanggal_mulai_aktual:eventDateStart,tanggal_selesai_aktual:eventDateEnd,direalisasikan_oleh:currentNik,created_at:Timestamp.now()}],updated_at:serverTimestamp()});
     left=Number((left-take).toFixed(4));
    }
    const newTotal=Number((latestUsed+days).toFixed(4)),finished=isFinal||newTotal+0.000001>=latestApproved;
