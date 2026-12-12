@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { initializeTestEnvironment, assertSucceeds, assertFails } = require("@firebase/rules-unit-testing");
-const { doc, setDoc, updateDoc, runTransaction, serverTimestamp, Timestamp } = require("firebase/firestore");
+const { doc, setDoc, updateDoc, runTransaction, serverTimestamp, Timestamp, collection, query, where, getDocs } = require("firebase/firestore");
 
 const PROJECT_ID = "waini-tersus-rules-test";
 const UID = "uid-petugas-test";
@@ -153,6 +153,7 @@ test("Petugas dapat membaca dan memotong saldo, memperbarui pengajuan, serta mem
     });
   });
   const db=env.authenticatedContext(UID,{email:EMAIL}).firestore();
+  await assertSucceeds(getDocs(query(collection(db,"saldo_cuti"),where("nik","==",APPLICANT))));
   const balanceRef=doc(db,"saldo_cuti",BALANCE_ID);
   const requestRef=doc(db,"pengajuan_cuti",REQUEST_ID);
   const eventRef=doc(db,"realisasi_cuti",EVENT_ID);
