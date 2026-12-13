@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { initializeTestEnvironment, assertSucceeds, assertFails } = require("@firebase/rules-unit-testing");
-const { doc, setDoc, updateDoc, runTransaction, serverTimestamp, Timestamp, collection, query, where, getDocs, limit, deleteField, deleteDoc } = require("firebase/firestore");
+const { doc, setDoc, updateDoc, runTransaction, serverTimestamp, Timestamp, collection, query, where, getDocs, getDoc, writeBatch, limit, deleteField, deleteDoc } = require("firebase/firestore");
 
 const PROJECT_ID = "waini-tersus-rules-test";
 const UID = "uid-petugas-test";
@@ -126,6 +126,49 @@ test("Super Admin role aktif dengan NIK baru dapat membuat penugasan pemeriksaan
  await env.withSecurityRulesDisabled(async ctx=>{await setDoc(ctx.firestore().doc("pengguna/"+n),{nik:n,nama:"Super Admin Baru",uid_auth:u,status:"aktif",roles:["karyawan","super_admin"],role_aktif:"super_admin"});});
  const db=env.authenticatedContext(u,{email:e}).firestore();
  await assertSucceeds(setDoc(doc(db,"penugasan_karyawan","task-cuti-superadmin-baru"),{nik:APPLICANT,nama_karyawan:"Karyawan Uji",role_tugas:"petugas",menu_id:"menu-cuti-test",nama_tugas:"Pemeriksaan Cuti",halaman_tujuan:"pemeriksaan_cuti.html",aktif:true,assigned_by:n,created_at:serverTimestamp(),updated_at:serverTimestamp(),dicabut_at:null,dicabut_oleh:null,lingkup_tipe:"perorangan",lingkup_nik:[APPLICANT],lingkup_departemen:"",lingkup_shift:""}));
+});
+
+test("Super Admin role aktif dapat membaca profil dan daftar penugasan tanpa NIK Super Admin lama", async () => {
+ const n="28B03150563",u="uid-superadmin-akses-tugas",e=n.toLowerCase()+"@akun.waini-tersus.firebaseapp.com";
+ await env.withSecurityRulesDisabled(async ctx=>{
+  await setDoc(ctx.firestore().doc("pengguna/"+n),{nik:n,nama:"Super Admin Akses",uid_auth:u,status:"aktif",roles:["karyawan","super_admin"],role_aktif:"super_admin"});
+  await setDoc(ctx.firestore().doc("pengguna/"+APPLICANT),{nik:APPLICANT,nama:"Penerima Uji",uid_auth:APPLICANT_UID,status:"aktif",roles:["karyawan","petugas"],role_aktif:"petugas"});
+  await setDoc(ctx.firestore().doc("menu_tugas/menu-uji"),{nama_tugas:"Tugas Uji",deskripsi:"",halaman_tujuan:"pemeriksaan_cuti.html",perlu_lingkup_karyawan:true,aktif:true,dibuat_oleh:n,created_at:Timestamp.now(),updated_at:Timestamp.now()});
+ });
+ const db=env.authenticatedContext(u,{email:e}).firestore();
+ await assertSucceeds(getDoc(doc(db,"pengguna",APPLICANT)));
+ await assertSucceeds(getDocs(collection(db,"menu_tugas")));
+ await assertSucceeds(getDocs(collection(db,"penugasan_karyawan")));
+ await assertSucceeds(getDocs(collection(db,"riwayat_penugasan")));
+});
+
+test("pemberian tugas pemeriksaan Cuti menyimpan penugasan, riwayat, dan akses dalam satu batch", async () => {
+ const n="28B03150564",u="uid-superadmin-batch-tugas",e=n.toLowerCase()+"@akun.waini-tersus.firebaseapp.com";
+ const assignmentId="menu-cuti-atomic__"+APPLICANT;
+ await env.withSecurityRulesDisabled(async ctx=>{
+  await setDoc(ctx.firestore().doc("pengguna/"+n),{nik:n,nama:"Super Admin Batch",uid_auth:u,status:"aktif",roles:["karyawan","super_admin"],role_aktif:"super_admin"});
+  await setDoc(ctx.firestore().doc("pengguna/"+APPLICANT),{nik:APPLICANT,nama:"Penerima Uji",uid_auth:APPLICANT_UID,status:"aktif",roles:["karyawan","petugas"],role_aktif:"petugas"});
+ });
+ const db=env.authenticatedContext(u,{email:e}).firestore();
+ await assertSucceeds(getDoc(doc(db,"pengguna",APPLICANT)));
+ const batch=writeBatch(db);
+ batch.set(doc(db,"penugasan_karyawan",assignmentId),{
+  nik:APPLICANT,nama_karyawan:"Penerima Uji",role_tugas:"petugas",menu_id:"menu-cuti-atomic",
+  nama_tugas:"Pemeriksaan Cuti",halaman_tujuan:"pemeriksaan_cuti.html",aktif:true,assigned_by:n,
+  created_at:serverTimestamp(),updated_at:serverTimestamp(),dicabut_at:null,dicabut_oleh:null,
+  lingkup_tipe:"perorangan",lingkup_nik:[APPLICANT],lingkup_departemen:"",lingkup_shift:""
+ });
+ batch.set(doc(collection(db,"riwayat_penugasan")),{
+  penugasan_id:assignmentId,nik:APPLICANT,nama_karyawan:"Penerima Uji",role_tugas:"petugas",
+  menu_id:"menu-cuti-atomic",nama_tugas:"Pemeriksaan Cuti",lingkup_tipe:"perorangan",
+  lingkup_departemen:"",lingkup_shift:"",lingkup_nik:[APPLICANT],aksi:"DIBERIKAN",oleh:n,created_at:serverTimestamp()
+ });
+ batch.set(doc(db,"akses_pemeriksaan_cuti",APPLICANT_UID),{
+  uid_auth:APPLICANT_UID,nik:APPLICANT,role_tugas:"petugas",penugasan_id:assignmentId,
+  menu_id:"menu-cuti-atomic",aktif:true,lingkup_tipe:"perorangan",lingkup_departemen:"",
+  lingkup_shift:"",lingkup_nik:[APPLICANT],updated_at:serverTimestamp(),diperbarui_oleh:n
+ });
+ await assertSucceeds(batch.commit());
 });
 test("karyawan dapat membuat pengajuan cuti dan counter dalam satu transaksi", async () => {
   const applicantNik = APPLICANT;
