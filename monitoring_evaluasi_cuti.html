@@ -87,26 +87,43 @@ $("apply").addEventListener("click",applyFilters);$("refresh").addEventListener(
 $("print").addEventListener("click",()=>{const oldTitle=document.title;document.title="Laporan-Cuti-WAINI";window.print();setTimeout(()=>{document.title=oldTitle},1200)});
 $("pdfButton").addEventListener("click",async()=>{
  const button=$("pdfButton");
- if(typeof window.html2pdf!=="function"){alert("Fitur PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.");return}
- button.disabled=true;const old=button.textContent;button.textContent="MENYIAPKAN PRATINJAU...";
- let overlay=null,pdfUrl=null;
+ button.disabled=true;const old=button.textContent;button.textContent="MEMBUKA PRATINJAU...";
+ let overlay=null;
  try{
   overlay=document.createElement("div");
   overlay.id="cutiPdfPreview";
-  overlay.style.cssText="position:fixed;inset:0;z-index:99999;background:#e9e9ed;display:flex;flex-direction:column";
-  overlay.innerHTML='<div style="flex:none;display:flex;gap:10px;align-items:center;padding:10px;background:#fff;box-shadow:0 2px 8px #0002"><button type="button" id="cutiPdfBack" style="border:0;border-radius:8px;padding:12px 16px;background:#eeeaf2;color:#202b40;font-weight:700">← KEMBALI</button><button type="button" id="cutiPdfSave" disabled style="border:0;border-radius:8px;padding:12px 16px;background:#c9000b;color:#fff;font-weight:700;opacity:.6">MENYIAPKAN PDF...</button></div><div id="cutiPdfStatus" style="padding:12px;text-align:center;color:#202b40;font:14px Arial">Sedang membuat pratinjau PDF...</div><iframe id="cutiPdfFrame" title="Pratinjau PDF Laporan Cuti" style="display:none;flex:1;width:100%;min-height:0;border:0;background:#777"></iframe>';
-  document.body.appendChild(overlay);
-  const closePreview=()=>{if(pdfUrl)URL.revokeObjectURL(pdfUrl);overlay?.remove()};
+  overlay.style.cssText="position:fixed;inset:0;z-index:99999;background:#e9edf2;display:flex;flex-direction:column;overflow:hidden";
+  const bar=document.createElement("div");
+  bar.style.cssText="flex:none;display:flex;gap:8px;padding:10px;background:#fff;box-shadow:0 2px 8px #0002;z-index:2";
+  bar.innerHTML='<button type="button" id="cutiPdfBack" style="border:0;border-radius:7px;padding:11px 15px;background:#eeeaf2;color:#202b40;font-weight:700">← KEMBALI</button><button type="button" id="cutiPdfSave" style="border:0;border-radius:7px;padding:11px 15px;background:#087443;color:#fff;font-weight:700">SIMPAN PDF</button>';
+  const viewport=document.createElement("div");
+  viewport.id="cutiPdfViewport";
+  viewport.style.cssText="flex:1;min-height:0;overflow:auto;padding:14px 10px 30px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom";
+  const paper=document.createElement("div");
+  paper.id="cutiPdfPaper";
+  paper.style.cssText="width:297mm;min-height:210mm;margin:0 auto;background:#fff;padding:10mm 8mm;box-shadow:0 2px 16px #0002;color:#111;font-family:Arial,sans-serif";
+  const report=$("reportPrintArea").cloneNode(true);
+  report.removeAttribute("id");
+  report.style.cssText="display:block!important;border:0;border-radius:0;overflow:visible;margin:0;background:#fff";
+  const heading=report.querySelector("h2");
+  if(heading)heading.style.cssText="font-size:15pt;padding:0 0 8mm;border:0;color:#111";
+  const tableWrap=report.querySelector(".table-wrap");
+  if(tableWrap)tableWrap.style.cssText="max-height:none;overflow:visible";
+  const table=report.querySelector("table");
+  if(table)table.style.cssText="width:100%;min-width:0;border-collapse:collapse;font-size:8pt";
+  report.querySelectorAll("th,td").forEach(cell=>cell.style.cssText="padding:6px 4px;border:1px solid #999;white-space:normal;text-align:left");
+  report.querySelectorAll("th").forEach(cell=>cell.style.cssText+=";background:#eee;color:#111");
+  paper.appendChild(report);viewport.appendChild(paper);overlay.append(bar,viewport);document.body.appendChild(overlay);
+  const closePreview=()=>overlay?.remove();
   overlay.querySelector("#cutiPdfBack").addEventListener("click",closePreview);
-  const blob=await window.html2pdf().set({margin:[10,8,10,8],filename:"Laporan-Cuti-WAINI.pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"landscape"},pagebreak:{mode:["css","legacy"]}}).from($("reportPrintArea")).outputPdf("blob");
-  if(!blob||!blob.size)throw new Error("File PDF kosong atau gagal dibuat.");
-  pdfUrl=URL.createObjectURL(blob);
-  const frame=overlay.querySelector("#cutiPdfFrame");
-  frame.src=pdfUrl;frame.style.display="block";
-  overlay.querySelector("#cutiPdfStatus").textContent="Pratinjau PDF siap. Gunakan zoom dan geser pada dokumen.";
-  const save=overlay.querySelector("#cutiPdfSave");save.disabled=false;save.style.opacity="1";save.textContent="SIMPAN PDF";
-  save.addEventListener("click",()=>{const a=document.createElement("a");a.href=pdfUrl;a.download="Laporan-Cuti-WAINI.pdf";document.body.appendChild(a);a.click();a.remove()});
- }catch(e){console.error("Gagal membuat pratinjau PDF:",e);overlay?.remove();if(pdfUrl)URL.revokeObjectURL(pdfUrl);alert("Pratinjau PDF gagal dibuat: "+(e?.message||"Kesalahan tidak diketahui"))}
+  overlay.querySelector("#cutiPdfSave").addEventListener("click",async()=>{
+   const save=overlay.querySelector("#cutiPdfSave");if(typeof window.html2pdf!=="function"){alert("Fitur PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.");return}
+   save.disabled=true;save.textContent="MENYIAPKAN PDF...";
+   try{await window.html2pdf().set({margin:[10,8,10,8],filename:"Laporan-Cuti-WAINI.pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"landscape"},pagebreak:{mode:["css","legacy"]}}).from($("reportPrintArea")).save()}
+   catch(e){console.error("Gagal menyimpan PDF:",e);alert("PDF gagal disimpan: "+(e?.message||"Kesalahan tidak diketahui"))}
+   finally{if(save.isConnected){save.disabled=false;save.textContent="SIMPAN PDF"}}
+  });
+ }catch(e){console.error("Gagal membuka pratinjau laporan:",e);overlay?.remove();alert("Pratinjau laporan gagal dibuka: "+(e?.message||"Kesalahan tidak diketahui"))}
  finally{button.disabled=false;button.textContent=old}
 });
 
