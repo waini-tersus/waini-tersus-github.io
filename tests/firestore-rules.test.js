@@ -87,6 +87,38 @@ const editFields = () => ({
   alasan:"Alasan diperbarui",
   updated_at:serverTimestamp()
 });
+test("Super Admin dengan NIK berbeda dari NIK lama dapat membuat, mengedit, dan menghapus pengajuan Cuti", async () => {
+  const SUPER_NIK="28B03150561";
+  const SUPER_UID="uid-superadmin-nik-baru";
+  const SUPER_EMAIL=SUPER_NIK.toLowerCase()+"@akun.waini-tersus.firebaseapp.com";
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(ctx.firestore().doc("pengguna/"+SUPER_NIK), {
+      nik:SUPER_NIK,nama:"Super Admin Baru",uid_auth:SUPER_UID,status:"aktif",
+      roles:["karyawan","super_admin"],role_aktif:"super_admin"
+    });
+    await setDoc(ctx.firestore().doc("data_karyawan/"+APPLICANT), {
+      nik:APPLICANT,nama:"Karyawan Uji",status_karyawan:"aktif"
+    });
+  });
+  const db=env.authenticatedContext(SUPER_UID,{email:SUPER_EMAIL}).firestore();
+  const requestRef=doc(db,"pengajuan_cuti","superadmin-nik-baru-test");
+  const payload={
+    identitas_karyawan:{nik:APPLICANT,nama:"Karyawan Uji"},
+    penginput_nik:SUPER_NIK,penginput_nama:"Super Admin Baru",penginput_role:"super_admin",
+    jenis_cuti:"pp",nama_jenis_cuti:"Cuti PP",
+    tanggal_pengajuan:Timestamp.fromDate(new Date("2026-12-01T12:00:00Z")),
+    tanggal_mulai:Timestamp.fromDate(new Date("2026-12-10T12:00:00Z")),
+    tanggal_selesai:Timestamp.fromDate(new Date("2026-12-11T12:00:00Z")),
+    jumlah_hari:2,alasan:"Keperluan keluarga",penanggung_jawab_tugas:"",
+    kota_tujuan:"",kontak_selama_cuti:{nama:"",alamat:"",telepon:""},
+    kode_divisi:"TERSUS",nomor_urut:1,tahun_nomor:2026,nomor_dokumen:"1-2026-1",
+    bulan_romawi:"",status:"diajukan",created_at:serverTimestamp(),updated_at:serverTimestamp()
+  };
+  await assertSucceeds(setDoc(requestRef,payload));
+  await assertSucceeds(updateDoc(requestRef,{alasan:"Alasan diperbarui",updated_at:serverTimestamp()}));
+  await assertSucceeds(deleteDoc(requestRef));
+});
+
 test("karyawan dapat membuat pengajuan cuti dan counter dalam satu transaksi", async () => {
   const applicantNik = APPLICANT;
   const db = env.authenticatedContext(APPLICANT_UID,{email:applicantEmail}).firestore();
