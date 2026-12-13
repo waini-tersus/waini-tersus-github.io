@@ -103,6 +103,16 @@ footer{padding:18px;background:#f1eef5;color:#6b7280}
 #entryPanel th:last-child{min-width:260px}
 #entryPanel td:last-child .attendance-note{width:250px;min-width:230px;min-height:34px;border:1px solid #d9dfe7;border-radius:8px;padding:7px 9px;font-size:11px;background:#fff;color:var(--ink)}
 #entryPanel td:last-child .attendance-note:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px #c9000b14}
+
+/* Tata letak tanggal dan pencarian dalam satu area ringkas */
+.date-picker-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.date-search{margin:8px 0 9px;max-width:100%}
+.date-search label{display:block;font-size:10px;font-weight:900;color:#176b87;margin-bottom:5px}
+.date-search input{width:100%;min-height:40px;border:1px solid #b9dfe2;border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);font-size:12px}
+.date-search input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px #c9000b14}
+@media(max-width:600px){.date-picker-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.date-pick{padding:7px 2px}.date-pick strong{font-size:10px}.date-pick small{font-size:8px}}
+@media(max-width:360px){.date-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 </style>
 
 </head>
@@ -117,7 +127,7 @@ footer{padding:18px;background:#f1eef5;color:#6b7280}
    <div class="grid"><div class="field"><label for="assignment">PENUGASAN AKTIF</label><select id="assignment"><option value="">Memuat penugasan…</option></select></div><div class="field"><label for="referenceDate">TANGGAL ACUAN</label><input id="referenceDate" type="date"></div></div>
 
    <div class="tools" style="margin-top:12px"><button class="btn" id="loadBtn" type="button">BUKA PERIODE</button><span class="hint" id="periodLabel">Pilih penugasan dan tanggal acuan.</span></div>
-   <div class="grid" style="margin-top:12px"><div class="field attendance-date-field"><label for="attendanceDate">TANGGAL INPUT ABSEN</label><select id="attendanceDate" disabled><option value="">Pilih periode dahulu</option></select><div id="datePickerGrid" class="date-picker-grid"><span class="hint">Buka periode untuk memilih tanggal.</span></div></div><div class="field"><label for="employeeSearch">CARI KARYAWAN</label><input id="employeeSearch" type="search" placeholder="Nama atau NIK"><p class="hint">Daftar karyawan tampil dalam kartu vertikal. Tidak perlu menggeser tabel ke kanan atau kiri.</p></div></div>
+   <div class="field attendance-date-field" style="margin-top:12px"><label for="attendanceDate">TANGGAL INPUT ABSEN</label><select id="attendanceDate" disabled><option value="">Pilih periode dahulu</option></select><div class="date-search"><label for="employeeSearch">CARI KARYAWAN</label><input id="employeeSearch" type="search" placeholder="Cari nama atau NIK karyawan"></div><div id="datePickerGrid" class="date-picker-grid"><span class="hint">Buka periode untuk memilih tanggal.</span></div><p class="hint">Daftar karyawan tampil dalam kartu vertikal. Tidak perlu menggeser tabel ke kanan atau kiri.</p></div>
    <p class="hint" style="margin-top:12px">Periode absensi berjalan dari tanggal 11 sampai tanggal 10 bulan berikutnya. Tanggal 1–10 termasuk periode yang dimulai tanggal 11 bulan sebelumnya. Data karyawan mengikuti daftar NIK yang sudah dibentuk pada penugasan.</p>
   </div></section>
   <section class="panel" id="entryPanel" hidden><div class="panel-head"><h2>Input Kode Kehadiran</h2><span class="tag" id="employeeCount">0 karyawan</span></div><div class="panel-body">
