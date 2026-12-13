@@ -88,18 +88,25 @@ $("print").addEventListener("click",()=>{const oldTitle=document.title;document.
 $("pdfButton").addEventListener("click",async()=>{
  const button=$("pdfButton");
  if(typeof window.html2pdf!=="function"){alert("Fitur PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.");return}
- const preview=window.open("about:blank","_blank");
- if(!preview){alert("Pratinjau diblokir browser. Izinkan pop-up untuk situs WAINI lalu coba kembali.");return}
  button.disabled=true;const old=button.textContent;button.textContent="MENYIAPKAN PRATINJAU...";
+ let overlay=null,pdfUrl=null;
  try{
-  preview.document.write('<!doctype html><html lang="id"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pratinjau Laporan Cuti</title><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#e9e9ed;color:#202b40}.actions{position:sticky;top:0;z-index:2;display:flex;gap:10px;padding:12px;background:#fff;box-shadow:0 2px 8px #0002}.actions button{border:0;border-radius:8px;padding:12px 18px;font-weight:700;font-size:14px;cursor:pointer}.back{background:#eeeaf2;color:#202b40}.save{background:#c9000b;color:#fff}iframe{display:block;width:100%;height:calc(100vh - 62px);border:0;background:#777}</style></head><body><div class="actions"><button class="back" id="back">← KEMBALI</button><button class="save" id="save">SIMPAN PDF</button></div><iframe id="pdf" title="Pratinjau PDF"></iframe></body></html>');
-  preview.document.close();
+  overlay=document.createElement("div");
+  overlay.id="cutiPdfPreview";
+  overlay.style.cssText="position:fixed;inset:0;z-index:99999;background:#e9e9ed;display:flex;flex-direction:column";
+  overlay.innerHTML='<div style="flex:none;display:flex;gap:10px;align-items:center;padding:10px;background:#fff;box-shadow:0 2px 8px #0002"><button type="button" id="cutiPdfBack" style="border:0;border-radius:8px;padding:12px 16px;background:#eeeaf2;color:#202b40;font-weight:700">← KEMBALI</button><button type="button" id="cutiPdfSave" disabled style="border:0;border-radius:8px;padding:12px 16px;background:#c9000b;color:#fff;font-weight:700;opacity:.6">MENYIAPKAN PDF...</button></div><div id="cutiPdfStatus" style="padding:12px;text-align:center;color:#202b40;font:14px Arial">Sedang membuat pratinjau PDF...</div><iframe id="cutiPdfFrame" title="Pratinjau PDF Laporan Cuti" style="display:none;flex:1;width:100%;min-height:0;border:0;background:#777"></iframe>';
+  document.body.appendChild(overlay);
+  const closePreview=()=>{if(pdfUrl)URL.revokeObjectURL(pdfUrl);overlay?.remove()};
+  overlay.querySelector("#cutiPdfBack").addEventListener("click",closePreview);
   const blob=await window.html2pdf().set({margin:[10,8,10,8],filename:"Laporan-Cuti-WAINI.pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"landscape"},pagebreak:{mode:["css","legacy"]}}).from($("reportPrintArea")).outputPdf("blob");
-  const url=URL.createObjectURL(blob);
-  preview.document.getElementById("pdf").src=url;
-  preview.document.getElementById("back").addEventListener("click",()=>{preview.close()});
-  preview.document.getElementById("save").addEventListener("click",()=>{const a=preview.document.createElement("a");a.href=url;a.download="Laporan-Cuti-WAINI.pdf";preview.document.body.appendChild(a);a.click();a.remove()});
- }catch(e){console.error("Gagal membuat pratinjau PDF:",e);preview.close();alert("Pratinjau PDF gagal dibuat: "+(e?.message||"Kesalahan tidak diketahui"))}
+  if(!blob||!blob.size)throw new Error("File PDF kosong atau gagal dibuat.");
+  pdfUrl=URL.createObjectURL(blob);
+  const frame=overlay.querySelector("#cutiPdfFrame");
+  frame.src=pdfUrl;frame.style.display="block";
+  overlay.querySelector("#cutiPdfStatus").textContent="Pratinjau PDF siap. Gunakan zoom dan geser pada dokumen.";
+  const save=overlay.querySelector("#cutiPdfSave");save.disabled=false;save.style.opacity="1";save.textContent="SIMPAN PDF";
+  save.addEventListener("click",()=>{const a=document.createElement("a");a.href=pdfUrl;a.download="Laporan-Cuti-WAINI.pdf";document.body.appendChild(a);a.click();a.remove()});
+ }catch(e){console.error("Gagal membuat pratinjau PDF:",e);overlay?.remove();if(pdfUrl)URL.revokeObjectURL(pdfUrl);alert("Pratinjau PDF gagal dibuat: "+(e?.message||"Kesalahan tidak diketahui"))}
  finally{button.disabled=false;button.textContent=old}
 });
 
