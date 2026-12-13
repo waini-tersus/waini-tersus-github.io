@@ -166,7 +166,7 @@ function showSavedDiagnostic(){
 }
 showSavedDiagnostic();
 form.addEventListener("submit",async(event)=>{
- event.preventDefault();const nik=nikInput.value.trim(),password=passwordInput.value;
+ event.preventDefault();const nik=nikInput.value.trim().toUpperCase(),password=passwordInput.value;nikInput.value=nik;
  if(!nik||!password){showMessage("NIK dan password wajib diisi.");return;}
  submitButton.disabled=true;submitButton.textContent="MEMERIKSA...";
  let tahap="pembacaan pemetaan NIK";
