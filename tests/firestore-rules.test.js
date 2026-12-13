@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { initializeTestEnvironment, assertSucceeds, assertFails } = require("@firebase/rules-unit-testing");
-const { doc, setDoc, updateDoc, runTransaction, serverTimestamp, Timestamp, collection, query, where, getDocs, deleteField } = require("firebase/firestore");
+const { doc, setDoc, updateDoc, runTransaction, serverTimestamp, Timestamp, collection, query, where, getDocs, limit, deleteField, deleteDoc } = require("firebase/firestore");
 
 const PROJECT_ID = "waini-tersus-rules-test";
 const UID = "uid-petugas-test";
@@ -87,8 +87,77 @@ const editFields = () => ({
   alasan:"Alasan diperbarui",
   updated_at:serverTimestamp()
 });
+test("Super Admin dengan NIK berbeda dari NIK lama dapat membuat, mengedit, dan menghapus pengajuan Cuti", async () => {
+  const SUPER_NIK="28B03150561";
+  const SUPER_UID="uid-superadmin-nik-baru";
+  const SUPER_EMAIL=SUPER_NIK.toLowerCase()+"@akun.waini-tersus.firebaseapp.com";
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(ctx.firestore().doc("pengguna/"+SUPER_NIK), {
+      nik:SUPER_NIK,nama:"Super Admin Baru",uid_auth:SUPER_UID,status:"aktif",
+      roles:["karyawan","super_admin"],role_aktif:"super_admin"
+    });
+    await setDoc(ctx.firestore().doc("data_karyawan/"+APPLICANT), {
+      nik:APPLICANT,nama:"Karyawan Uji",status_karyawan:"aktif"
+    });
+  });
+  const db=env.authenticatedContext(SUPER_UID,{email:SUPER_EMAIL}).firestore();
+  await assertSucceeds(getDocs(query(collection(db,"data_karyawan"),limit(1))));
+  await assertSucceeds(getDocs(query(collection(db,"riwayat_saldo_cuti"),limit(1))));
+  const requestRef=doc(db,"pengajuan_cuti","superadmin-nik-baru-test");
+  const payload={
+    identitas_karyawan:{nik:APPLICANT,nama:"Karyawan Uji"},
+    penginput_nik:SUPER_NIK,penginput_nama:"Super Admin Baru",penginput_role:"super_admin",
+    jenis_cuti:"pp",nama_jenis_cuti:"Cuti PP",
+    tanggal_pengajuan:Timestamp.fromDate(new Date("2026-12-01T12:00:00Z")),
+    tanggal_mulai:Timestamp.fromDate(new Date("2026-12-10T12:00:00Z")),
+    tanggal_selesai:Timestamp.fromDate(new Date("2026-12-11T12:00:00Z")),
+    jumlah_hari:2,alasan:"Keperluan keluarga",penanggung_jawab_tugas:"",
+    kota_tujuan:"",kontak_selama_cuti:{nama:"",alamat:"",telepon:""},
+    kode_divisi:"TERSUS",nomor_urut:1,tahun_nomor:2026,nomor_dokumen:"1-2026-1",
+    bulan_romawi:"",status:"diajukan",created_at:serverTimestamp(),updated_at:serverTimestamp()
+  };
+  await assertSucceeds(setDoc(requestRef,payload));
+  await assertSucceeds(updateDoc(requestRef,{alasan:"Alasan diperbarui",updated_at:serverTimestamp()}));
+  await assertSucceeds(deleteDoc(requestRef));
+});
+
+test("Super Admin role aktif dengan NIK baru dapat membuat penugasan pemeriksaan Cuti", async () => {
+ const n="28B03150562",u="uid-superadmin-baru",e=n.toLowerCase()+"@akun.waini-tersus.firebaseapp.com";
+ await env.withSecurityRulesDisabled(async ctx=>{await setDoc(ctx.firestore().doc("pengguna/"+n),{nik:n,nama:"Super Admin Baru",uid_auth:u,status:"aktif",roles:["karyawan","super_admin"],role_aktif:"super_admin"});});
+ const db=env.authenticatedContext(u,{email:e}).firestore();
+ await assertSucceeds(setDoc(doc(db,"penugasan_karyawan","task-cuti-superadmin-baru"),{nik:APPLICANT,nama_karyawan:"Karyawan Uji",role_tugas:"petugas",menu_id:"menu-cuti-test",nama_tugas:"Pemeriksaan Cuti",halaman_tujuan:"pemeriksaan_cuti.html",aktif:true,assigned_by:n,created_at:serverTimestamp(),updated_at:serverTimestamp(),dicabut_at:null,dicabut_oleh:null,lingkup_tipe:"perorangan",lingkup_nik:[APPLICANT],lingkup_departemen:"",lingkup_shift:""}));
+});
+test("karyawan dapat membuat pengajuan cuti dan counter dalam satu transaksi", async () => {
+  const applicantNik = APPLICANT;
+  const db = env.authenticatedContext(APPLICANT_UID,{email:applicantEmail}).firestore();
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(ctx.firestore().doc("pengguna/"+applicantNik), {nik:applicantNik,nama:"Karyawan Uji",uid_auth:APPLICANT_UID,status:"aktif",roles:["karyawan"],role_aktif:"karyawan"});
+    await setDoc(ctx.firestore().doc("data_karyawan/"+applicantNik), {status_karyawan:"aktif"});
+  });
+  const counterRef=doc(db,"counter_pengajuan_cuti","2026");
+  const requestRef=doc(db,"pengajuan_cuti","new-request-transaction-test");
+  await assertSucceeds(runTransaction(db,async tx=>{
+    const counter=await tx.get(counterRef);
+    const next=Number(counter.exists()?counter.data().nomor_terakhir||0:0)+1;
+    tx.set(counterRef,{tahun:2026,nomor_terakhir:next,updated_at:serverTimestamp()},{merge:true});
+    tx.set(requestRef,{
+      identitas_karyawan:{nik:applicantNik,nama:"Karyawan Uji"},
+      penginput_nik:applicantNik,penginput_nama:"Karyawan Uji",penginput_role:"karyawan",
+      jenis_cuti:"pp",nama_jenis_cuti:"Cuti PP",
+      tanggal_pengajuan:Timestamp.fromDate(new Date("2026-12-01T12:00:00Z")),
+      tanggal_mulai:Timestamp.fromDate(new Date("2026-12-10T12:00:00Z")),
+      tanggal_selesai:Timestamp.fromDate(new Date("2026-12-11T12:00:00Z")),
+      jumlah_hari:2,alasan:"Keperluan keluarga",penanggung_jawab_tugas:"",kota_tujuan:"",
+      kontak_selama_cuti:{nama:"",alamat:"",telepon:""},kode_divisi:"TERSUS",
+      nomor_urut:next,tahun_nomor:2026,nomor_dokumen:next+"-2026-1",bulan_romawi:"",
+      status:"diajukan",created_at:serverTimestamp(),updated_at:serverTimestamp()
+    });
+  }));
+});
+
 test("pemilik dapat mengedit pengajuan yang belum diperiksa", async () => {
   await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(ctx.firestore().doc("pengguna/"+APPLICANT), {nik:APPLICANT,nama:"Karyawan Uji",uid_auth:APPLICANT_UID,status:"aktif",roles:["karyawan"],role_aktif:"karyawan"});
     await setDoc(ctx.firestore().doc("pengajuan_cuti/"+REQUEST_ID), editableApplication(APPLICANT));
   });
   const db = env.authenticatedContext(APPLICANT_UID,{email:applicantEmail}).firestore();
@@ -110,6 +179,42 @@ test("pengajuan yang sudah diperiksa tidak dapat diedit pemohon", async () => {
   });
   const db = env.authenticatedContext(APPLICANT_UID,{email:applicantEmail}).firestore();
   await assertFails(updateDoc(doc(db,"pengajuan_cuti",REQUEST_ID),editFields()));
+});
+
+test("pemilik dapat mengedit pengajuan berstatus perlu_perbaikan", async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(ctx.firestore().doc("pengguna/"+APPLICANT), {nik:APPLICANT,nama:"Karyawan Uji",uid_auth:APPLICANT_UID,status:"aktif",roles:["karyawan"],role_aktif:"karyawan"});
+    await setDoc(ctx.firestore().doc("pengajuan_cuti/"+REQUEST_ID), {...editableApplication(APPLICANT),status:"perlu_perbaikan"});
+  });
+  const db = env.authenticatedContext(APPLICANT_UID,{email:applicantEmail}).firestore();
+  await assertSucceeds(updateDoc(doc(db,"pengajuan_cuti",REQUEST_ID),editFields()));
+});
+
+test("pemilik dapat menghapus pengajuan berstatus diajukan", async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(ctx.firestore().doc("pengguna/"+APPLICANT), {nik:APPLICANT,nama:"Karyawan Uji",uid_auth:APPLICANT_UID,status:"aktif",roles:["karyawan"],role_aktif:"karyawan"});
+    await setDoc(ctx.firestore().doc("pengajuan_cuti/"+REQUEST_ID), editableApplication(APPLICANT));
+  });
+  const db = env.authenticatedContext(APPLICANT_UID,{email:applicantEmail}).firestore();
+  await assertSucceeds(deleteDoc(doc(db,"pengajuan_cuti",REQUEST_ID)));
+});
+
+test("pemilik dapat menghapus pengajuan berstatus perlu_perbaikan", async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(ctx.firestore().doc("pengguna/"+APPLICANT), {nik:APPLICANT,nama:"Karyawan Uji",uid_auth:APPLICANT_UID,status:"aktif",roles:["karyawan"],role_aktif:"karyawan"});
+    await setDoc(ctx.firestore().doc("pengajuan_cuti/"+REQUEST_ID), {...editableApplication(APPLICANT),status:"perlu_perbaikan"});
+  });
+  const db = env.authenticatedContext(APPLICANT_UID,{email:applicantEmail}).firestore();
+  await assertSucceeds(deleteDoc(doc(db,"pengajuan_cuti",REQUEST_ID)));
+});
+
+test("pemilik tidak dapat menghapus pengajuan yang sudah diperiksa", async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(ctx.firestore().doc("pengguna/"+APPLICANT), {nik:APPLICANT,nama:"Karyawan Uji",uid_auth:APPLICANT_UID,status:"aktif",roles:["karyawan"],role_aktif:"karyawan"});
+    await setDoc(ctx.firestore().doc("pengajuan_cuti/"+REQUEST_ID), {...editableApplication(APPLICANT),status:"diperiksa"});
+  });
+  const db = env.authenticatedContext(APPLICANT_UID,{email:applicantEmail}).firestore();
+  await assertFails(deleteDoc(doc(db,"pengajuan_cuti",REQUEST_ID)));
 });
 
 test("DIAG-A: Petugas boleh update pengajuan dalam lingkup", async () => {

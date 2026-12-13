@@ -30,6 +30,7 @@ th{background:#fff5f6;color:#8e2832;font-size:9px;letter-spacing:.4px;text-trans
 .foot{text-align:center;padding:16px;color:#788193;font-size:10px;background:#f1eef5}.foot b{color:var(--red);font-style:italic}
 @media(max-width:680px){.top{padding:10px 12px}.mark{width:33px;height:33px}.brand b{font-size:11px}.brand small{font-size:9px}.btn{padding:8px 9px;font-size:9px}main{padding:16px 12px}.totals{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.total{padding:13px}.total b{font-size:23px}.profile{padding:13px}.profile strong{font-size:11px}.badge{font-size:8px}.toolbar{flex-direction:column}.toolbar input,.toolbar select{width:100%}}
  .edit-link{display:inline-block;padding:7px 10px;border-radius:7px;background:#c9000b;color:#fff;text-decoration:none;font-size:10px;font-weight:800;white-space:nowrap}.edit-link:hover{background:#a90009}
+  .print-link,.delete-link{display:inline-block;padding:7px 10px;border:0;border-radius:7px;color:#fff;text-decoration:none;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer;margin:2px}.print-link{background:#18345f}.delete-link{background:#9b1c26}.action-wrap{display:flex;flex-wrap:wrap;gap:3px;min-width:145px}
 </style>
 </head>
 <body>
@@ -59,7 +60,7 @@ th{background:#fff5f6;color:#8e2832;font-size:9px;letter-spacing:.4px;text-trans
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,getDoc,collection,getDocs,query,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,doc,getDoc,collection,getDocs,query,where,deleteDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyBT5wIWkUhSHzSA34JF7FN2HQrlO-54zWU",authDomain:"waini-tersus.firebaseapp.com",projectId:"waini-tersus",storageBucket:"waini-tersus.firebasestorage.app",messagingSenderId:"622989686247",appId:"1:622989686247:web:3419221bbf3bbccef2b942"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let applications=[],currentNik="",currentRole="";
@@ -85,8 +86,11 @@ function render(){
   const actualPeriod=r.tanggal_mulai_aktual||r.tanggal_selesai_aktual?dateText(r.tanggal_mulai_aktual)+" s.d. "+dateText(r.tanggal_selesai_aktual):"";
   const note=r.catatan_pemeriksaan||"";
   const ownerNik=r.identitas_karyawan?.nik||"",creatorNik=r.penginput_nik||"";
-  const canEdit=status==="diajukan"&&(ownerNik===currentNik||(currentRole==="super_admin"&&creatorNik===currentNik));
-  const editCell=canEdit?'<a class="edit-link" href="pengajuan_cuti.html?edit='+encodeURIComponent(r.id)+'">EDIT</a>':'<span class="detail">—</span>';
+  const canManage=["diajukan","perlu_perbaikan"].includes(status)&&(ownerNik===currentNik||(currentRole==="super_admin"&&creatorNik===currentNik));
+  const editLink=canManage?'<a class="edit-link" href="pengajuan_cuti.html?edit='+encodeURIComponent(r.id)+'">EDIT</a>':"";
+   const deleteButton=canManage?'<button class="delete-link" type="button" data-delete="'+esc(r.id)+'">HAPUS</button>':"";
+   const printLink='<a class="print-link" target="_blank" rel="noopener" href="cetak_pengajuan_cuti.html?id='+encodeURIComponent(r.id)+'">CETAK</a>';
+   const editCell='<div class="action-wrap">'+editLink+deleteButton+printLink+'</div>';
   const createdFor=currentRole==="super_admin"&&creatorNik===currentNik&&ownerNik!==currentNik?'<small>Dibuat atas nama: '+esc(r.identitas_karyawan?.nama||ownerNik)+'</small>':"";
   return '<tr><td><strong>'+esc(r.nomor_dokumen||"Nomor belum tersedia")+'</strong><small>'+esc(r.id)+'</small>'+createdFor+'</td><td><strong>'+esc(r.nama_jenis_cuti||typeNames[r.jenis_cuti]||r.jenis_cuti||"—")+'</strong><div class="detail">'+esc(r.alasan||"")+'</div></td><td>'+esc(dateText(r.tanggal_pengajuan))+'</td><td>'+esc(dateText(r.tanggal_mulai))+' s.d. '+esc(dateText(r.tanggal_selesai))+'</td><td>'+num(r.jumlah_hari)+' hari</td><td><span class="status '+statusClass(status)+'">'+esc(statusNames[status]||status||"Status tidak tersedia")+'</span>'+(note?'<div class="detail">Catatan: '+esc(note)+'</div>':"")+'</td><td><strong>'+realized+' / '+num(r.jumlah_hari)+' hari</strong><small>'+esc(realization)+'</small>'+(actualPeriod?'<small>'+esc(actualPeriod)+'</small>':"")+'</td><td>'+editCell+'</td></tr>';
  }).join(""):'<tr><td colspan="8" class="empty">'+(applications.length?"Tidak ada riwayat yang cocok dengan pencarian atau filter.":"Belum ada pengajuan cuti atas NIK Anda.")+'</td></tr>';
@@ -107,6 +111,7 @@ $("back").addEventListener("click",()=>location.href="beranda.html");
 $("logout").addEventListener("click",async()=>{try{await signOut(auth)}finally{sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")}});
 $("search").addEventListener("input",render);
 $("statusFilter").addEventListener("change",render);
+$("rows").addEventListener("click",async event=>{const button=event.target.closest("[data-delete]");if(!button)return;const id=button.dataset.delete;if(!id||!confirm("Hapus pengajuan cuti ini? Penghapusan tidak dapat dibatalkan."))return;button.disabled=true;try{await deleteDoc(doc(db,"pengajuan_cuti",id));show("Pengajuan berhasil dihapus.","info");await loadHistory(currentNik)}catch(error){button.disabled=false;show("Pengajuan gagal dihapus. Kode: "+(error.code||error.message||"error"),"error")}});
 onAuthStateChanged(auth,async user=>{
  const nik=sessionStorage.getItem("wt_nik"),role=sessionStorage.getItem("wt_role");currentNik=nik||"";currentRole=role||"";
  if(!user||!nik||!role){
