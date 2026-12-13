@@ -420,6 +420,11 @@ onAuthStateChanged(auth,async user=>{
   document.getElementById("accountRole").textContent=roleNames[role];
   await loadDailyTasks(nik,role);
 
+  // Grup Tugas Harian dan Bulanan wajib terlihat untuk Leader dan Super Admin.
+  // Isi kartu tetap mengikuti penugasan yang cocok dengan NIK akun aktif.
+  const dailyTaskGroup=dailyTasksWall?.closest(".menu-group");
+  if(dailyTaskGroup) dailyTaskGroup.hidden=!["leader","super_admin","admin","petugas"].includes(role);
+
   // Menu Super Admin hanya dibuka setelah profil dan role_aktif tervalidasi.
   // Default HTML hidden memastikan menu tidak tampil pada peran lain.
   const menuSuperAdmin=document.getElementById("superAdminMenuGroup");
