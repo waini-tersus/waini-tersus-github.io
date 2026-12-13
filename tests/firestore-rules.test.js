@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { initializeTestEnvironment, assertSucceeds, assertFails } = require("@firebase/rules-unit-testing");
-const { doc, setDoc, updateDoc, runTransaction, serverTimestamp, Timestamp, collection, query, where, getDocs, deleteField } = require("firebase/firestore");
+const { doc, setDoc, updateDoc, runTransaction, serverTimestamp, Timestamp, collection, query, where, getDocs, deleteField, deleteDoc } = require("firebase/firestore");
 
 const PROJECT_ID = "waini-tersus-rules-test";
 const UID = "uid-petugas-test";
@@ -111,6 +111,42 @@ test("pengajuan yang sudah diperiksa tidak dapat diedit pemohon", async () => {
   });
   const db = env.authenticatedContext(APPLICANT_UID,{email:applicantEmail}).firestore();
   await assertFails(updateDoc(doc(db,"pengajuan_cuti",REQUEST_ID),editFields()));
+});
+
+test("pemilik dapat mengedit pengajuan berstatus perlu_perbaikan", async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(ctx.firestore().doc("pengguna/"+APPLICANT), {nik:APPLICANT,nama:"Karyawan Uji",uid_auth:APPLICANT_UID,status:"aktif",roles:["karyawan"],role_aktif:"karyawan"});
+    await setDoc(ctx.firestore().doc("pengajuan_cuti/"+REQUEST_ID), {...editableApplication(APPLICANT),status:"perlu_perbaikan"});
+  });
+  const db = env.authenticatedContext(APPLICANT_UID,{email:applicantEmail}).firestore();
+  await assertSucceeds(updateDoc(doc(db,"pengajuan_cuti",REQUEST_ID),editFields()));
+});
+
+test("pemilik dapat menghapus pengajuan berstatus diajukan", async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(ctx.firestore().doc("pengguna/"+APPLICANT), {nik:APPLICANT,nama:"Karyawan Uji",uid_auth:APPLICANT_UID,status:"aktif",roles:["karyawan"],role_aktif:"karyawan"});
+    await setDoc(ctx.firestore().doc("pengajuan_cuti/"+REQUEST_ID), editableApplication(APPLICANT));
+  });
+  const db = env.authenticatedContext(APPLICANT_UID,{email:applicantEmail}).firestore();
+  await assertSucceeds(deleteDoc(doc(db,"pengajuan_cuti",REQUEST_ID)));
+});
+
+test("pemilik dapat menghapus pengajuan berstatus perlu_perbaikan", async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(ctx.firestore().doc("pengguna/"+APPLICANT), {nik:APPLICANT,nama:"Karyawan Uji",uid_auth:APPLICANT_UID,status:"aktif",roles:["karyawan"],role_aktif:"karyawan"});
+    await setDoc(ctx.firestore().doc("pengajuan_cuti/"+REQUEST_ID), {...editableApplication(APPLICANT),status:"perlu_perbaikan"});
+  });
+  const db = env.authenticatedContext(APPLICANT_UID,{email:applicantEmail}).firestore();
+  await assertSucceeds(deleteDoc(doc(db,"pengajuan_cuti",REQUEST_ID)));
+});
+
+test("pemilik tidak dapat menghapus pengajuan yang sudah diperiksa", async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(ctx.firestore().doc("pengguna/"+APPLICANT), {nik:APPLICANT,nama:"Karyawan Uji",uid_auth:APPLICANT_UID,status:"aktif",roles:["karyawan"],role_aktif:"karyawan"});
+    await setDoc(ctx.firestore().doc("pengajuan_cuti/"+REQUEST_ID), {...editableApplication(APPLICANT),status:"diperiksa"});
+  });
+  const db = env.authenticatedContext(APPLICANT_UID,{email:applicantEmail}).firestore();
+  await assertFails(deleteDoc(doc(db,"pengajuan_cuti",REQUEST_ID)));
 });
 
 test("DIAG-A: Petugas boleh update pengajuan dalam lingkup", async () => {
