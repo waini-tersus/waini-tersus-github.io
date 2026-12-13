@@ -180,7 +180,7 @@ async function loadAssignments(){
  if(!assignments.length)message("Tidak ditemukan penugasan aktif untuk halaman Input Absensi pada peran ini.","bad");else message(role==="super_admin"?"Super Admin dapat memilih seluruh petugas dengan penugasan Input Absensi aktif.":"Sesi aktif. Pilih penugasan dan periode absensi.","good");
 }
 async function chooseAssignment(id){
- clearPeriod();assignment=assignments.find(a=>a.id===id)||null;$("assignment").value=assignment?.id||"";$("recapAssignment").value=assignment?.id||"";
+ clearPeriod();recapPeriod=null;recapDates=[];recapSavedData={};assignment=assignments.find(a=>a.id===id)||null;$("assignment").value=assignment?.id||"";$("recapAssignment").value=assignment?.id||"";
  if(!assignment)return;
  if(assignment.isSuperAdminAll){
   const all=await getDocs(collection(db,"data_karyawan"));
@@ -434,7 +434,7 @@ async function save(){
 function showTab(name){
  activeTab=name;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
  $("inputView").hidden=name!=="input";$("recapView").hidden=name!=="recap";$("historyView").hidden=name!=="history";
- if(name==="recap"){renderRecap();if(period&&assignment){refreshSavedRecapData().then(renderRecap).catch(e=>message("Rekap gagal disegarkan dari Firestore: "+(e.code||e.message),"bad"))}else{message("Pilih penugasan pada tab Input Absen, tentukan tanggal acuan, lalu tekan BUKA PERIODE. Setelah periode dimuat, rekap dapat diperbarui.","")}}if(name==="history"&&!historyLoaded)loadHistory().catch(e=>message("Riwayat tidak dapat dimuat: "+(e.code||e.message),"bad"));
+ if(name==="recap"){renderRecap();if(recapPeriod&&assignment){refreshSavedRecapData().then(renderRecap).catch(e=>message("Rekap gagal disegarkan dari Firestore: "+(e.code||e.message),"bad"))}else{message("Pilih penugasan dan periode pada tab REKAP ABSEN, lalu tekan TAMPILKAN REKAP.","")}}if(name==="history"&&!historyLoaded)loadHistory().catch(e=>message("Riwayat tidak dapat dimuat: "+(e.code||e.message),"bad"));
 }
 $("assignment").addEventListener("change",async e=>{try{await chooseAssignment(e.target.value)}catch(x){message("Gagal memuat lingkup penugasan: "+(x.code||x.message),"bad")}});
 $("recapAssignment").addEventListener("change",async e=>{try{await chooseAssignment(e.target.value);if(assignment)message("Penugasan dimuat. Tekan BUKA / MUAT ULANG PERIODE untuk menyiapkan rekap.","good")}catch(x){message("Gagal memuat lingkup penugasan: "+(x.code||x.message),"bad")}});
