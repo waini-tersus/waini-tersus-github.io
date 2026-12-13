@@ -87,6 +87,34 @@ const editFields = () => ({
   alasan:"Alasan diperbarui",
   updated_at:serverTimestamp()
 });
+test("karyawan dapat membuat pengajuan cuti dan counter dalam satu transaksi", async () => {
+  const applicantNik = APPLICANT;
+  const db = env.authenticatedContext(APPLICANT_UID,{email:applicantEmail}).firestore();
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(ctx.firestore().doc("pengguna/"+applicantNik), {nik:applicantNik,nama:"Karyawan Uji",uid_auth:APPLICANT_UID,status:"aktif",roles:["karyawan"],role_aktif:"karyawan"});
+    await setDoc(ctx.firestore().doc("data_karyawan/"+applicantNik), {status_karyawan:"aktif"});
+  });
+  const counterRef=doc(db,"counter_pengajuan_cuti","2026");
+  const requestRef=doc(db,"pengajuan_cuti","new-request-transaction-test");
+  await assertSucceeds(runTransaction(db,async tx=>{
+    const counter=await tx.get(counterRef);
+    const next=Number(counter.exists()?counter.data().nomor_terakhir||0:0)+1;
+    tx.set(counterRef,{tahun:2026,nomor_terakhir:next,updated_at:serverTimestamp()},{merge:true});
+    tx.set(requestRef,{
+      identitas_karyawan:{nik:applicantNik,nama:"Karyawan Uji"},
+      penginput_nik:applicantNik,penginput_nama:"Karyawan Uji",penginput_role:"karyawan",
+      jenis_cuti:"pp",nama_jenis_cuti:"Cuti PP",
+      tanggal_pengajuan:Timestamp.fromDate(new Date("2026-12-01T12:00:00Z")),
+      tanggal_mulai:Timestamp.fromDate(new Date("2026-12-10T12:00:00Z")),
+      tanggal_selesai:Timestamp.fromDate(new Date("2026-12-11T12:00:00Z")),
+      jumlah_hari:2,alasan:"Keperluan keluarga",penanggung_jawab_tugas:"",kota_tujuan:"",
+      kontak_selama_cuti:{nama:"",alamat:"",telepon:""},kode_divisi:"TERSUS",
+      nomor_urut:next,tahun_nomor:2026,nomor_dokumen:next+"-2026-1",bulan_romawi:"",
+      status:"diajukan",created_at:serverTimestamp(),updated_at:serverTimestamp()
+    });
+  }));
+});
+
 test("pemilik dapat mengedit pengajuan yang belum diperiksa", async () => {
   await env.withSecurityRulesDisabled(async ctx => {
     await setDoc(ctx.firestore().doc("pengguna/"+APPLICANT), {nik:APPLICANT,nama:"Karyawan Uji",uid_auth:APPLICANT_UID,status:"aktif",roles:["karyawan"],role_aktif:"karyawan"});
