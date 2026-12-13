@@ -89,9 +89,9 @@ $("apply").addEventListener("click",applyFilters);$("refresh").addEventListener(
  const main=document.querySelector("main.wrap"), notice=$("notice"), cards=$("metrics"), grid=document.querySelector(".grid"), table=document.querySelector(".panel:has(#rows)"), actions=document.querySelector(".section-actions");
  if(!main||!notice||!cards||!grid||!table||!actions)return;
  const nav=document.createElement("div");nav.className="cuti-tabs";nav.setAttribute("role","tablist");nav.setAttribute("aria-label","Bagian laporan cuti");
- const specs=[["monitoring","Monitoring Cuti"],["evaluasi","Evaluasi Cuti"],["laporan","Laporan Cuti"]];
+ const specs=[["laporan","Laporan Cuti"],["evaluasi","Evaluasi Cuti"],["monitoring","Monitoring Cuti"]];
  const panes={};
- specs.forEach(([id,label],i)=>{const b=document.createElement("button");b.type="button";b.className="cuti-tab"+(i===0?" active":"");b.textContent=label;b.setAttribute("role","tab");b.setAttribute("aria-selected",i===0?"true":"false");b.addEventListener("click",()=>activate(id));nav.appendChild(b);const p=document.createElement("section");p.className="cuti-tab-pane";p.dataset.pane=id;p.hidden=i!==0;panes[id]=p;});
+ specs.forEach(([id,label],i)=>{const b=document.createElement("button");b.type="button";b.className="cuti-tab"+(i===0?" active":"");b.textContent=label;b.setAttribute("role","tab");b.setAttribute("aria-selected",i===0?"true":"false");b.addEventListener("click",()=>activate(id));nav.appendChild(b);const p=document.createElement("section");p.className="cuti-tab-pane";p.dataset.pane=id;p.hidden=id!=="laporan";panes[id]=p;});
  notice.after(nav);
  main.insertBefore(panes.monitoring,nav.nextSibling);main.insertBefore(panes.evaluasi,panes.monitoring.nextSibling);main.insertBefore(panes.laporan,panes.evaluasi.nextSibling);
  panes.monitoring.append(cards,grid.querySelector(":scope > div:last-child"));
