@@ -121,6 +121,12 @@ test("Super Admin dengan NIK berbeda dari NIK lama dapat membuat, mengedit, dan 
   await assertSucceeds(deleteDoc(requestRef));
 });
 
+test("Super Admin role aktif dengan NIK baru dapat membuat penugasan pemeriksaan Cuti", async () => {
+ const n="28B03150562",u="uid-superadmin-baru",e=n.toLowerCase()+"@akun.waini-tersus.firebaseapp.com";
+ await env.withSecurityRulesDisabled(async ctx=>{await setDoc(ctx.firestore().doc("pengguna/"+n),{nik:n,nama:"Super Admin Baru",uid_auth:u,status:"aktif",roles:["karyawan","super_admin"],role_aktif:"super_admin"});});
+ const db=env.authenticatedContext(u,{email:e}).firestore();
+ await assertSucceeds(setDoc(doc(db,"penugasan_karyawan","task-cuti-superadmin-baru"),{nik:APPLICANT,nama_karyawan:"Karyawan Uji",role_tugas:"petugas",menu_id:"menu-cuti-test",nama_tugas:"Pemeriksaan Cuti",halaman_tujuan:"pemeriksaan_cuti.html",aktif:true,assigned_by:n,created_at:serverTimestamp(),updated_at:serverTimestamp(),dicabut_at:null,dicabut_oleh:null,lingkup_tipe:"perorangan",lingkup_nik:[APPLICANT],lingkup_departemen:"",lingkup_shift:""}));
+});
 test("karyawan dapat membuat pengajuan cuti dan counter dalam satu transaksi", async () => {
   const applicantNik = APPLICANT;
   const db = env.authenticatedContext(APPLICANT_UID,{email:applicantEmail}).firestore();
