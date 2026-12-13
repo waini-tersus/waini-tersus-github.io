@@ -402,7 +402,7 @@ function renderHistory(){
  $("historyRows").innerHTML=rows.length?rows.map(x=>'<article class="record-card"><div class="record-card-title">'+esc(x.nama_karyawan||"—")+' · '+esc(x.nik||"—")+'</div><div class="record-card-grid"><div class="record-card-item"><b>Waktu perubahan</b>'+esc(timeText(x.waktu_perubahan))+'</div><div class="record-card-item"><b>Tanggal absensi</b>'+esc(fmt(x.tanggal_absensi))+'</div><div class="record-card-item"><b>Kode sebelumnya</b>'+esc((x.kode_sebelumnya||"—")+" "+label(x.kode_sebelumnya))+'</div><div class="record-card-item"><b>Kode menjadi</b>'+esc((x.kode_baru||"—")+" "+label(x.kode_baru))+'</div><div class="record-card-item"><b>Pengubah</b>'+esc(x.diubah_oleh||"—")+" · "+esc(x.role_pengubah||"")+'</div><div class="record-card-item"><b>Penugasan</b>'+esc(x.nama_tugas||x.penugasan_id||"—")+'</div></div></article>').join(""):'<div class="empty">Tidak ada riwayat yang cocok.</div>';
 }
 async function loadHistory(){
- $("historyRows").innerHTML='<tr><td colspan="7" class="empty">Memuat riwayat…</td></tr>';
+ $("historyRows").innerHTML='<div class="empty">Memuat riwayat…</div>';
  const s=role==="super_admin"?await getDocs(collection(db,"riwayat_perubahan_absensi")):await getDocs(query(collection(db,"riwayat_perubahan_absensi"),where("diubah_oleh","==",nik)));
  history=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.waktu_perubahan?.seconds||0)-(a.waktu_perubahan?.seconds||0));historyLoaded=true;renderHistory();
 }
