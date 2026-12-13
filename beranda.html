@@ -418,7 +418,7 @@ onAuthStateChanged(auth,async user=>{
 
   // Tugas Harian dan Bulanan hanya ditampilkan untuk Admin dan Petugas.
   const dailyTaskGroup=dailyTasksWall?.closest(".menu-group");
-  if(dailyTaskGroup) dailyTaskGroup.hidden=!["admin","petugas"].includes(role);
+  if(dailyTaskGroup) dailyTaskGroup.hidden=!["super_admin","admin","petugas"].includes(role);
 
   // Menu Super Admin hanya dibuka setelah profil dan role_aktif tervalidasi.
   // Default HTML hidden memastikan menu tidak tampil pada peran lain.
