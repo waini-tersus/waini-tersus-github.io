@@ -101,6 +101,7 @@ test("Super Admin dengan NIK berbeda dari NIK lama dapat membuat, mengedit, dan 
     });
   });
   const db=env.authenticatedContext(SUPER_UID,{email:SUPER_EMAIL}).firestore();
+  await assertSucceeds(getDocs(query(collection(db,"data_karyawan"),limit(1))));
   const requestRef=doc(db,"pengajuan_cuti","superadmin-nik-baru-test");
   const payload={
     identitas_karyawan:{nik:APPLICANT,nama:"Karyawan Uji"},
