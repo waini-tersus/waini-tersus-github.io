@@ -33,7 +33,7 @@
 <section class="panel"><h2>Indikator Evaluasi</h2><div class="panel-body" id="evaluation"><span class="muted">Menunggu data…</span></div></section>
 </div></div>
 <section class="panel" id="reportPrintArea"><h2>LAPORAN CUTI<br><span style="font-size:10px;font-weight:400">MONITORING &amp; EVALUASI CUTI WAINI-TERSUS</span> <span id="rowCount" class="muted"></span></h2><div class="table-wrap"><table><thead><tr><th>Hari</th><th>Nama</th><th>Jabatan</th><th>Departemen</th><th>Tgl Masuk Kembali</th><th>NIK</th><th>Mulai</th><th>Selesai</th><th>Jenis Cuti</th></tr></thead><tbody id="rows"><tr><td colspan="9" class="empty">Memuat data…</td></tr></tbody></table></div></section>
-<div class="section-actions"><button class="btn light" id="backButton" type="button">← KEMBALI</button><button class="btn primary" id="print" type="button">CETAK / PRATINJAU</button><button class="btn light" id="pdfButton" type="button">SIMPAN PDF</button></div>
+<div class="section-actions"><button class="btn primary" id="print" type="button">CETAK</button><button class="btn light" id="pdfButton" type="button">SIMPAN</button></div>
 </main><footer>WAINI-TERSUS · Data ditampilkan sesuai hak akses akun dan lingkup penugasan.</footer>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
 <script type="module">
@@ -84,16 +84,24 @@ function render(){
  $("rows").innerHTML=visible.length?visible.sort((a,b)=>(date(b.tanggal_pengajuan)||0)-(date(a.tanggal_pengajuan)||0)).map(x=>'<tr><td>'+esc(x.jumlah_hari||0)+'</td><td>'+esc(x.nama)+'</td><td>'+esc(x.jabatan)+'</td><td>'+esc(x.departemen)+'</td><td>'+fmt(returnDate(x))+'</td><td>'+esc(x.nik)+'</td><td>'+fmt(x.tanggal_mulai)+'</td><td>'+fmt(x.tanggal_selesai)+'</td><td>'+esc(x.jenis)+'</td></tr>').join(""):'<tr><td colspan="9" class="empty">Tidak ada pengajuan sesuai filter.</td></tr>';
 }
 $("apply").addEventListener("click",applyFilters);$("refresh").addEventListener("click",load);
-$("backButton").addEventListener("click",()=>{location.href="beranda.html"});
 $("print").addEventListener("click",()=>{const oldTitle=document.title;document.title="Laporan-Cuti-WAINI";window.print();setTimeout(()=>{document.title=oldTitle},1200)});
-$("pdfButton").addEventListener("click",async()=>{const button=$("pdfButton");if(typeof window.html2pdf!=="function"){alert("Fitur PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.");return}
-const preview=window.open("about:blank","_blank");if(!preview){alert("Pratinjau diblokir browser. Izinkan pop-up untuk situs WAINI lalu coba kembali.");return}
-button.disabled=true;const old=button.textContent;button.textContent="MENYIAPKAN PRATINJAU...";
-try{preview.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Menyiapkan Pratinjau PDF</title></head><body style="font:16px Arial;padding:24px">Menyiapkan pratinjau laporan cuti…</body></html>');preview.document.close();
-const blob=await window.html2pdf().set({margin:[10,8,10,8],filename:"Laporan-Cuti-WAINI.pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"landscape"},pagebreak:{mode:["css","legacy"]}}).from($("reportPrintArea")).outputPdf("blob");
-const url=URL.createObjectURL(blob);preview.location.href=url;
-}catch(e){console.error("Gagal membuat pratinjau PDF:",e);preview.close();alert("Pratinjau PDF gagal dibuat: "+(e?.message||"Kesalahan tidak diketahui"))}
-finally{button.disabled=false;button.textContent=old}});
+$("pdfButton").addEventListener("click",async()=>{
+ const button=$("pdfButton");
+ if(typeof window.html2pdf!=="function"){alert("Fitur PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.");return}
+ const preview=window.open("about:blank","_blank");
+ if(!preview){alert("Pratinjau diblokir browser. Izinkan pop-up untuk situs WAINI lalu coba kembali.");return}
+ button.disabled=true;const old=button.textContent;button.textContent="MENYIAPKAN PRATINJAU...";
+ try{
+  preview.document.write('<!doctype html><html lang="id"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pratinjau Laporan Cuti</title><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#e9e9ed;color:#202b40}.actions{position:sticky;top:0;z-index:2;display:flex;gap:10px;padding:12px;background:#fff;box-shadow:0 2px 8px #0002}.actions button{border:0;border-radius:8px;padding:12px 18px;font-weight:700;font-size:14px;cursor:pointer}.back{background:#eeeaf2;color:#202b40}.save{background:#c9000b;color:#fff}iframe{display:block;width:100%;height:calc(100vh - 62px);border:0;background:#777}</style></head><body><div class="actions"><button class="back" id="back">← KEMBALI</button><button class="save" id="save">SIMPAN PDF</button></div><iframe id="pdf" title="Pratinjau PDF"></iframe></body></html>');
+  preview.document.close();
+  const blob=await window.html2pdf().set({margin:[10,8,10,8],filename:"Laporan-Cuti-WAINI.pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"landscape"},pagebreak:{mode:["css","legacy"]}}).from($("reportPrintArea")).outputPdf("blob");
+  const url=URL.createObjectURL(blob);
+  preview.document.getElementById("pdf").src=url;
+  preview.document.getElementById("back").addEventListener("click",()=>{preview.close()});
+  preview.document.getElementById("save").addEventListener("click",()=>{const a=preview.document.createElement("a");a.href=url;a.download="Laporan-Cuti-WAINI.pdf";preview.document.body.appendChild(a);a.click();a.remove()});
+ }catch(e){console.error("Gagal membuat pratinjau PDF:",e);preview.close();alert("Pratinjau PDF gagal dibuat: "+(e?.message||"Kesalahan tidak diketahui"))}
+ finally{button.disabled=false;button.textContent=old}
+});
 
 /* Navigasi tiga tab utama: Laporan, Evaluasi, dan Monitoring Cuti. */
 (function setupTabs(){
