@@ -347,7 +347,7 @@ function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&"
 function loadDailyTasks(nik,role){
  if(!dailyTasksWall)return;
  const nikAktif=String(nik??"").trim();
- if(role!=="super_admin"&&!["leader","admin","petugas"].includes(role)){
+ if(!["admin","petugas"].includes(role)){
   dailyTasksWall.innerHTML='<div class="module"><div class="module-icon"><svg viewBox="0 0 48 48"><rect x="9" y="7" width="30" height="36" rx="3"/><path d="M17 7V4h14v3M16 17h16M16 25h16M16 33h10"/></svg></div><b>Tidak ada daftar tugas</b><small>Daftar penugasan tidak tersedia untuk peran ini.</small></div>';
   return;
  }
@@ -356,10 +356,8 @@ function loadDailyTasks(nik,role){
   return;
  }
  dailyTasksWall.innerHTML='<div class="module"><div class="module-icon"><svg viewBox="0 0 48 48"><rect x="9" y="7" width="30" height="36" rx="3"/><path d="M17 7V4h14v3M16 17h16M16 25h16M16 33h10"/></svg></div><b>Memuat tugas…</b><small>Sedang memeriksa penugasan.</small></div>';
- // Super Admin membaca seluruh penugasan; Admin/Petugas hanya membaca penugasan atas NIK sendiri.
- const tugasQuery=role==="super_admin"
-  ? query(collection(db,"penugasan_karyawan"))
-  : query(collection(db,"penugasan_karyawan"),where("nik","==",nikAktif));
+ // Admin dan Petugas hanya membaca penugasan atas NIK akun sendiri.
+ const tugasQuery=query(collection(db,"penugasan_karyawan"),where("nik","==",nikAktif));
  onSnapshot(tugasQuery,async snap=>{
   let items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.aktif===true);
   if(role!=="super_admin")items=items.filter(t=>String(t.nik??"").trim()===nikAktif);
@@ -372,9 +370,7 @@ function loadDailyTasks(nik,role){
   items=[...uniqueTasks.values()];
   items.sort((a,b)=>(a.nama_tugas||"").localeCompare(b.nama_tugas||"","id"));
   if(!items.length){
-   const msg=role==="super_admin"
-    ?"Belum ada penugasan aktif di seluruh sistem."
-    :"Belum ada tugas aktif yang ditetapkan untuk akun ini.";
+   const msg="Belum ada tugas aktif yang ditetapkan untuk akun ini.";
    dailyTasksWall.innerHTML='<div class="module"><div class="module-icon"><svg viewBox="0 0 48 48"><rect x="9" y="7" width="30" height="36" rx="3"/><path d="M17 7V4h14v3M16 17h16M16 25h16M16 33h10"/></svg></div><b>Belum ada tugas</b><small>'+escapeHtml(msg)+'</small></div>';
    return;
   }
@@ -420,10 +416,9 @@ onAuthStateChanged(auth,async user=>{
   document.getElementById("accountRole").textContent=roleNames[role];
   await loadDailyTasks(nik,role);
 
-  // Grup Tugas Harian dan Bulanan wajib terlihat untuk Leader dan Super Admin.
-  // Isi kartu tetap mengikuti penugasan yang cocok dengan NIK akun aktif.
+  // Tugas Harian dan Bulanan hanya ditampilkan untuk Admin dan Petugas.
   const dailyTaskGroup=dailyTasksWall?.closest(".menu-group");
-  if(dailyTaskGroup) dailyTaskGroup.hidden=!["leader","super_admin","admin","petugas"].includes(role);
+  if(dailyTaskGroup) dailyTaskGroup.hidden=!["admin","petugas"].includes(role);
 
   // Menu Super Admin hanya dibuka setelah profil dan role_aktif tervalidasi.
   // Default HTML hidden memastikan menu tidak tampil pada peran lain.
