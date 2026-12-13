@@ -122,7 +122,7 @@ service cloud.firestore {
   match /peran/{kodePeran}{allow get,list: if sudahLogin();allow create,update,delete: if false;}
   match /data_karyawan/{nik}{
    allow get: if superAdminAktif()||superAdminCutiAktif()||(emailSesuaiNik(nik)&&resource.data.nik==nik&&resource.data.status_karyawan=="aktif")||(nikDalamLingkupAbsensi(nik)&&resource.data.nik==nik&&resource.data.status_karyawan=="aktif")||(aksesCutiPetugasAktif()&&resource.data.nik==nik&&resource.data.status_karyawan=="aktif"&&((get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_tipe=="perorangan"&&nik in get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_nik)||(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_tipe=="departemen"&&resource.data.departemen==get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_departemen)||(get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_tipe=="shift"&&resource.data.shift_kerja==get(/databases/$(database)/documents/akses_pemeriksaan_cuti/$(request.auth.uid)).data.lingkup_shift)));
-   allow list: if superAdminAktif();
+   allow list: if superAdminAktif()||superAdminCutiAktif();
    allow create,update: if superAdminAktif()&&request.resource.data.nik==nik;
    allow delete: if false;
   }
@@ -204,8 +204,8 @@ service cloud.firestore {
    allow delete: if false;
   }
   match /riwayat_saldo_cuti/{id}{
-   allow get,list: if superAdminAktif()||(sudahLogin()&&resource.data.nik is string&&emailSesuaiNik(resource.data.nik));
-   allow create: if superAdminAktif()&&request.resource.data.keys().hasAll(["nik","nama_karyawan","jenis_cuti","aksi","perubahan","saldo_setelah","catatan","saldo_id","oleh_nik","oleh_nama","created_at"])&&request.resource.data.keys().hasOnly(["nik","nama_karyawan","jenis_cuti","aksi","perubahan","saldo_setelah","catatan","saldo_id","oleh_nik","oleh_nama","created_at"])&&request.resource.data.nik is string&&request.resource.data.nama_karyawan is string&&request.resource.data.jenis_cuti in ["lokal","roster","masa_kerja","pp"]&&request.resource.data.aksi is string&&request.resource.data.perubahan is number&&request.resource.data.saldo_setelah is number&&request.resource.data.catatan is string&&request.resource.data.saldo_id is string&&request.resource.data.oleh_nik=="28B03150560"&&request.resource.data.oleh_nama is string&&request.resource.data.created_at==request.time;
+   allow get,list: if superAdminCutiAktif()||(sudahLogin()&&resource.data.nik is string&&emailSesuaiNik(resource.data.nik));
+   allow create: if superAdminCutiAktif()&&request.resource.data.keys().hasAll(["nik","nama_karyawan","jenis_cuti","aksi","perubahan","saldo_setelah","catatan","saldo_id","oleh_nik","oleh_nama","created_at"])&&request.resource.data.keys().hasOnly(["nik","nama_karyawan","jenis_cuti","aksi","perubahan","saldo_setelah","catatan","saldo_id","oleh_nik","oleh_nama","created_at"])&&request.resource.data.nik is string&&request.resource.data.nama_karyawan is string&&request.resource.data.jenis_cuti in ["lokal","roster","masa_kerja","pp"]&&request.resource.data.aksi is string&&request.resource.data.perubahan is number&&request.resource.data.saldo_setelah is number&&request.resource.data.catatan is string&&request.resource.data.saldo_id is string&&request.resource.data.oleh_nik==nikLoginCuti()&&request.resource.data.oleh_nama is string&&request.resource.data.created_at==request.time;
    allow update,delete: if false;
   }
   match /data_absensi/{id}{
