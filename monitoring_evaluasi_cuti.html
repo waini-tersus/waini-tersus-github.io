@@ -82,7 +82,7 @@ function render(){
  const returnDate=x=>{const saved=pick(x,"tanggal_masuk_kembali","tgl_masuk_kembali","tanggal_kembali");if(saved)return saved;const endDate=date(x.tanggal_selesai);if(!endDate)return null;const next=new Date(endDate);next.setDate(next.getDate()+1);return next};
  $("rows").innerHTML=visible.length?visible.sort((a,b)=>(date(b.tanggal_pengajuan)||0)-(date(a.tanggal_pengajuan)||0)).map(x=>'<tr><td>'+esc(x.jumlah_hari||0)+'</td><td>'+esc(x.nama)+'</td><td>'+esc(x.jabatan)+'</td><td>'+esc(x.departemen)+'</td><td>'+fmt(returnDate(x))+'</td><td>'+esc(x.nik)+'</td><td>'+fmt(x.tanggal_mulai)+'</td><td>'+fmt(x.tanggal_selesai)+'</td><td>'+esc(x.jenis)+'</td></tr>').join(""):'<tr><td colspan="9" class="empty">Tidak ada pengajuan sesuai filter.</td></tr>';
 }
-$"apply").addEventListener("click",applyFilters);$("refresh").addEventListener("click",load);$("print").addEventListener("click",()=>window.print());
+$("apply").addEventListener("click",applyFilters);$("refresh").addEventListener("click",load);$("print").addEventListener("click",()=>window.print());
 
 /* Navigasi tiga tab utama: Laporan, Evaluasi, dan Monitoring Cuti. */
 (function setupTabs(){
