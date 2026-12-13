@@ -89,6 +89,7 @@ const editFields = () => ({
 });
 test("pemilik dapat mengedit pengajuan yang belum diperiksa", async () => {
   await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(ctx.firestore().doc("pengguna/"+APPLICANT), {nik:APPLICANT,nama:"Karyawan Uji",uid_auth:APPLICANT_UID,status:"aktif",roles:["karyawan"],role_aktif:"karyawan"});
     await setDoc(ctx.firestore().doc("pengajuan_cuti/"+REQUEST_ID), editableApplication(APPLICANT));
   });
   const db = env.authenticatedContext(APPLICANT_UID,{email:applicantEmail}).firestore();
