@@ -161,13 +161,14 @@ footer{padding:18px;background:#f1eef5;color:#6b7280}
    <div class="grid" style="margin-bottom:12px"><div class="field"><label for="recapAssignment">PENUGASAN</label><select id="recapAssignment"><option value="">Pilih penugasan…</option></select></div><div class="field"><label for="recapPeriodYear">TAHUN PERIODE</label><select id="recapPeriodYear"></select></div><div class="field"><label for="recapPeriodSelect">PILIH PERIODE ABSENSI</label><select id="recapPeriodSelect"></select></div><div class="field" style="align-self:end"><button class="btn" id="recapOpenPeriodBtn" type="button">TAMPILKAN REKAP</button></div></div>
    <div id="recapSuperAdminFilters" hidden style="margin:12px 0;padding:13px;border:1px solid #dce8f4;border-radius:12px;background:#f7fbff"><div class="filter-groups"><section class="filter-group"><div class="filter-group-head"><strong>PILIH DEPARTEMEN</strong><span class="filter-group-note">Sesuai data_karyawan</span></div><div id="recapDepartmentChecklist" class="filter-checklist"></div></section><section class="filter-group"><div class="filter-group-head"><strong>PILIH SHIFT KERJA</strong><span class="filter-group-note">Sesuai departemen terpilih</span></div><div id="recapShiftChecklist" class="filter-checklist"></div></section></div><p class="hint" style="margin:10px 0 0">Filter rekap Super Admin. Ringkasan dan daftar karyawan langsung mengikuti checklist.</p></div>
    <p class="hint" id="recapLabel">Pilih penugasan dan periode absensi, lalu tekan TAMPILKAN REKAP.</p>
-   <div class="tools" style="justify-content:flex-end;margin:14px 0 4px"><button class="btn" id="exportRecapBtn" type="button" disabled>↓ EXPORT KE EXCEL</button></div>
+   
   </div></section>
  </section>
  <section id="historyView" hidden>
   <section class="panel"><div class="panel-head"><h2>Riwayat Perubahan Absensi</h2><button class="btn light" id="refreshHistoryBtn" type="button">MUAT ULANG</button></div><div class="panel-body">
    <div class="tools"><input id="historySearch" type="search" placeholder="Cari nama, NIK, tanggal, atau kode"><span class="tag" id="historyCount">0 riwayat</span></div>
-   <div id="historyRows" class="record-cards" style="margin-top:10px"><div class="empty">Riwayat belum dimuat.</div></div>
+   <div class="table-wrap" style="margin-top:10px"><table class="history-table" style="min-width:1120px"><thead><tr><th>WAKTU PERUBAHAN</th><th>NIK</th><th>NAMA</th><th>TANGGAL ABSENSI</th><th>KODE SEBELUMNYA</th><th>KODE BARU</th><th>PENGUBAH</th><th>PENUGASAN</th></tr></thead><tbody id="historyRows"><tr><td colspan="8" class="empty">Riwayat belum dimuat.</td></tr></tbody></table></div>
+   <div class="pager" id="historyPager" style="margin-top:10px" hidden><button class="btn light" id="historyPrevBtn" type="button">← PREVIOUS</button><span id="historyPageInfo">Halaman 1</span><button class="btn light" id="historyNextBtn" type="button">NEXT →</button></div>
   </div></section>
  </section>
 </main>
@@ -182,7 +183,7 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$
 const CODES=[["1","Masuk"],["1A","Perjalanan dinas"],["2","Cuti roster / mingguan / tahunan / 13:1"],["3","Sakit dengan surat dokter"],["4","Izin resmi"],["4A","Izin panggilan negara"],["4B","Tidak masuk pada libur nasional sesuai ketentuan roster"],["5","Terlambat / pulang cepat disetujui"],["6","Masuk kerja pada libur nasional"],["7","LWOP"],["9","Mangkir"]];
 const CODE_LABEL=Object.fromEntries(CODES);
 const EXPORT_CODES=["1","1A","2","3","4","4A","4B","5","6","7","8","9"];
-let user=null,nik="",role="",operatorName="",assignments=[],assignment=null,employees=[],period=null,periodId="",dates=[],attendance={},attendanceNotes={},original={},recapSavedData={},dirty=new Set(),history=[],page=0,activeTab="input",historyLoaded=false;
+let user=null,nik="",role="",operatorName="",assignments=[],assignment=null,employees=[],period=null,periodId="",dates=[],attendance={},attendanceNotes={},original={},recapSavedData={},dirty=new Set(),history=[],page=0,historyPage=0,activeTab="input",historyLoaded=false;
 const label=code=>CODE_LABEL[String(code)]||"";
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function message(t,type=""){ $("message").className="notice "+type;$("message").textContent=t}
@@ -314,7 +315,7 @@ function recapScopedEmployees(){
 }
 function renderRecap(){
  const ready=!!recapPeriod&&!!assignment&&employees.length>0;
- $("exportRecapBtn").disabled=!ready;
+ 
  if(!ready){$("recapLabel").textContent="Pilih penugasan dan periode absensi, lalu tekan TAMPILKAN REKAP.";return}
  $("recapLabel").textContent=(assignment.nama_tugas||"Penugasan")+" · "+fmt(recapPeriod.start)+" s.d. "+fmt(recapPeriod.end)+" · data siap diekspor dari Firestore.";
 }
@@ -471,13 +472,18 @@ function downloadExport(){
 function timeText(v){const d=v?.toDate?v.toDate():v?.seconds?new Date(v.seconds*1000):null;return d?d.toLocaleString("id-ID"):"—"}
 function renderHistory(){
  const q=$("historySearch").value.trim().toLocaleLowerCase("id"),rows=history.filter(x=>[x.nik,x.nama_karyawan,x.tanggal_absensi,x.kode_sebelumnya,x.kode_baru,x.diubah_oleh,x.nama_tugas].some(v=>String(v??"").toLocaleLowerCase("id").includes(q)));
+ const pageSize=10,totalPages=Math.max(1,Math.ceil(rows.length/pageSize));historyPage=Math.min(historyPage,totalPages-1);
+ const visible=rows.slice(historyPage*pageSize,(historyPage+1)*pageSize);
  $("historyCount").textContent=rows.length+" riwayat";
- $("historyRows").innerHTML=rows.length?rows.map(x=>'<article class="record-card"><div class="record-card-title">'+esc(x.nama_karyawan||"—")+' · '+esc(x.nik||"—")+'</div><div class="record-card-grid"><div class="record-card-item"><b>Waktu perubahan</b>'+esc(timeText(x.waktu_perubahan))+'</div><div class="record-card-item"><b>Tanggal absensi</b>'+esc(fmt(x.tanggal_absensi))+'</div><div class="record-card-item"><b>Kode sebelumnya</b>'+esc((x.kode_sebelumnya||"—")+" "+label(x.kode_sebelumnya))+'</div><div class="record-card-item"><b>Kode menjadi</b>'+esc((x.kode_baru||"—")+" "+label(x.kode_baru))+'</div><div class="record-card-item"><b>Pengubah</b>'+esc(x.diubah_oleh||"—")+" · "+esc(x.role_pengubah||"")+'</div><div class="record-card-item"><b>Penugasan</b>'+esc(x.nama_tugas||x.penugasan_id||"—")+'</div></div></article>').join(""):'<div class="empty">Tidak ada riwayat yang cocok.</div>';
+ $("historyRows").innerHTML=visible.length?visible.map(x=>'<tr><td>'+esc(timeText(x.waktu_perubahan))+'</td><td>'+esc(x.nik||"—")+'</td><td><strong>'+esc(x.nama_karyawan||"—")+'</strong></td><td>'+esc(fmt(x.tanggal_absensi))+'</td><td>'+esc((x.kode_sebelumnya||"—")+" "+label(x.kode_sebelumnya))+'</td><td>'+esc((x.kode_baru||"—")+" "+label(x.kode_baru))+'</td><td>'+esc(x.diubah_oleh||"—")+' · '+esc(x.role_pengubah||"")+'</td><td>'+esc(x.nama_tugas||x.penugasan_id||"—")+'</td></tr>').join(""):'<tr><td colspan="8" class="empty">Tidak ada riwayat yang cocok.</td></tr>';
+ $("historyPager").hidden=rows.length<=pageSize;
+ $("historyPrevBtn").disabled=historyPage===0;$("historyNextBtn").disabled=historyPage>=totalPages-1;
+ $("historyPageInfo").textContent="Halaman "+(historyPage+1)+" dari "+totalPages+" · "+visible.length+" ditampilkan";
 }
 async function loadHistory(){
  $("historyRows").innerHTML='<div class="empty">Memuat riwayat…</div>';
  const s=role==="super_admin"?await getDocs(collection(db,"riwayat_perubahan_absensi")):await getDocs(query(collection(db,"riwayat_perubahan_absensi"),where("diubah_oleh","==",nik)));
- history=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.waktu_perubahan?.seconds||0)-(a.waktu_perubahan?.seconds||0));historyLoaded=true;renderHistory();
+ history=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.waktu_perubahan?.seconds||0)-(a.waktu_perubahan?.seconds||0));historyPage=0;historyLoaded=true;renderHistory();
 }
 async function save(){
  if(!period||!assignment)throw Error("Pilih penugasan dan buka periode terlebih dahulu.");
@@ -526,7 +532,7 @@ $("assignment").addEventListener("change",async e=>{try{await chooseAssignment(e
 $("recapAssignment").addEventListener("change",async e=>{try{await chooseAssignment(e.target.value);if(assignment)message("Penugasan dimuat. Tekan BUKA / MUAT ULANG PERIODE untuk menyiapkan rekap.","good")}catch(x){message("Gagal memuat lingkup penugasan: "+(x.code||x.message),"bad")}});
 function updateRecapPeriodChoices(){const y=Number($("recapPeriodYear").value)||new Date().getFullYear(),now=new Date(),current=now.getDate()>=11?now.getMonth():now.getMonth()-1;const choices=Array.from({length:12},(_,m)=>{const a=new Date(y,m,11,12),b=new Date(y,m+1,10,12),start=iso(a),end=iso(b),ds=[];for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1))ds.push(iso(d));return{start,end,dates:ds,label:"Periode "+String(m+1).padStart(2,"0")+"/"+y+" · "+fmt(start)+" s.d. "+fmt(end)}});$("recapPeriodSelect").innerHTML=choices.map((p,i)=>'<option value="'+i+'">'+esc(p.label)+'</option>').join("");$("recapPeriodSelect").value=String(y===now.getFullYear()?(current+12)%12:0)}
 $("recapPeriodYear").innerHTML=Array.from({length:12},(_,i)=>new Date().getFullYear()-5+i).map(y=>'<option value="'+y+'">'+y+'</option>').join("");$("recapPeriodYear").value=String(new Date().getFullYear());updateRecapPeriodChoices();$("recapPeriodYear").addEventListener("change",updateRecapPeriodChoices);
-$("recapOpenPeriodBtn").addEventListener("click",async()=>{const b=$("recapOpenPeriodBtn");b.disabled=true;try{if(!assignment)throw Error("Pilih penugasan terlebih dahulu.");const y=Number($("recapPeriodYear").value),m=Number($("recapPeriodSelect").value),a=new Date(y,m,11,12),z=new Date(y,m+1,10,12),ds=[];for(let d=new Date(a);d<=z;d.setDate(d.getDate()+1))ds.push(iso(d));recapPeriod={start:iso(a),end:iso(z),dates:ds};await refreshSavedRecapData();renderRecapFilters();renderRecap();showTab("recap");message("Rekap periode "+fmt(recapPeriod.start)+" s.d. "+fmt(recapPeriod.end)+" berhasil dimuat.","good")}catch(e){message("Gagal membuka periode rekap: "+(e.code||e.message),"bad")}finally{b.disabled=false}});
+$("recapOpenPeriodBtn").addEventListener("click",async()=>{const b=$("recapOpenPeriodBtn");b.disabled=true;b.textContent="MENYIAPKAN PREVIEW…";try{if(!assignment)throw Error("Pilih penugasan terlebih dahulu.");const y=Number($("recapPeriodYear").value),m=Number($("recapPeriodSelect").value),a=new Date(y,m,11,12),z=new Date(y,m+1,10,12),ds=[];for(let d=new Date(a);d<=z;d.setDate(d.getDate()+1))ds.push(iso(d));recapPeriod={start:iso(a),end:iso(z),dates:ds};await refreshSavedRecapData();renderRecapFilters();renderRecap();await openExport()}catch(e){message("Gagal menyiapkan preview rekap: "+(e.code||e.message),"bad")}finally{b.disabled=false;b.textContent="TAMPILKAN REKAP"}});
 $("loadBtn").addEventListener("click",async()=>{const b=$("loadBtn");b.disabled=true;try{await openPeriod()}catch(e){message(e.message||e.code||"Gagal membuka periode","bad")}finally{b.disabled=false}});
 $("attendanceDate").addEventListener("change",()=>{page=0;renderEntry()});
 $("datePickerGrid").addEventListener("click",e=>{const b=e.target.closest("[data-attendance-date]");if(!b)return;if(dirty.size){message("Simpan perubahan tanggal ini sebelum berpindah tanggal agar tidak tertukar.","bad");return}$("attendanceDate").value=b.dataset.attendanceDate;renderEntry()});
@@ -540,13 +546,15 @@ $("prevBtn").addEventListener("click",()=>{if(dirty.size){message("Simpan peruba
 $("nextBtn").addEventListener("click",()=>{if(dirty.size){message("Simpan perubahan sebelum berpindah halaman.","bad");return}page++;renderEntry()});
 $("saveBtn").addEventListener("click",()=>save().catch(()=>{}));
 $("refreshRecapBtn").addEventListener("click",async()=>{const b=$("refreshRecapBtn");b.disabled=true;b.textContent="MEMUAT…";try{if(!period){if(!assignment||!employees.length)throw Error("Pilih penugasan pada tab Input Absen terlebih dahulu.");await openPeriod()}await refreshSavedRecapData();renderRecap();message("Rekap diperbarui dari data absensi tersimpan di Firestore.","good")}catch(e){message("Gagal memperbarui rekap: "+(e.code||e.message),"bad")}finally{b.disabled=false;b.textContent="PERBARUI"}});
-$("exportRecapBtn").addEventListener("click",async()=>{try{await openExport()}catch(e){message("Ekspor gagal: "+(e.message||e),"bad")}});
+
 $("downloadExportBtn").addEventListener("click",async()=>{const b=$("downloadExportBtn");b.disabled=true;b.textContent="MENYIAPKAN…";try{await refreshSavedExportData();renderExportPreview();downloadExport()}catch(e){$("exportStatus").textContent="Ekspor gagal membaca data tersimpan: "+(e.code||e.message)}finally{b.disabled=false;b.textContent="↓ DOWNLOAD EXCEL"}});
 document.addEventListener("click",e=>{if(e.target.closest("#closeExportBtn")){e.preventDefault();e.stopPropagation();closeExportModal()}},true);
 $("exportModal").addEventListener("click",e=>{if(e.target===$("exportModal"))closeExportModal()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("exportModal").hidden)closeExportModal()});
 $("refreshHistoryBtn").addEventListener("click",()=>loadHistory().catch(e=>message("Gagal memuat riwayat: "+(e.code||e.message),"bad")));
-$("historySearch").addEventListener("input",renderHistory);
+$("historySearch").addEventListener("input",()=>{historyPage=0;renderHistory()});
+$("historyPrevBtn").addEventListener("click",()=>{historyPage=Math.max(0,historyPage-1);renderHistory()});
+$("historyNextBtn").addEventListener("click",()=>{historyPage++;renderHistory()});
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 $("homeBtn").addEventListener("click",()=>location.href="beranda.html");
 $("logoutBtn").addEventListener("click",async()=>{await signOut(auth);sessionStorage.removeItem("wt_nik");sessionStorage.removeItem("wt_role");location.replace("index.html")});
