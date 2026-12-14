@@ -95,7 +95,7 @@ tbody tr:hover td{background:#fffafb}
 footer{padding:18px;background:#f1eef5;color:#6b7280}
 @media(max-width:700px){main{padding:13px}.page-head{align-items:flex-start}.panel{border-radius:15px}.panel-body{padding:13px}.head-actions{gap:5px}.head-actions button{padding:8px 10px;font-size:9px}}
 
-/* Keep the attendance-code column compact */
+.filter-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.filter-group{min-width:0;padding:10px;border:1px solid #e2eaf2;border-radius:10px;background:#fff}.filter-group-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}.filter-group-head strong{font-size:10px;color:#24334c}.filter-group-note{font-size:9px;color:#758197}.filter-checklist{display:flex;flex-wrap:wrap;gap:7px}.filter-check{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid #dce2ea;border-radius:8px;background:#fff;font-size:10px;font-weight:700;color:#263449;cursor:pointer}.filter-check input{width:15px;height:15px;margin:0;accent-color:var(--red)}@media(max-width:560px){.filter-groups{grid-template-columns:1fr}}\n/* Keep the attendance-code column compact */
 #entryPanel th:nth-child(2){width:125px;min-width:125px}
 #entryPanel td:nth-child(2){width:125px;min-width:125px}
  #entryPanel td:nth-child(2) select{width:110px;min-width:0;max-width:110px;padding:5px 6px}
@@ -133,7 +133,7 @@ footer{padding:18px;background:#f1eef5;color:#6b7280}
   <section class="panel" id="entryPanel" hidden><div class="panel-head"><h2>Input Kode Kehadiran</h2><span class="tag" id="employeeCount">0 karyawan</span></div><div class="panel-body">
    <div class="summary"><div class="metric"><small>DALAM LINGKUP TUGAS</small><strong id="mEmployees">0</strong></div><div class="metric"><small>SUDAH DIISI HARI INI</small><strong id="mFilled">0</strong></div><div class="metric"><small>MASUK / HADIR</small><strong id="mPresent">0</strong></div><div class="metric"><small>BELUM DIISI</small><strong id="mEmpty">0</strong></div></div>
    <div class="status-line"><span id="rangeLabel">0 karyawan</span><span id="pageLabel">Semua karyawan dalam daftar</span></div>
-   <div id="superAdminFilters" class="grid" hidden style="margin:12px 0;padding:12px;border:1px solid #dce8f4;border-radius:12px;background:#f7fbff"><div class="field"><label for="departmentScope">PILIH DEPARTEMEN</label><select id="departmentScope"><option value="abc">A + B + C</option><option value="ab">A + B</option><option value="a">A saja</option></select></div><div class="field"><label for="shiftScope">PILIH SHIFT KERJA</label><select id="shiftScope"><option value="1234">Shift 1 + 2 + 3 + 4</option><option value="123">Shift 1 + 2 + 3</option><option value="4">Shift 4 saja</option></select></div><p class="hint" style="grid-column:1/-1;margin:0">Filter khusus Super Admin. Daftar dan sasaran INPUT SEMUA mengikuti pilihan ini.</p></div>
+   <div id="superAdminFilters" hidden style="margin:12px 0;padding:13px;border:1px solid #dce8f4;border-radius:12px;background:#f7fbff"><div class="filter-groups"><section class="filter-group"><div class="filter-group-head"><strong>PILIH DEPARTEMEN</strong><span class="filter-group-note">Sesuai data_karyawan</span></div><div id="departmentChecklist" class="filter-checklist"><span class="hint">Memuat departemen…</span></div></section><section class="filter-group"><div class="filter-group-head"><strong>PILIH SHIFT KERJA</strong><span class="filter-group-note">Centang kombinasi shift</span></div><div id="shiftChecklist" class="filter-checklist"></div></section></div><p class="hint" style="margin:10px 0 0">Filter khusus Super Admin. Daftar dan sasaran INPUT SEMUA mengikuti semua checkbox yang dicentang.</p></div>
    <div class="bulk-entry"><div class="field"><label for="bulkCode">INPUT SEMUA KARYAWAN PADA TANGGAL TERPILIH</label><select id="bulkCode"><option value="">Pilih kode untuk semua karyawan…</option><option value="1">1 · Masuk</option><option value="1A">1A · Perjalanan dinas</option><option value="2">2 · Cuti roster / mingguan / tahunan / 13:1</option><option value="3">3 · Sakit dengan surat dokter</option><option value="4">4 · Izin resmi</option><option value="4A">4A · Izin panggilan negara</option><option value="4B">4B · Tidak masuk pada libur nasional</option><option value="5">5 · Terlambat / pulang cepat</option><option value="6">6 · Masuk kerja pada libur nasional</option><option value="7">7 · LWOP</option><option value="9">9 · Mangkir</option></select></div><label class="bulk-check"><input id="bulkOnlyEmpty" type="checkbox" checked> Hanya isi yang masih kosong (jangan timpa data yang sudah diinput)</label><button class="btn" id="bulkApplyBtn" type="button">TERAPKAN KE SEMUA</button></div>
    <div id="entryCards" class="entry-cards"><div class="empty">Buka periode untuk memuat karyawan.</div></div>
    <div class="pager" hidden><button class="btn light" id="prevBtn" type="button">← SEBELUMNYA</button><span id="saveState">Belum ada perubahan.</span><button class="btn light" id="nextBtn" type="button">BERIKUTNYA →</button></div>
@@ -224,18 +224,23 @@ async function openPeriod(){
  }
  employees.forEach(e=>{if(!attendance[e.nik])attendance[e.nik]={};if(!attendanceNotes[e.nik])attendanceNotes[e.nik]={}});
  $("attendanceDate").disabled=false;$("attendanceDate").innerHTML=dates.map(d=>'<option value="'+d+'">'+fmt(d)+'</option>').join("");$("attendanceDate").value=$("referenceDate").value;
- $("superAdminFilters").hidden=role!=="super_admin";$("departmentScope").value="abc";$("shiftScope").value="1234";$("periodLabel").textContent=fmt(period.start)+" s.d. "+fmt(period.end);$("entryPanel").hidden=false;renderEntry();renderRecap();message("Periode berhasil dimuat. Input, rekap, dan riwayat terhubung ke data periode ini.","good");
+ $("superAdminFilters").hidden=role!=="super_admin";renderSuperAdminFilters();$("periodLabel").textContent=fmt(period.start)+" s.d. "+fmt(period.end);$("entryPanel").hidden=false;renderEntry();renderRecap();message("Periode berhasil dimuat. Input, rekap, dan riwayat terhubung ke data periode ini.","good");
 }
 function selectedDate(){return $("attendanceDate").value}
+function renderSuperAdminFilters(){
+ const depts=[...new Set(employees.map(e=>String(e.departemen||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id"));
+ $("departmentChecklist").innerHTML=depts.length?depts.map((d,i)=>'<label class="filter-check"><input type="checkbox" data-department-filter value="'+esc(d)+'" checked><span>'+esc(d)+'</span></label>').join(""):'<span class="hint">Tidak ada nilai departemen pada data_karyawan.</span>';
+ const shifts=["1","2","3","4"];
+ $("shiftChecklist").innerHTML=shifts.map(v=>'<label class="filter-check"><input type="checkbox" data-shift-filter value="'+v+'" checked><span>Shift '+v+'</span></label>').join("");
+}
 function scopedEmployees(){
  if(role!=="super_admin")return employees;
- const dept=$("departmentScope")?.value||"abc",shift=$("shiftScope")?.value||"1234";
+ const selectedDepts=[...$("departmentChecklist").querySelectorAll("[data-department-filter]:checked")].map(x=>x.value.trim().toLocaleLowerCase("id"));
+ const selectedShifts=[...$("shiftChecklist").querySelectorAll("[data-shift-filter]:checked")].map(x=>x.value);
  return employees.filter(e=>{
-  const d=String(e.departemen||"").toUpperCase().replace("DEPARTEMEN","").replace("DEPARTMENT","").replace("DEPT.","").replace("DEPT","").trim();
-  const deptOK=dept==="abc"?["A","B","C"].includes(d):dept==="ab"?["A","B"].includes(d):d==="A";
-  const s=String(e.shift||"").match(/[1-4]/g)||[];
-  const shiftOK=shift==="1234"?s.length>0:shift==="123"?s.some(x=>["1","2","3"].includes(x)):s.includes("4");
-  return deptOK&&shiftOK;
+  const dept=String(e.departemen||"").trim().toLocaleLowerCase("id");
+  const shifts=String(e.shift||"").match(/[1-4]/g)||[];
+  return selectedDepts.includes(dept)&&shifts.some(x=>selectedShifts.includes(x));
  });
 }
 function filtered(){const base=scopedEmployees(),q=$("employeeSearch").value.trim().toLocaleLowerCase("id");return !q?base:base.filter(e=>e.nik.toLowerCase().includes(q)||e.nama.toLocaleLowerCase("id").includes(q)||e.departemen.toLocaleLowerCase("id").includes(q))}
@@ -484,8 +489,7 @@ $("loadBtn").addEventListener("click",async()=>{const b=$("loadBtn");b.disabled=
 $("attendanceDate").addEventListener("change",()=>{page=0;renderEntry()});
 $("datePickerGrid").addEventListener("click",e=>{const b=e.target.closest("[data-attendance-date]");if(!b)return;if(dirty.size){message("Simpan perubahan tanggal ini sebelum berpindah tanggal agar tidak tertukar.","bad");return}$("attendanceDate").value=b.dataset.attendanceDate;renderEntry()});
 $("bulkApplyBtn").addEventListener("click",()=>{const code=$("bulkCode").value;if(!period||!selectedDate())return message("Buka periode dan pilih tanggal terlebih dahulu.","bad");if(!code)return message("Pilih kode kehadiran yang akan diterapkan.","bad");const day=selectedDate(),onlyEmpty=$("bulkOnlyEmpty").checked;const targets=scopedEmployees().filter(e=>!onlyEmpty||!attendance[e.nik]?.[day]);if(!targets.length)return message("Tidak ada karyawan kosong yang perlu diisi pada tanggal ini.","");if(!confirm("Terapkan kode "+code+" kepada "+targets.length+" karyawan pada "+fmt(day)+"?"+(onlyEmpty?" Data yang sudah terisi tidak akan ditimpa.":" Data yang sudah terisi akan diganti.")))return;targets.forEach(e=>{if(!attendance[e.nik])attendance[e.nik]={};attendance[e.nik][day]=code;dirty.add(e.nik)});renderEntry();renderRecap();message("Kode "+code+" diterapkan ke "+targets.length+" karyawan. Tekan SIMPAN ABSENSI untuk menyimpan.","good")});
-$("departmentScope").addEventListener("change",()=>{page=0;renderEntry();message("Filter departemen diterapkan untuk input Super Admin.","good")});
-$("shiftScope").addEventListener("change",()=>{page=0;renderEntry();message("Filter shift kerja diterapkan untuk input Super Admin.","good")});
+$("superAdminFilters").addEventListener("change",e=>{if(!e.target.matches("[data-department-filter],[data-shift-filter]"))return;page=0;renderEntry();message("Filter checkbox departemen dan shift diterapkan untuk input Super Admin.","good")});
 $("employeeSearch").addEventListener("input",()=>{page=0;renderEntry()});
 $("entryCards").addEventListener("change",e=>{const s=e.target;if(!s.matches("select[data-nik]"))return;const n=s.dataset.nik,d=selectedDate();if(!attendance[n])attendance[n]={};if(s.value)attendance[n][d]=s.value;else delete attendance[n][d];dirty.add(n);renderEntry();renderRecap()});
 $("entryCards").addEventListener("input",e=>{const s=e.target;if(!s.matches("input[data-note-nik]"))return;const n=s.dataset.noteNik,d=selectedDate();if(!attendanceNotes[n])attendanceNotes[n]={};if(s.value.trim())attendanceNotes[n][d]=s.value;else delete attendanceNotes[n][d];dirty.add(n);$("saveState").textContent=dirty.size+" karyawan berubah, belum disimpan"});
