@@ -231,7 +231,7 @@ function scopedEmployees(){
  if(role!=="super_admin")return employees;
  const dept=$("departmentScope")?.value||"abc",shift=$("shiftScope")?.value||"1234";
  return employees.filter(e=>{
-  const d=String(e.departemen||"").toUpperCase().replace(/DEPARTEMEN|DEPARTMENT|DEPT\\.?/g,"").trim();
+  const d=String(e.departemen||"").toUpperCase().replace("DEPARTEMEN","").replace("DEPARTMENT","").replace("DEPT.","").replace("DEPT","").trim();
   const deptOK=dept==="abc"?["A","B","C"].includes(d):dept==="ab"?["A","B"].includes(d):d==="A";
   const s=String(e.shift||"").match(/[1-4]/g)||[];
   const shiftOK=shift==="1234"?s.length>0:shift==="123"?s.some(x=>["1","2","3"].includes(x)):s.includes("4");
