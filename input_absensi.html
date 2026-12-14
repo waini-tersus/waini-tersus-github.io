@@ -156,7 +156,7 @@ footer{padding:18px;background:#f1eef5;color:#6b7280}
   </div></section>
  </section>
 </main>
-<div id="exportModal" class="export-modal" hidden><section class="export-dialog" role="dialog" aria-modal="true" aria-labelledby="exportTitle"><div class="export-head"><h2 id="exportTitle">PREVIEW EXCEL REKAP ABSENSI</h2><button class="btn light" id="closeExportBtn" type="button">KEMBALI ✕</button></div><div class="export-content"><p class="hint" id="exportStatus">Menyiapkan preview Excel dari periode dan filter rekap yang dipilih…</p><div id="exportPreview" hidden></div><div class="export-actions" id="exportActions" hidden><button class="btn" id="downloadExportBtn" type="button">↓ DOWNLOAD EXCEL</button></div></div></section></div>
+<div id="exportModal" class="export-modal" hidden><section class="export-dialog" role="dialog" aria-modal="true" aria-labelledby="exportTitle"><div class="export-head"><h2 id="exportTitle">PREVIEW EXCEL REKAP ABSENSI</h2><div class="tools"><button class="btn" id="downloadExportBtn" type="button" disabled>↓ DOWNLOAD EXCEL</button><button class="btn light" id="closeExportBtn" type="button">KEMBALI ✕</button></div></div><div class="export-content"><p class="hint" id="exportStatus">Menyiapkan preview Excel dari periode dan filter rekap yang dipilih…</p><div id="exportPreview" hidden></div></div></section></div>
 <footer>© WAINI-TERSUS · Divisi Terminal Khusus · TOGETHER STRONGER</footer>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -313,7 +313,7 @@ async function openExport(){
  if(!exportRoster.length)throw Error("Tidak ada karyawan sesuai filter departemen dan shift yang dipilih.");
  exportMode="rekap";exportSelection="rekap";exportPeriod=recapPeriod;exportDates=recapPeriod.dates.slice();exportSavedData={};
  $("exportModal").hidden=false;$("exportModal").setAttribute("aria-hidden","false");document.body.classList.add("export-open");
- $("exportPreview").hidden=true;$("exportActions").hidden=true;$("exportStatus").textContent="Mengambil data absensi tersimpan dari Firestore dan menyiapkan preview Excel…";
+ $("exportPreview").hidden=true;$("downloadExportBtn").disabled=true;$("exportStatus").textContent="Mengambil data absensi tersimpan dari Firestore dan menyiapkan preview Excel…";
  try{await refreshSavedExportData();renderExportPreview()}
  catch(e){$("exportStatus").textContent="Gagal menyiapkan preview Excel: "+(e.code||e.message||e);throw e}
 }
@@ -445,7 +445,7 @@ function renderExportPreview(){
  var html=X.utils.sheet_to_html(previewSheet,{id:"templatePreviewTable"}),blackPreviewCss="";if(!model.isMonthly)for(var br=18;br<model.footer;br++)for(var bc=12;bc<=42;bc++)blackPreviewCss+="#sjs-"+X.utils.encode_cell({r:br-1,c:bc-1})+", ";
  $("exportPreview").innerHTML='<style>#templatePreviewTable{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:980px;font-size:9px}#templatePreviewTable td{border:1px solid #b8c3d1;padding:3px 4px;text-align:left!important;vertical-align:middle;white-space:nowrap;color:#202b3d}#templatePreviewTable tr:first-child td{background:#17213b;color:#fff;font-weight:900}#templatePreviewTable tr:nth-child(2) td{background:#167c80;color:#fff;font-weight:800}#templatePreviewTable tr:nth-child(n+14):nth-child(-n+17) td{background:#17213b;color:#fff;font-weight:800}#sjs-L14,#sjs-AG14{background:#167c80!important;color:#fff!important}#sjs-AR15{background:#d5a43b!important;color:#17213b!important}#templatePreviewTable tr:nth-child(n+18) td{background:#fff;color:#202b3d;font-weight:400}#templatePreviewTable tr:nth-child(even):nth-child(n+18) td{background:#f5f8fc}#templatePreviewTable tr:nth-child(16) td{background:#dce8f4;color:#17213b;font-weight:800}</style><div class="preview-tools"><button type="button" id="previewZoomOut">−</button><span class="preview-zoom-label" id="previewZoomLabel">100%</span><button type="button" id="previewZoomIn">+</button><button type="button" id="previewZoomReset">RESET</button><span class="hint">Cubit dua jari untuk zoom · geser satu jari untuk berpindah</span></div><div class="preview-viewport" id="previewViewport"><div class="preview-canvas" id="previewCanvas"><div class="preview-sheet" style="width:max-content;background:#fff;border:1px solid #b8c3d1">'+html+'</div></div></div>';
  if(blackPreviewCss)$("exportPreview").querySelector("style").textContent+=blackPreviewCss.slice(0,-2)+"{background:#17213b!important;color:#17213b!important;border-color:#17213b!important}";
- $("exportPreview").hidden=false;setupPreviewPanZoom();$("exportActions").hidden=false;$("exportStatus").textContent="Preview template siap · "+model.rows.length+" karyawan · kolom BO dan BQ disembunyikan · rekap AR:BC mengikuti kode header baris 16.";
+ $("exportPreview").hidden=false;setupPreviewPanZoom();$("downloadExportBtn").disabled=false;$("exportStatus").textContent="Preview template siap · "+model.rows.length+" karyawan · kolom BO dan BQ disembunyikan · rekap AR:BC mengikuti kode header baris 16.";
 }
 function downloadExport(){
  if(!window.XLSX)throw Error("Komponen Excel belum termuat. Periksa koneksi internet.");
