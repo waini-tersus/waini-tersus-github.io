@@ -230,17 +230,17 @@ function selectedDate(){return $("attendanceDate").value}
 function renderSuperAdminFilters(){
  const depts=[...new Set(employees.map(e=>String(e.departemen||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id"));
  $("departmentChecklist").innerHTML=depts.length?depts.map((d,i)=>'<label class="filter-check"><input type="checkbox" data-department-filter value="'+esc(d)+'" checked><span>'+esc(d)+'</span></label>').join(""):'<span class="hint">Tidak ada nilai departemen pada data_karyawan.</span>';
- const shifts=["1","2","3","4"];
- $("shiftChecklist").innerHTML=shifts.map(v=>'<label class="filter-check"><input type="checkbox" data-shift-filter value="'+v+'" checked><span>Shift '+v+'</span></label>').join("");
+ const shifts=[...new Set(employees.map(e=>String(e.shift||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id",{numeric:true}));
+ $("shiftChecklist").innerHTML=shifts.length?shifts.map(v=>'<label class="filter-check"><input type="checkbox" data-shift-filter value="'+esc(v)+'" checked><span>'+esc(v)+'</span></label>').join(""):'<span class="hint">Tidak ada nilai shift kerja pada data_karyawan.</span>';
 }
 function scopedEmployees(){
  if(role!=="super_admin")return employees;
  const selectedDepts=[...$("departmentChecklist").querySelectorAll("[data-department-filter]:checked")].map(x=>x.value.trim().toLocaleLowerCase("id"));
- const selectedShifts=[...$("shiftChecklist").querySelectorAll("[data-shift-filter]:checked")].map(x=>x.value);
+ const selectedShifts=[...$("shiftChecklist").querySelectorAll("[data-shift-filter]:checked")].map(x=>x.value.trim().toLocaleLowerCase("id"));
  return employees.filter(e=>{
   const dept=String(e.departemen||"").trim().toLocaleLowerCase("id");
-  const shifts=String(e.shift||"").match(/[1-4]/g)||[];
-  return selectedDepts.includes(dept)&&shifts.some(x=>selectedShifts.includes(x));
+  const shift=String(e.shift||"").trim().toLocaleLowerCase("id");
+  return selectedDepts.includes(dept)&&selectedShifts.includes(shift);
  });
 }
 function filtered(){const base=scopedEmployees(),q=$("employeeSearch").value.trim().toLocaleLowerCase("id");return !q?base:base.filter(e=>e.nik.toLowerCase().includes(q)||e.nama.toLocaleLowerCase("id").includes(q)||e.departemen.toLocaleLowerCase("id").includes(q))}
