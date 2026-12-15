@@ -76,7 +76,8 @@ function selectedPeriodIds(){const from=$("fromDate").value,to=$("toDate").value
 async function load(){ $("apply").disabled=true;$("refresh").disabled=true;$("notice").textContent="Memproses filter dan mengambil data absensi…";$("resultsArea").hidden=true;all=[];
 const ids=selectedPeriodIds();if(!ids.length)throw Error("Pilih rentang periode absensi yang valid.");const ref=collection(db,"data_absensi");let snaps=[];
 let access=null;if(role==="leader"){const as=await getDoc(doc(db,"akses_pemeriksaan_absensi",auth.currentUser.uid));if(!as.exists()||as.data().aktif!==true)throw Error("Akun Atasan belum memiliki lingkup pemeriksaan absensi aktif. Hubungi Super Admin.");access=as.data();scope=access}
-await loadMasterFilters(access);\nfor(let i=0;i<ids.length;i+=30){const periodChunk=ids.slice(i,i+30);let q=query(ref,where("periode_id","in",periodChunk));
+await loadMasterFilters(access);
+for(let i=0;i<ids.length;i+=30){const periodChunk=ids.slice(i,i+30);let q=query(ref,where("periode_id","in",periodChunk));
 if(access?.lingkup_tipe==="perorangan"){const ns=[...new Set((access.lingkup_nik||[]).map(String).filter(Boolean))];if(!ns.length)throw Error("Daftar NIK pada lingkup pemeriksaan absensi masih kosong.");for(let j=0;j<ns.length;j+=30){const qq=query(ref,where("periode_id","in",periodChunk),where("nik","in",ns.slice(j,j+30)));const s=await getDocs(qq);snaps.push(...s.docs)}continue}
 if(access?.lingkup_tipe==="departemen"){if(!access.lingkup_departemen)throw Error("Departemen lingkup akses belum ditentukan.");q=query(ref,where("periode_id","in",periodChunk),where("departemen","==",access.lingkup_departemen))}
 else if(access?.lingkup_tipe==="shift"){if(!access.lingkup_shift)throw Error("Shift lingkup akses belum ditentukan.");q=query(ref,where("periode_id","in",periodChunk),where("shift_kerja","==",access.lingkup_shift))}
